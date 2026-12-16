@@ -1,7 +1,7 @@
 (() => {
   const SUPABASE_URL = "https://iwykzelkwmeyodfhqcwa.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS";
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "case-battle-auth-v1" } });
   const gate = document.getElementById("authGate");
   const form = document.getElementById("authForm");
   const usernameInput = document.getElementById("authUsername");
@@ -29,8 +29,8 @@
     accountButton.hidden = !loggedIn;
     if (loggedIn) {
       const username = session.user.user_metadata?.username || session.user.email?.split("@")[0] || "Аккаунт";
-      accountButton.textContent = username + " · Выйти";
-      accountButton.setAttribute("aria-label", "Выйти из аккаунта " + username);
+      accountButton.textContent = username;
+      accountButton.setAttribute("aria-label", "Вы вошли как " + username);
     } else {
       accountButton.textContent = "";
     }
@@ -38,12 +38,7 @@
 
   loginTab.addEventListener("click", () => setMode("login"));
   registerTab.addEventListener("click", () => setMode("register"));
-  accountButton.addEventListener("click", async () => {
-    accountButton.disabled = true;
-    const { error } = await client.auth.signOut();
-    accountButton.disabled = false;
-    if (error) alert("Не удалось выйти: " + error.message);
-  });
+  // The account stays signed in; there is deliberately no sign-out action in the UI.
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
