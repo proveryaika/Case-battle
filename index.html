@@ -391,9 +391,18 @@ body.auth-required .auth-gate{display:flex}
 <script>
 (async function bootCaseBattle(){
 const cases=await window.caseBattleCatalogReady;
+/* Load the signed-in user's wallet before enabling game actions. */
+const supabase=window.caseBattleSupabase;
+let {data:{session}}=await supabase.auth.getSession();
+if(!session)session=await new Promise(resolve=>{const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,nextSession)=>{if(nextSession){subscription.unsubscribe();resolve(nextSession)}})});
+const {data:profile,error:profileError}=await supabase.from('profiles').select('coins').eq('id',session.user.id).single();
+if(profileError)throw profileError;
 /* catalog data is in catalog.js */
-let state=JSON.parse(localStorage.getItem('arena-save')||'null')||{balance:1000,items:[],lastDaily:'',opened:0};let filter='Все',selectedContract=[];
-const fmt=n=>Math.round(n).toLocaleString('ru-RU');const save=()=>{localStorage.setItem('arena-save',JSON.stringify(state));renderStats()};const allItems=()=>cases.flatMap(c=>c.items.map(x=>({name:x[0],emoji:x[1],value:x[2],color:x[3],image:x[4]})));
+let state=JSON.parse(localStorage.getItem('arena-save')||'null')||{balance:Number(profile.coins),items:[],lastDaily:'',opened:0};
+state.balance=Number(profile.coins)||0;
+let coinSaveQueue=Promise.resolve();
+let filter='Все',selectedContract=[];
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');const save=()=>{localStorage.setItem('arena-save',JSON.stringify(state));renderStats();const balance=Math.max(0,Math.floor(Number(state.balance)||0));coinSaveQueue=coinSaveQueue.then(async()=>{const {error}=await supabase.from('profiles').update({coins:balance}).eq('id',session.user.id);if(error)console.error('Не удалось сохранить баланс на аккаунте',error)});};const allItems=()=>cases.flatMap(c=>c.items.map(x=>({name:x[0],emoji:x[1],value:x[2],color:x[3],image:x[4]})));
 function renderStats(){document.querySelectorAll('#balance,#invBalance').forEach(e=>e.textContent=fmt(state.balance)+(e.id==='invBalance'?' VC':''));document.getElementById('collectionCount').textContent=state.items.length+' предметов';document.getElementById('invCount').textContent=state.items.length;document.getElementById('invValue').textContent=fmt(state.items.reduce((s,x)=>s+x.value,0))+' VC'}
 function escHtml(v){return String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function caseArtwork(c){
