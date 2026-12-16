@@ -342,6 +342,94 @@ body{background:#11131b}
  .case-foot button[data-fav]:before{font-size:26px}
  .case-foot button[data-fav]:after{inset:9px}
 }
+
+/* CASE-BATTLE inspired storefront refresh */
+:root{--bg:#191c27;--panel:#222633;--line:#343b49;--orange:#e64d32;--muted:#858b99}
+body{background:#191c27;background-image:radial-gradient(ellipse at 50% 0%,#242837 0,transparent 54%);color:#e7e8ed}
+.app{max-width:1320px;padding-left:28px;padding-right:28px}
+.top{height:94px;border-bottom:1px solid #303644;gap:18px}
+.logo{display:flex;align-items:center;gap:0;position:relative;line-height:.8;font-family:Impact,'Arial Narrow',sans-serif;font-size:clamp(28px,3vw,42px);letter-spacing:-1.3px}
+.logo-line{display:inline-flex;align-items:center}
+.logo-mark{width:.9em;height:1.04em;margin:0 -2px;flex:none}
+.logo-battle{margin-left:2px}
+.logo small{position:absolute;left:2px;bottom:-17px;font:700 9px Arial,sans-serif;letter-spacing:1.6px;color:#c3c5cc}
+.top nav{gap:4px;justify-content:center}
+.top nav button{font-size:13px;padding:12px 9px;white-space:nowrap}
+.online{display:flex;align-items:center;gap:8px;color:#18a861;font-size:13px;letter-spacing:1px}
+.online-dot{width:11px;height:11px;border-radius:50%;background:#20b86b;box-shadow:0 0 0 5px #20b86b22,0 0 14px #20b86b88}
+.online-label{font-size:11px;font-weight:900}
+.balance{color:#18a861;font-size:22px}
+.menu-btn{font-size:30px}
+.quick-search{display:flex;align-items:center;gap:14px;width:100%}
+.quick-search>label{color:#a7aab4;font-size:17px;white-space:nowrap}
+.toolbar{gap:12px;margin:18px 0 14px}
+.search-wrap{flex:1;min-width:0;position:relative}
+.search-wrap>span{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:22px;color:#858b99;pointer-events:none}
+.search{width:100%;background:#11141d;border:1px solid #292f3b;border-radius:2px;padding:13px 15px 13px 42px;color:#f4f4f6;font-size:16px}
+.search:focus{border-color:#a34a43;box-shadow:0 0 0 2px #a34a4322}
+.fav-toggle{margin:0 auto 0 0;font-size:16px;color:#a6a9b2}
+.fav-toggle input{width:86px;height:36px;background:#303541;border-color:#48505e}
+.fav-toggle input:before{width:26px;height:26px;top:3px;left:3px}
+.fav-toggle input:checked:before{left:52px}
+.section-title{position:relative;text-align:center;text-transform:uppercase;letter-spacing:1px;font-size:23px;margin:30px auto 28px;padding:17px 0 18px;max-width:920px;border:0;background:radial-gradient(ellipse at center,#3a2c39 0,transparent 69%)}
+.section-title:before,.section-title:after{content:'';position:absolute;left:7%;right:7%;height:1px;background:linear-gradient(90deg,transparent,#9a4852 22%,#9a4852 78%,transparent)}
+.section-title:before{top:0}.section-title:after{bottom:0}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 26px;margin:0 0 48px}
+.case{padding:0 4px 12px;cursor:pointer}
+.case:hover{background:linear-gradient(180deg,#ffffff06,transparent);transform:translateY(-4px)}
+.case h3{font-size:20px;letter-spacing:.5px;margin:0 0 4px;font-weight:900}
+.case-meta{font-size:17px;margin:0 0 4px;color:#999eaa}
+.case-badge{font-size:12px;padding:3px 9px;margin-left:8px;display:inline-block;background:#ad3438;box-shadow:0 2px 8px #0005}
+.case-art{height:220px;background:radial-gradient(ellipse at 50% 72%,color-mix(in srgb,var(--glow) 42%,transparent),#191d29 72%);border-radius:3px}
+.case-art img{width:100%;height:100%;object-fit:contain;display:block;padding:2px;filter:drop-shadow(0 10px 12px #0009)}
+.case-foot{margin-top:13px;gap:10px}
+.price{min-width:112px;padding:10px 13px;font-size:17px;border:2px solid #bb714d;background:#171b25}
+.case-foot button{width:42px;height:42px;font-size:22px;color:#f39a3c;border:0;background:transparent;padding:4px}
+.case-foot button:hover{color:#ffd078;transform:scale(1.1)}
+.mobile-dock{background:#272c37;border-top:1px solid #414754;box-shadow:0 -8px 25px #05070c33}
+.mobile-dock button{font-size:26px;min-width:58px}
+.mobile-dock button.active{color:#e9edf6}
+.footer{max-width:1180px;margin:50px auto 0}
+@media(max-width:850px){.app{padding-left:22px;padding-right:22px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 18px}.case-art{height:190px}.top nav{gap:0}}
+@media(max-width:600px){
+.app{padding:0 24px 84px}
+.top{height:108px;padding:12px 0 17px;gap:8px;justify-content:space-between}
+.logo{font-size:clamp(30px,8vw,40px);flex:1;min-width:0;letter-spacing:-1.4px}
+.logo small{font-size:8px;bottom:-14px;letter-spacing:1.3px}
+.online{gap:0;flex:0 0 auto;margin-left:auto}
+.online-dot{width:10px;height:10px;box-shadow:0 0 0 4px #20b86b22}
+.online-label{display:none}
+.balance{font-size:20px;padding:5px 2px;flex:0 0 auto}
+.balance small{font-size:10px}
+.menu-btn{font-size:30px;padding:4px 2px}
+.top nav{display:none}
+.top nav.mobile-open{display:flex;position:absolute;z-index:8;top:92px;left:12px;right:12px;background:#252a36;padding:10px;flex-direction:column;gap:2px;border:1px solid #414754;box-shadow:0 16px 35px #0009}
+.top nav.mobile-open button{text-align:left;padding:14px 12px;border-bottom:1px solid #ffffff0d;font-size:15px}
+.quick-search{align-items:flex-start;flex-direction:column;gap:7px}
+.quick-search>label{font-size:16px}
+.toolbar{margin:16px 0 10px;gap:12px}
+.search{font-size:16px;padding:13px 13px 13px 40px}
+.fav-toggle{font-size:15px;gap:10px}
+.fav-toggle input{width:74px;height:32px}
+.fav-toggle input:before{width:24px;height:24px;top:2px;left:3px}
+.fav-toggle input:checked:before{left:43px}
+.section-title{font-size:20px;margin:22px 0 24px;padding:14px 0 15px}
+.section-title:before,.section-title:after{left:2%;right:2%}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;margin:0 0 36px}
+.case{padding:0 0 8px}
+.case h3{font-size:18px;margin:0 0 3px}
+.case-meta{font-size:15px;margin-bottom:4px}
+.case-badge{font-size:11px;padding:3px 8px}
+.case-art{height:176px;margin:0 -2px}
+.case-art img{padding:0;object-fit:contain}
+.case-foot{margin-top:10px;gap:7px}
+.price{min-width:88px;padding:9px 8px;font-size:15px}
+.case-foot button{width:36px;height:38px;font-size:22px}
+.mobile-dock{height:64px;padding-bottom:env(safe-area-inset-bottom)}
+.mobile-dock button{font-size:25px;padding:10px 18px}
+.footer{margin:35px 0 15px}
+}
+
 </style><style>
 body.auth-required > :not(.auth-gate){display:none!important}body.auth-required .app{display:none!important}
 .auth-gate{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 20%,#2c2530,#101319 65%)}
@@ -376,10 +464,10 @@ body.auth-required .auth-gate{display:flex}
     <p class="auth-foot">Нужны только логин и пароль. Почта и соцсети не требуются.</p>
   </div>
 </div><div class="app">
-<header class="top"><div class="logo" aria-label="CASE BATTLE — У НАС ВЫИГРЫВАЮТ"><div class="logo-line"><span>CASE</span><svg class="logo-mark" viewBox="0 0 42 48" aria-hidden="true"><path d="M17 3h10l3 7-5 4-9-2z" fill="#ed4e32"/><path d="M13 13 29 10 39 22 34 39 21 46 7 37 4 22z" fill="#ed4e32"/><path d="m13 19 17 16M30 19 13 35" stroke="#11131b" stroke-width="3"/><path d="M18 7h8" stroke="#11131b" stroke-width="2"/></svg></div><div class="logo-line logo-battle">BATTLE</div><small>У НАС ВЫИГРЫВАЮТ</small></div><nav id="nav"><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button><button data-page="cases">Розыгрыши</button><button data-page="cases">Турниры</button></nav><div class="online" aria-hidden="true"></div><button id="authAccount" class="auth-account" type="button" hidden></button><button class="menu-btn" onclick="document.getElementById(&quot;nav&quot;).classList.toggle(&quot;mobile-open&quot;)">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
+<header class="top"><div class="logo" aria-label="CASE BATTLE — У НАС ВЫИГРЫВАЮТ"><div class="logo-line"><span>CASE</span><svg class="logo-mark" viewBox="0 0 42 48" aria-hidden="true"><path d="M17 3h10l3 7-5 4-9-2z" fill="#ed4e32"/><path d="M13 13 29 10 39 22 34 39 21 46 7 37 4 22z" fill="#ed4e32"/><path d="m13 19 17 16M30 19 13 35" stroke="#11131b" stroke-width="3"/><path d="M18 7h8" stroke="#11131b" stroke-width="2"/></svg></div><div class="logo-line logo-battle">BATTLE</div><small>У НАС ВЫИГРЫВАЮТ</small></div><nav id="nav"><button data-page="cases" class="active">Кейсы</button><button data-page="battle">Битвы</button><button data-page="inventory">Инвентарь</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button></nav><div class="online" aria-label="Симуляция онлайн"><span class="online-dot"></span><span class="online-label">LIVE</span></div><button id="authAccount" class="auth-account" type="button" hidden></button><button class="menu-btn" onclick="document.getElementById(&quot;nav&quot;).classList.toggle(&quot;mobile-open&quot;)">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
 
 <main>
-<section class="page active" id="cases"><div class="hero"><div><div class="eyebrow">ОТКРЫВАЙ • СОБИРАЙ • ПОБЕЖДАЙ</div><h1>Выбери свой кейс</h1><div class="muted">Каждое открытие — новый шанс пополнить коллекцию.</div></div><div class="stat"><span class="muted small">ТВОЯ КОЛЛЕКЦИЯ</span><strong id="collectionCount">0 предметов</strong></div></div><div class="toolbar"><div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="Что ищем?" aria-label="Быстрый Фильтр: Что ищем?"></div><label class="fav-toggle"><input type="checkbox" id="onlyFav"> <span>Только избранные (<b id="favLabelCount">0</b>)</span></label><div class="tabs" id="filters"></div></div><div id="caseGrid"></div></section>
+<section class="page active" id="cases"><div class="hero"><div><div class="eyebrow">ОТКРЫВАЙ • СОБИРАЙ • ПОБЕЖДАЙ</div><h1>Выбери свой кейс</h1><div class="muted">Каждое открытие — новый шанс пополнить коллекцию.</div></div><div class="stat"><span class="muted small">ТВОЯ КОЛЛЕКЦИЯ</span><strong id="collectionCount">0 предметов</strong></div></div><div class="toolbar"><div class="quick-search"><label for="search">Быстрый фильтр:</label><div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="Что ищем?" aria-label="Быстрый фильтр: Что ищем?"></div></div><label class="fav-toggle"><input type="checkbox" id="onlyFav"> <span>Только избранные (<b id="favLabelCount">0</b>)</span></label><div class="tabs" id="filters"></div></div><div id="caseGrid"></div></section>
 <section class="page case-detail" id="caseDetail"><button class="detail-back" onclick="backToCatalog()">← Назад к кейсам</button><div id="caseDetailBody"></div></section>
 <section class="page" id="battle"><div class="hero"><div><div class="eyebrow">ЛОКАЛЬНАЯ СИМУЛЯЦИЯ</div><h1>Case Battle</h1><div class="muted">Сразись с виртуальным соперником. Победитель забирает виртуальный банк.</div></div></div><div class="battlebox"><h3>Создать битву</h3><div class="formrow"><select id="battleCase" class="search"></select><select id="rounds" class="search"><option value="1">1 раунд</option><option value="3" selected>3 раунда</option><option value="5">5 раундов</option></select><button id="startBattle">Начать битву</button></div><div class="muted small">Стоимость участия списывается только в виртуальных монетах.</div><div id="battleResult"></div></div></section>
 <section class="page" id="upgrade"><div class="hero"><div><div class="eyebrow">РИСКНИ ВИРТУАЛЬНО</div><h1>Апгрейд</h1><div class="muted">Выбери предмет из инвентаря и цель подороже.</div></div></div><div class="battlebox"><div class="formrow"><select id="upgradeItem" class="search"></select><select id="upgradeTarget" class="search"></select><button id="doUpgrade">Прокачать</button></div><div id="upgradeResult" class="muted">Шанс зависит от стоимости предмета и цели.</div></div></section>
