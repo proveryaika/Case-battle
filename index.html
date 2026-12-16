@@ -58,7 +58,7 @@
 const cases=window.CASE_CATALOG;
 /* catalog data is in catalog.js */
 let state=JSON.parse(localStorage.getItem('arena-save')||'null')||{balance:1000,items:[],lastDaily:'',opened:0};let filter='Все',selectedContract=[];
-const fmt=n=>Math.round(n).toLocaleString('ru-RU');const save=()=>{localStorage.setItem('arena-save',JSON.stringify(state));renderStats()};const allItems=()=>cases.flatMap(c=>c.items.map(x=>({name:x[0],emoji:x[1],value:x[2],color:x[3]})));
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');const save=()=>{localStorage.setItem('arena-save',JSON.stringify(state));renderStats()};const allItems=()=>cases.flatMap(c=>c.items.map(x=>({name:x[0],emoji:x[1],value:x[2],color:x[3],image:x[4]})));
 function renderStats(){document.querySelectorAll('#balance,#invBalance').forEach(e=>e.textContent=fmt(state.balance)+(e.id==='invBalance'?' VC':''));document.getElementById('collectionCount').textContent=state.items.length+' предметов';document.getElementById('invCount').textContent=state.items.length;document.getElementById('invValue').textContent=fmt(state.items.reduce((s,x)=>s+x.value,0))+' VC'}
 function escHtml(v){return String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function caseArtwork(c){
