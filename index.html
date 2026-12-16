@@ -142,8 +142,9 @@ body{background:#111319;color:#f0f0f2;font-family:Arial,Helvetica,sans-serif}
 .logo{cursor:default}
 .notice{display:flex;align-items:center;gap:8px;min-height:28px;border-radius:2px;letter-spacing:.1px}
 .notice:before{content:"";display:inline-block;width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#e8a65a;box-shadow:0 0 8px #e8a65a66}
-.toolbar{align-items:center}
-.tabs{display:flex!important;order:3;width:100%;gap:7px;overflow-x:auto;overflow-y:hidden;padding:2px 0 11px;margin-top:1px;border:0;border-bottom:1px solid #2d323d;scrollbar-width:none}
+.toolbar{align-items:center;flex-wrap:wrap}
+.search-wrap{flex:1 1 360px}
+.tabs{display:flex!important;flex:1 0 100%;order:3;width:100%;gap:7px;overflow-x:auto;overflow-y:hidden;padding:2px 0 11px;margin-top:1px;border:0;border-bottom:1px solid #2d323d;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:0 0 auto;background:#1b2029;border:1px solid #303744;border-radius:2px;color:#aeb4c0;padding:9px 13px;font-size:11px;font-weight:700;letter-spacing:.15px;transition:background .16s,border-color .16s,color .16s}
 .tabs button:hover{background:#282e39;border-color:#596272;color:#fff}
