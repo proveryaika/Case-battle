@@ -418,6 +418,7 @@ function escHtml(v){return String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&
 function caseArtwork(c){
  const i=cases.indexOf(c), name=escHtml(c.name), clean=c.name.replace(/[^A-Za-zА-Яа-я0-9]/g,'').slice(0,12).toUpperCase();
  if(c.name==='Гремлин') return '<img src="./IMG_20261216_214535_633.jpg" alt="Обложка кейса Гремлин" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
+ if(c.name==='ZYWOO') return '<img src="./IMG_20261216_214533_612.jpg" alt="Обложка кейса ZYWOO" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
  const color=(c.glow||'#bd4b36').replace(/[^#a-fA-F0-9]/g,''), icon=escHtml(c.emoji||'✦');
  const id='art'+i, initials=escHtml(clean||'CB');
  const category=c.cat||'';
