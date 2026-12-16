@@ -343,7 +343,7 @@ body{background:#11131b}
  .case-foot button[data-fav]:after{inset:9px}
 }
 </style><style>
-body.auth-required .app{display:none!important}
+body.auth-required > :not(.auth-gate){display:none!important}body.auth-required .app{display:none!important}
 .auth-gate{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 20%,#2c2530,#101319 65%)}
 body.auth-required .auth-gate{display:flex}
 .auth-gate[hidden]{display:none!important}
@@ -359,7 +359,7 @@ body.auth-required .auth-gate{display:flex}
 .auth-submit{width:100%;padding:13px;margin-top:8px}
 .auth-error{min-height:20px;color:#ff927f;font-size:12px;text-align:left;margin:8px 0}
 .auth-foot{font-size:11px!important;color:#77808e!important;text-align:center;margin:15px 0 0!important}
-.auth-account{background:#252b36;border:1px solid #3a4351;color:#d4d8df;padding:8px 10px;font-size:11px;border-radius:3px;white-space:nowrap}
+.auth-account{background:#252b36;border:1px solid #3a4351;color:#d4d8df;padding:8px 10px;font-size:11px;border-radius:3px;white-space:nowrap;cursor:default;pointer-events:none}
 @media(max-width:700px){.auth-card{padding:24px 20px}.auth-account{font-size:10px;padding:7px 8px}}
 </style></head><body class="auth-required"><div id="authGate" class="auth-gate">
   <div class="auth-card">
@@ -387,7 +387,7 @@ body.auth-required .auth-gate{display:flex}
 <section class="page" id="inventory"><div class="hero"><div><div class="eyebrow">ТВОИ ДОБЫЧА И ПРОГРЕСС</div><h1>Инвентарь</h1><div class="muted">Предметы сохраняются в этом браузере.</div></div><button class="secondary" id="daily">🎁 Забрать +250 VC</button></div><div class="statrow"><div class="stat"><span class="muted small">БАЛАНС</span><strong id="invBalance">1 000 VC</strong></div><div class="stat"><span class="muted small">ПРЕДМЕТОВ</span><strong id="invCount">0</strong></div><div class="stat"><span class="muted small">ЦЕННОСТЬ</span><strong id="invValue">0 VC</strong></div></div><h3 class="section-title">Мои предметы</h3><div id="inventoryItems" class="itemgrid"></div></section>
 </main><footer class="footer"><div>CASE-BATTLE © 2018-2026</div><p>• ООО «Логистикс Экспресс», Кыргызская Республика, г. Бишкек, Ленинский район, ул. К.Акиева, 95, Company number: 213965-3301-000</p><h3>На нашем сайте вы можете открыть CS2 кейсы по выгодным ценам.</h3><p>Техподдержка　　Пользовательское соглашение　　Политика безопасности　　AML политика　　Вопрос - Ответ</p></footer></div>
 <div class="modalback" id="modal"><div class="modal"><button class="close" id="closeModal">✕</button><div class="eyebrow">КЕЙС ОТКРЫТ</div><div class="emoji" id="modalEmoji">🎁</div><h2 id="modalName">Предмет</h2><p class="muted" id="modalDesc"></p><button id="modalOk">Круто!</button></div></div>
-<script src="catalog.js?v=72bfe95"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=2"></script>
+<script src="catalog.js?v=72bfe95"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=3"></script>
 <script>
 (async function bootCaseBattle(){
 const cases=await window.caseBattleCatalogReady;
