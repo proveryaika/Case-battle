@@ -47,5 +47,40 @@ Object.assign(exact, {
 });
 
 const fallback = [["Glock-18 | Пришелец","🔫",24],["AK-47 | Изумрудные завитки","🔫",172],["AWP | Чёрный Нил","🎯",284],["M4A4 | Турбина","🔫",150],["Desert Eagle | Нага","🔫",130]];
-return raw.map(([cat,name,count,price,emoji],i)=>({name,cat,count,price,emoji,glow:["#315a9a","#4d7b61","#a52e57","#6841a8","#80643a"][i%5],items:(exact[name]||fallback).map((x,j)=>[x[0],x[1],x[2],["#a35cff","#38d9c7","#ff9b50","#d94cff"][j%4]]),verified:!!exact[name] && exact[name].length===count,sourceCount:(exact[name]||[]).length}));
+const skinImages = {
+"SSG 08 | Ручной тормоз":"https://cdn6.gamecontent.io/images/skin/4705/middle-5c79402315fa4.png",
+"StatTrak™ USP-S | Проводник":"https://cdn6.gamecontent.io/images/skin/1871/middle-5c793d9cbbff8.png",
+"Glock-18 | Пришелец":"https://cdn6.gamecontent.io/images/skin/3226/middle-5c793f1d77da6.png",
+"Desert Eagle | Нага":"https://cdn6.gamecontent.io/images/skin/967/middle-5c793c9b33699.png",
+"MP9 | Дротик":"https://cdn6.gamecontent.io/images/skin/909/middle-5c793c832f932.png",
+"StatTrak™ USP-S | Чёрный лотос":"https://cdn6.gamecontent.io/images/skin/15222/middle-6154950339e32.png",
+"Tec-9 | Латунь":"https://cdn6.gamecontent.io/images/skin/222/middle-5c793b0c231c7.png",
+"StatTrak™ Glock-18 | Лунная ночь":"https://cdn6.gamecontent.io/images/skin/3691/middle-5c793f5ecad03.png",
+"CZ75-Auto | Вендетта":"https://cdn6.gamecontent.io/images/skin/14489/middle-5fd33d0c34b81.png",
+"StatTrak™ FAMAS | Джинн":"https://cdn6.gamecontent.io/images/skin/1214/middle-5c793cef209d8.png",
+"AK-47 | Изумрудные завитки":"https://cdn6.gamecontent.io/images/skin/624/middle-5c793be618199.png",
+"AWP | Чёрный Нил":"https://cdn6.gamecontent.io/images/skin/17393/middle-64ba3d5c16387.png",
+"Dual Berettas | Катастрофа":"https://cdn6.gamecontent.io/images/skin/14493/middle-5fd33e72b72da.png",
+"StatTrak™ Desert Eagle | Оксидное пламя":"https://cdn6.gamecontent.io/images/skin/2834/middle-5c793ecd55ed6.png",
+"Negev | Пустынная атака":"https://cdn6.gamecontent.io/images/skin/758/middle-5c793c3ef3319.png",
+"Dual Berettas | Клочки":"https://cdn6.gamecontent.io/images/skin/4131/middle-5c793fb3a8959.png",
+"StatTrak™ MP7 | Чертята":"https://cdn6.gamecontent.io/images/skin/1879/middle-5c793da20cdeb.png",
+"M4A4 | Турбина":"https://cdn6.gamecontent.io/images/skin/18916/middle-672718add8a0a.png",
+"MP7 | Улыбочка":"https://cdn6.gamecontent.io/images/skin/18095/middle-65f2bca287d9e.png",
+"StatTrak™ SSG 08 | Мёртвые головы":"https://cdn6.gamecontent.io/images/skin/2924/middle-5c793f00ab972.png",
+"SG 553 | Тяжёлый метал":"https://cdn6.gamecontent.io/images/skin/15029/middle-609b7ed23cf9f.png",
+"M4A4 | Мастер травли":"https://cdn6.gamecontent.io/images/skin/18091/middle-65f2bca133c42.png",
+"StatTrak™ AWP | Гамбит королевы":"https://cdn6.gamecontent.io/images/skin/23098/middle-69bd2408b72f0.png",
+"Sawed-Off | Йорик":"https://cdn6.gamecontent.io/images/skin/1795/middle-5c793d80476b5.png",
+"StatTrak™ Five-SeveN | Обезьянье дело":"https://cdn6.gamecontent.io/images/skin/1212/middle-5c793ced5d0b6.png",
+"FAMAS | Резерв":"https://cdn6.gamecontent.io/images/skin/9741/middle-5db3f50d08cad.png",
+"Glock-18 | Королевский легион":"https://cdn6.gamecontent.io/images/skin/1870/middle-5c793d9c9d048.png",
+"P90 | Резвый Рэнди":"https://cdn6.gamecontent.io/images/skin/18942/middle-672718ba07b2d.png",
+"StatTrak™ P90 | Воин дорог":"https://cdn6.gamecontent.io/images/skin/2175/middle-5c793de92acbd.png",
+"Glock-18 | Карамельное яблоко":"https://cdn6.gamecontent.io/images/skin/103/middle-5c793a9a85b1a.png",
+"Glock-18 | Горелка Бунзена":"https://cdn6.gamecontent.io/images/skin/1297/middle-5c793d1f55bb8.png",
+"StatTrak™ USP-S | Взгляд в прошлое":"https://cdn6.gamecontent.io/images/skin/7580/middle-5c7948d3bd74d.png",
+"USP-S | Едва зелёный":"https://cdn6.gamecontent.io/images/skin/1274/middle-5c793d0b9a629.png"
+};
+return raw.map(([cat,name,count,price,emoji],i)=>({name,cat,count,price,emoji,glow:["#315a9a","#4d7b61","#a52e57","#6841a8","#80643a"][i%5],items:(exact[name]||fallback).map((x,j)=>[x[0],x[1],x[2],["#a35cff","#38d9c7","#ff9b50","#d94cff"][j%4],skinImages[x[0]]||""]),verified:!!exact[name] && exact[name].length===count,sourceCount:(exact[name]||[]).length}));
 })();
