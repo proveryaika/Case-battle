@@ -568,7 +568,7 @@ function togglePlayerMenu(){
  const opening=!menu.classList.contains('open');
  menu.classList.toggle('open',opening);backdrop.classList.toggle('show',opening);
  menu.setAttribute('aria-hidden',String(!opening));
- if(opening){const name=document.getElementById('authAccount')?.textContent?.trim()||'Игрок';document.getElementById('playerMenuName').textContent=name;document.getElementById('playerAvatar').textContent=(name[0]||'?').toUpperCase();document.getElementById('playerMenuBalance').textContent=(document.getElementById('balance')?.textContent||'0')+' VC';}
+ if(opening){const name=document.getElementById('authAccount')?.textContent?.trim()||'Игрок';document.getElementById('playerMenuName').textContent=name;document.getElementById('playerMenuBalance').textContent=(document.getElementById('balance')?.textContent||'0')+' VC';}
 }
 function closePlayerMenu(){document.getElementById('playerMenu')?.classList.remove('open');document.getElementById('playerMenuBackdrop')?.classList.remove('show');document.getElementById('playerMenu')?.setAttribute('aria-hidden','true')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerMenu()});
