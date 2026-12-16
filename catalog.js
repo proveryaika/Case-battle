@@ -18,6 +18,48 @@ const exact = {
 "Гейша": [["SG 553 | Пульс","🔫",169],["StatTrak™ Sawed-Off | Kiss♥Love","🔫",279],["AK-47 | Снежный вихрь","🔫",1133],["StatTrak™ SG 553 | Темнокрыл","🔫",57],["SCAR-20 | Кровавый спорт","🔫",65],["StatTrak™ P90 | Резной приклад","🔫",606],["SG 553 | Триарх","🔫",82],["StatTrak™ Glock-18 | Кролик в тени","🔫",41],["MP7 | Особая доставка","🔫",76],["P250 | Валентность","🔫",20],["XM1014 | Погребённый","🔫",256],["StatTrak™ Galil AR | Эко","🔫",1001],["Galil AR | Осколки","🔫",328],["FAMAS | Пульс","🔫",711],["P90 | Мрак","🔫",20],["ПП-19 Бизон | Космокот","🔫",37],["Desert Eagle | Термическая обработка","🔫",72],["StatTrak™ M4A1-S | Электрум","🔫",246],["StatTrak™ USP-S | ПК-ЗЛН","🔫",13],["Tec-9 | Айзек","🔫",164],["StatTrak™ Glock-18 | Оксидное пламя","🔫",18],["M4A4 | Адок","🔫",688],["M4A1-S | Поп-шипучка","🔫",106]],
 "Сломанный Клык": [["Dual Berettas | Ограбление","🔫",37],["Sawed-Off | Глиняная засада","🔫",45],["ПП-19 Бизон | Гремучая смерть","🔫",44],["Nova | Пыльник","🔫",204],["MP7 | Ограбление хранилища","🔫",184],["UMP-45 | Гусиные лапки","🔫",180],["Револьвер R8 | Маркер Феникса","🔫",240],["P250 | Бенгальский тигр","🔫",1000],["Desert Eagle | Ночное ограбление","🔫",1216],["Negev | Трафарет Феникса","🔫",963],["P90 | Тигриная яма","🔫",942],["SG 553 | Гипноз","🔫",4003],["Glock-18 | Франклин","🔫",5251],["Galil AR | Негатив Феникса","🔫",5187],["AWP | Шёлковый тигр","🎯",13101],["MAC-10 | Ужи на сковородке","🔫",13377]],
 "Штык-нож": [["★ StatTrak™ Штык-нож | Кровавая паутина","🔪",18330],["★ StatTrak™ Штык-нож | Городская маскировка","🔪",12037],["★ StatTrak™ Штык-нож | Градиент","🔪",46222],["★ Штык-нож | Автотроника","🔪",19000],["★ StatTrak™ Штык-нож | Чёрный глянец","🔪",12413],["★ Штык-нож | Патина","🔪",10826],["★ StatTrak™ Штык-нож | Ультрафиолет","🔪",12863],["★ Штык-нож | Чёрный глянец","🔪",11550],["★ Штык-нож | Поверхностная закалка","🔪",18466],["★ StatTrak™ Штык-нож | Поверхностная закалка","🔪",21571],["★ StatTrak™ Штык-нож | Патина","🔪",13471],["★ Штык-нож | Ночь","🔪",10464],["★ Штык-нож | Мраморный градиент","🔪",23900],["★ Штык-нож | Гамма-волны","🔪",34000],["★ StatTrak™ Штык-нож | Волны","🔪",33237],["★ Штык-нож | Африканская сетка","🔪",8500],["★ Штык-нож | Пыльник","🔪",8800],["★ Штык-нож | Сажа","🔪",8499],["★ Штык-нож | Ручная роспись","🔪",12200]]
+,
+"Galil AR | Багровое цунами":"https://cdn6.gamecontent.io/images/skin/2823/middle-5c793ec66205f.png",
+"P250 | Загрязнитель":"https://cdn6.gamecontent.io/images/skin/14468/middle-5fd332b9f244a.png",
+"USP-S | Взгляд в прошлое":"https://cdn6.gamecontent.io/images/skin/7576/middle-5c7948d0ed696.png",
+"AWP | Поп-AWP":"https://cdn6.gamecontent.io/images/skin/15184/middle-615427ce3d450.png",
+"Tec-9 | Песчаная буря":"https://cdn6.gamecontent.io/images/skin/479/middle-5c793ba545dcb.png",
+"MP9 | Слизь":"https://cdn6.gamecontent.io/images/skin/3225/middle-5c793f1c760c1.png",
+"StatTrak™ Glock-18 | Литьё":"https://cdn6.gamecontent.io/images/skin/2574/middle-5c793e8def724.png",
+"Desert Eagle | Поток информации":"https://cdn6.gamecontent.io/images/skin/14386/middle-5f387ac223a8d.png",
+"AK-47 | Изумрудные завитки":"https://cdn6.gamecontent.io/images/skin/624/middle-5c793be618199.png",
+"AUG | Арктический волк":"https://cdn6.gamecontent.io/images/skin/9861/middle-5ddd080ba4ec2.png",
+"Sawed-Off | Kiss♥Love":"https://cdn6.gamecontent.io/images/skin/16539/middle-62c92e7ae333c.png",
+"P250 | Франклин":"https://cdn6.gamecontent.io/images/skin/637/middle-5c793bea426ff.png",
+"StatTrak™ AWP | Капилляры":"https://cdn6.gamecontent.io/images/skin/10797/middle-5e8d84fa04203.png",
+"StatTrak™ MP7 | Неоновая фанера":"https://cdn6.gamecontent.io/images/skin/9964/middle-5dde5be2c6bd9.png",
+"AWP | Гадюка":"https://cdn6.gamecontent.io/images/skin/247/middle-5c793b20c5bf9.png",
+"UMP-45 | Багровая фольга":"https://cdn6.gamecontent.io/images/skin/18816/middle-67271f7d5bc19.png",
+"AK-47 | Снежный вихрь":"https://cdn6.gamecontent.io/images/skin/1552/middle-5c793d5037144.png",
+"USP-S | Кайман":"https://cdn6.gamecontent.io/images/skin/694/middle-5c793c0bcf60d.png",
+"Glock-18 | Карамельное яблоко":"https://cdn6.gamecontent.io/images/skin/103/middle-5c793a9a85b1a.png",
+"Desert Eagle | Метеорит":"https://cdn6.gamecontent.io/images/skin/582/middle-5c793bcb25abd.png",
+"Galil AR | Сигнал":"https://cdn6.gamecontent.io/images/skin/7574/middle-5c7948cf2a290.png",
+"StatTrak™ USP-S | Зубоскал":"https://cdn6.gamecontent.io/images/skin/18135/middle-65f2bcb23a83a.png",
+"Glock-18 | Ласка":"https://cdn6.gamecontent.io/images/skin/2409/middle-5c793e1d268f0.png",
+"P250 | Видения":"https://cdn6.gamecontent.io/images/skin/16559/middle-62ca80097067a.png",
+"Desert Eagle | Змеиный выпад":"https://cdn6.gamecontent.io/images/skin/19730/middle-67f7d5f5ce38e.png",
+"P2000 | Пистолет":"https://cdn6.gamecontent.io/images/skin/1309/middle-5c793d2609f93.png",
+"MP9 | Гидра":"https://cdn6.gamecontent.io/images/skin/9788/middle-5db5a53b24741.png",
+"AWP | Ледяной уголь":"https://cdn6.gamecontent.io/images/skin/21062/middle-68d6bd321694c.png",
+"M4A1-S | Эмфорозавр-S":"https://cdn6.gamecontent.io/images/skin/17310/middle-63ef4471aec8d.png",
+"StatTrak™ AK-47 | Сланец":"https://cdn6.gamecontent.io/images/skin/15051/middle-609cd1ba452ea.png",
+"Desert Eagle | Дракон-предводитель":"https://cdn6.gamecontent.io/images/skin/1869/middle-5c793d9bc332f.png",
+"MAG-7 | Жар":"https://cdn6.gamecontent.io/images/skin/1199/middle-5c793ce7ed3df.png",
+"UMP-45 | Золотой висмут":"https://cdn6.gamecontent.io/images/skin/14482/middle-5fd339c201fa4.png",
+"Dual Berettas | Элита 1.6":"https://cdn6.gamecontent.io/images/skin/9757/middle-5db4066461436.png",
+"Five-SeveN | Приятель":"https://cdn6.gamecontent.io/images/skin/9761/middle-5db406674ddb2.png",
+"SG 553 | Пульс":"https://cdn6.gamecontent.io/images/skin/478/middle-5c793ba4637c7.png",
+"USP-S | Нержавейка":"https://cdn6.gamecontent.io/images/skin/449/middle-673720520e261.png",
+"MP9 | Арктический триколор":"https://cdn6.gamecontent.io/images/skin/18829/middle-67271f81df3a5.png",
+"AWP | Экзотермия":"https://cdn6.gamecontent.io/images/skin/22452/middle-6971e96e4a9cc.png",
+"M4A1-S | Поп-шипучка":"https://cdn6.gamecontent.io/images/skin/15170/middle-61541b23727a9.png",
+"USP-S | Проводник":"https://cdn6.gamecontent.io/images/skin/1860/middle-5c793d94595ea.png"
 };
 
 Object.assign(exact, {
@@ -54,7 +96,7 @@ Object.assign(exact, {
 
 
 Object.assign(exact, {
-"Джейсон": parseDrop("Galil AR | Багровое цунами|🔫|145;P250 | Загрязнитель|🔫|58;USP-S | Взгляд в прошлое|🔫|37;AWP | Поп-AWP|🎯|393;Tec-9 | Песчаная буря|🔫|36;MP9 | Слизь|🔫|73;StatTrak™ Glock-18 | Литьё|🔫|40;Desert Eagle | Поток информации|🔫|2519;AK-47 | Изумрудные завитки|🔫|168;AUG | Арктический волк|🔫|129;Sawed-Off | Kiss♥Love|🔫|238;P250 | Франклин|🔫|99;StatTrak™ AWP | Капилляры|🎯|118;StatTrak™ MP7 | Неоновая фанера|🔫|374;AWP | Гадюка|🎯|66;UMP-45 | Багровая фольга|🔫|145;AK-47 | Снежный вихрь|🔫|1098;USP-S | Кайман|🔫|1742;Glock-18 | Карамельное яблоко|🔫|91;Desert Eagle | Метеорит|🔫|73;Galil AR | Сигнал|🔫|45;StatTrak™ USP-S | Зубоскал|🔫|454;Glock-18 | Ласка|🔫|86;P250 | Видения|🔫|250;Desert Eagle | Змеиный выпад|🔫|33;P2000 | Пистолет|🔫|62;MP9 | Гидра|🔫|457;AWP | Ледяной уголь|🎯|336;M4A1-S | Эмфорозавр-S|🔫|36;StatTrak™ AK-47 | Сланец|🔫|785;Desert Eagle | Дракон-предводитель|🔫|1265;MAG-7 | Жар|🔫|88;UMP-45 | Золотой висмут|🔫|172;Dual Berettas | Элита 1.6|🔫|31;Five-SeveN | Приятель|🔫|47;SG 553 | Пульс|🔫|170;USP-S | Нержавейка|🔫|465;MP9 | Арктический триколор|🔫|172;AWP | Экзотермия|🎯|190;M4A1-S | Поп-шипучка|🔫|104;USP-S | Проводник|🔫|51"),
+"Джейсон": parseDrop("Galil AR | Багровое цунами|🔫|144;P250 | Загрязнитель|🔫|60;USP-S | Взгляд в прошлое|🔫|37;AWP | Поп-AWP|🎯|389;Tec-9 | Песчаная буря|🔫|39;MP9 | Слизь|🔫|73;StatTrak™ Glock-18 | Литьё|🔫|40;Desert Eagle | Поток информации|🔫|2584;AK-47 | Изумрудные завитки|🔫|172;AUG | Арктический волк|🔫|125;Sawed-Off | Kiss♥Love|🔫|242;P250 | Франклин|🔫|103;StatTrak™ AWP | Капилляры|🔫|119;StatTrak™ MP7 | Неоновая фанера|🔫|363;AWP | Гадюка|🎯|67;UMP-45 | Багровая фольга|🔫|145;AK-47 | Снежный вихрь|🔫|1161;USP-S | Кайман|🔫|1750;Glock-18 | Карамельное яблоко|🔫|96;Desert Eagle | Метеорит|🔫|68;Galil AR | Сигнал|🔫|45;StatTrak™ USP-S | Зубоскал|🔫|452;Glock-18 | Ласка|🔫|88;P250 | Видения|🔫|257;Desert Eagle | Змеиный выпад|🔫|33;P2000 | Пистолет|🔫|63;MP9 | Гидра|🔫|506;AWP | Ледяной уголь|🎯|337;M4A1-S | Эмфорозавр-S|🔫|36;StatTrak™ AK-47 | Сланец|🔫|797;Desert Eagle | Дракон-предводитель|🔫|1256;MAG-7 | Жар|🔫|80;UMP-45 | Золотой висмут|🔫|185;Dual Berettas | Элита 1.6|🔫|32;Five-SeveN | Приятель|🔫|50;SG 553 | Пульс|🔫|176;USP-S | Нержавейка|🔫|443;MP9 | Арктический триколор|🔫|173;AWP | Экзотермия|🎯|195;M4A1-S | Поп-шипучка|🔫|107;USP-S | Проводник|🔫|53"),
 "Лусия": parseDrop("StatTrak™ AK-47 | Выстрел в голову|🔫|1883;AWP | Ахерон|🎯|70;MAC-10 | Дискотехника|🔫|412;FAMAS | ZX Spectron|🔫|170;StatTrak™ AWP | Двойственность|🎯|367;Desert Eagle | Океанское побережье|🔫|4500;P250 | Картель|🔫|720;Desert Eagle | Нага|🔫|130;P250 | Отпечаток лотоса|🔫|178;AK-47 | Колымага|🔫|280;CZ75-Auto | Синдикат|🔫|442;Desert Eagle | Спутник|🔫|112;AK-47 | Картель|🔫|1250;StatTrak™ M4A4 | Зубная фея|🔫|475;Five-SeveN | Дань прошлому|🔫|83;StatTrak™ M4A1-S | Чёрный лотос|🔫|875;Galil AR | Леденец|🔫|64;StatTrak™ Glock-18 | Зеркальная мозаика|🔫|1425;StatTrak™ SSG 08 | Призрачный фанатик|🎯|149;M4A1-S | Ликвидация|🔫|76;AWP | Мортис|🎯|248;M4A1-S | Поп-шипучка|🔫|103;★ Спортивные перчатки | Окисление бронзы|🧤|5314;USP-S | Калька|🔫|510;USP-S | Королевский синий|🔫|724;StatTrak™ M4A1-S | Электрум|🔫|236;Glock-18 | Синяя трещина|🔫|203;USP-S | Страж|🔫|212;SSG 08 | Кровавая пелена|🎯|1393;StatTrak™ USP-S | Взгляд в прошлое|🔫|135;FAMAS | Воды Нефтиды|🔫|2600;Desert Eagle | Директива|🔫|77;AUG | Аристократ|🔫|88;Galil AR | Невозмутимость|🔫|177;FAMAS | Пульс|🔫|685;MP9 | Бегом за латте|🔫|489;AWP | ЛАПКИ|🎯|150;M4A4 | 龍王 (Король драконов)|🔫|1015;M4A4 | Тусклые полосы|🔫|285;P90 | Взор смерти|🔫|355")
 });
 
