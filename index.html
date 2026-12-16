@@ -278,15 +278,14 @@ body{background:#11131b}
 @media(max-width:700px){.case-art{margin:0 -3px}.case-art svg{filter:drop-shadow(0 9px 12px #000b)}}
 
 
-/* Single-line CASE [grenade] BATTLE logo, matching supplied reference */
-.logo{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;min-width:0;white-space:nowrap;line-height:1}
-.logo-line{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:0;font-family:Impact,"Arial Narrow",sans-serif;font-size:clamp(23px,3.5vw,39px);font-stretch:condensed;font-weight:900;letter-spacing:-1.6px;color:#f5f5f5;white-space:nowrap;line-height:1}
-.logo-line span{display:inline-block}
-.logo-mark{display:block;width:clamp(25px,3vw,34px);height:clamp(29px,3.5vw,39px);margin:0 2px;flex:0 0 auto}
-.logo-battle{font-size:inherit;letter-spacing:inherit;line-height:1}
-.logo small{display:none!important}
+/* Original stacked brand lockup */
+.logo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;grid-template:none;line-height:.82;min-width:132px}
+.logo-line{display:flex;align-items:center;justify-content:center;font-family:Impact,"Arial Narrow",Arial,sans-serif;font-size:31px;font-weight:900;letter-spacing:-1.5px;color:#f4f4f4;white-space:nowrap}
+.logo-mark{width:26px;height:28px;margin-left:2px;align-self:center}
+.logo-battle{font-size:25px;letter-spacing:-.7px;line-height:.95}
+.logo small{display:block;text-align:center;font-family:Arial,sans-serif;font-size:7px;letter-spacing:1.25px;color:#c6c8ce;font-weight:600;line-height:1.2;margin-top:3px;white-space:nowrap}
 .online{display:none!important}
-@media(max-width:700px){.logo{min-width:0}.logo-line{font-size:clamp(21px,5.4vw,31px);letter-spacing:-1.4px}.logo-mark{width:clamp(23px,6vw,29px);height:clamp(27px,6.8vw,34px);margin:0 1px}}
+@media(max-width:700px){.logo{min-width:112px}.logo-line{font-size:27px}.logo-mark{width:23px;height:25px}.logo-battle{font-size:22px}.logo small{font-size:6px;letter-spacing:1px}}
 
 /* Homepage alignment pass */
 @media(min-width:701px){
@@ -543,7 +542,7 @@ body.auth-required .auth-gate{display:flex}
     <p class="auth-foot">Нужны только логин и пароль. Почта и соцсети не требуются.</p>
   </div>
 </div><div class="app">
-<header class="top"><div class="logo" aria-label="CASE BATTLE"><div class="logo-line"><span>CASE</span><svg class="logo-mark" viewBox="0 0 48 52" aria-hidden="true"><path d="M17 3 30 1l4 9-7 6-13-2z" fill="#ef4c30"/><path d="m12 13 22-4 12 13-5 20-16 9L7 41 3 24z" fill="#ef4c30"/><path d="m12 18 26 24M35 14 9 43M8 27l33 4M19 11l-2 34M30 10l-5 40" stroke="#171923" stroke-width="2.8" opacity=".95"/><path d="m14 7 15-3" stroke="#171923" stroke-width="2.5"/><path d="m35 8 7 5-5 5" fill="none" stroke="#ef4c30" stroke-width="4" stroke-linecap="round"/></svg><span>BATTLE</span></div></div><nav id="nav"><button data-page="cases" class="active">Кейсы</button><button data-page="battle">Битвы</button><button data-page="inventory">Инвентарь</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button></nav><div class="online" aria-label="Симуляция онлайн"><span class="online-dot"></span><span class="online-label">LIVE</span></div><button id="authAccount" class="auth-account" type="button" hidden></button><button class="menu-btn" onclick="togglePlayerMenu()">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
+<header class="top"><div class="logo" aria-label="CASE BATTLE — У НАС ВЫИГРЫВАЮТ"><div class="logo-line"><span>CASE</span><svg class="logo-mark" viewBox="0 0 42 48" aria-hidden="true"><path d="M17 3h10l3 7-5 4-9-2z" fill="#ed4e32"/><path d="M13 13 29 10 39 22 34 39 21 46 7 37 4 22z" fill="#ed4e32"/><path d="m13 19 17 16M30 19 13 35" stroke="#11131b" stroke-width="3"/><path d="M18 7h8" stroke="#11131b" stroke-width="2"/></svg></div><div class="logo-line logo-battle">BATTLE</div><small>У НАС ВЫИГРЫВАЮТ</small></div><nav id="nav"><button data-page="cases" class="active">Кейсы</button><button data-page="battle">Битвы</button><button data-page="inventory">Инвентарь</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button></nav><div class="online" aria-label="Симуляция онлайн"><span class="online-dot"></span><span class="online-label">LIVE</span></div><button id="authAccount" class="auth-account" type="button" hidden></button><button class="menu-btn" onclick="togglePlayerMenu()">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
 <div id="playerMenuBackdrop" class="player-menu-backdrop" onclick="closePlayerMenu()"></div>
 <aside id="playerMenu" class="player-menu" aria-hidden="true"><div class="player-card"><div class="player-avatar" id="playerAvatar">森</div><div class="player-greeting"><div>Привет, <strong id="playerMenuName">Игрок</strong></div><div class="player-money">На счёте: <b id="playerMenuBalance">0 VC</b></div></div><button class="player-wallet" type="button" aria-label="Инвентарь" onclick="closePlayerMenu();document.querySelector('[data-page=inventory]').click()"><svg viewBox="0 0 64 64"><path d="M8 19 43 8l12 10v35H8zM8 19h35v34H8zM43 26h15v18H43a8 8 0 0 1 0-18Z" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="47" cy="35" r="2.5" fill="currentColor"/></svg></button></div><div class="player-menu-links">
 <button type="button" data-menu-page="upgrade"><span><svg viewBox="0 0 44 44"><path d="m8 16 14-12 14 12-5 5-9-8-9 8z" fill="#77718d"/><path d="m8 27 14-12 14 12-5 5-9-8-9 8z" fill="#ef8c55"/><path d="m8 38 14-12 14 12-5 5-9-8-9 8z" fill="#77718d"/></svg></span> Апгрейд</button>
