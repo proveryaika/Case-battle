@@ -1,0 +1,1 @@
+update public.profiles set coins = 20 where coins = 0;
