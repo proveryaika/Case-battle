@@ -241,9 +241,31 @@ function renderStats(){document.querySelectorAll('#balance,#invBalance').forEach
 function escHtml(v){return String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function caseArtwork(c){
  const i=cases.indexOf(c), name=escHtml(c.name), initials=escHtml(c.name.replace(/[^A-Za-zА-Яа-я0-9]/g,'').slice(0,14).toUpperCase());
- const color=(c.glow||'#bd4b36').replace(/[^#a-fA-F0-9]/g,'');
- const icon=escHtml(c.emoji||'✦'), angle=(i*17)%30-15;
- return '<svg viewBox="0 0 320 210" role="img" aria-label="Кейс '+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lid'+i+'" x2="0" y2="1"><stop stop-color="'+color+'"/><stop offset="1" stop-color="#292e3b"/></linearGradient><linearGradient id="front'+i+'" x2="0" y2="1"><stop stop-color="#596575"/><stop offset=".2" stop-color="#303846"/><stop offset="1" stop-color="#111722"/></linearGradient><linearGradient id="shine'+i+'" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><ellipse cx="160" cy="188" rx="118" ry="12" fill="#05070c" opacity=".8"/><g transform="rotate('+angle+' 160 110)"><path d="M37 84 L72 48 Q160 27 248 48 L283 84 L270 106 L50 106Z" fill="url(#lid'+i+')" stroke="#aab4c1" stroke-width="4"/><path d="M45 91 L275 91 L264 177 Q160 194 56 177Z" fill="url(#front'+i+')" stroke="#8995a5" stroke-width="4"/><path d="M56 100 L264 100 L255 166 L65 166Z" fill="url(#shine'+i+')" stroke="'+color+'" stroke-width="2"/><path d="M80 50 L80 32 L240 32 L240 50" fill="none" stroke="#b9c1cb" stroke-width="7"/><path d="M143 91 L177 91 L177 147 L143 147Z" fill="'+color+'" stroke="#d7dce3" stroke-width="3"/><path d="M55 113 L265 113 M60 158 L260 158" stroke="#d7dce3" stroke-opacity=".16" stroke-width="2"/><circle cx="60" cy="132" r="6" fill="#d5d9df"/><circle cx="260" cy="132" r="6" fill="#d5d9df"/><text x="160" y="139" text-anchor="middle" font-size="42" font-family="Arial,sans-serif" filter="drop-shadow(0 3px 3px #000)">'+icon+'</text><text x="160" y="159" fill="#e7eaf0" font-family="Arial,sans-serif" font-size="8" font-weight="900" text-anchor="middle" letter-spacing="1">'+initials+'</text><path d="M38 85 L282 85" stroke="#f2f4f7" stroke-opacity=".55" stroke-width="3"/></g><path d="M22 180 Q160 202 298 180" fill="none" stroke="'+color+'" stroke-opacity=".3" stroke-width="2"/></svg>';
+ const color=(c.glow||'#bd4b36').replace(/[^#a-fA-F0-9]/g,''), icon=escHtml(c.emoji||'✦');
+ const lid='caseLid'+i,front='caseFront'+i,glow='caseGlow'+i;
+ return '<svg viewBox="0 0 360 250" role="img" aria-label="Кейс '+name+'" xmlns="http://www.w3.org/2000/svg"><defs>'+
+ '<linearGradient id="'+lid+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+color+'"/><stop offset=".45" stop-color="#343c4d"/><stop offset="1" stop-color="#171c28"/></linearGradient>'+
+ '<linearGradient id="'+front+'" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#657185"/><stop offset=".22" stop-color="#303949"/><stop offset="1" stop-color="#111722"/></linearGradient>'+
+ '<radialGradient id="'+glow+'"><stop stop-color="'+color+'" stop-opacity=".55"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="caseMetal'+i+'" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f0f3f7"/><stop offset=".45" stop-color="#8f9baa"/><stop offset="1" stop-color="#394354"/></linearGradient>'+
+ '</defs>'+
+ '<ellipse cx="180" cy="226" rx="137" ry="12" fill="#03050a" opacity=".8"/><ellipse cx="180" cy="150" rx="145" ry="82" fill="url(#'+glow+')" opacity=".85"/>'+
+ '<g stroke-linejoin="round">'+
+ '<path d="M75 115 L55 49 Q180 4 305 49 L285 119 L180 144Z" fill="url(#'+lid+')" stroke="url(#caseMetal'+i+')" stroke-width="6"/>'+
+ '<path d="M67 52 Q180 13 293 52 L283 75 Q180 41 77 75Z" fill="#0b1019" stroke="'+color+'" stroke-width="3"/>'+
+ '<path d="M85 76 L275 76 L292 116 L180 151 L68 116Z" fill="#171e2b" stroke="#8c98a8" stroke-width="4"/>'+
+ '<path d="M91 82 L269 82 L280 112 L180 141 L80 112Z" fill="url(#'+glow+')" />'+
+ '<path d="M43 126 L180 157 L317 126 L301 205 Q180 240 59 205Z" fill="url(#'+front+')" stroke="url(#caseMetal'+i+')" stroke-width="6"/>'+
+ '<path d="M58 139 L180 166 L302 139 L291 193 Q180 221 69 193Z" fill="#171e2b" stroke="'+color+'" stroke-width="3"/>'+
+ '<path d="M43 126 L180 157 L317 126 L317 145 L180 178 L43 145Z" fill="#778496" stroke="#c4ccd6" stroke-width="3"/>'+
+ '<path d="M75 149 L75 197 M285 149 L285 197" stroke="#d7dce5" stroke-width="7"/>'+
+ '<path d="M151 161 L209 161 L205 207 L155 207Z" fill="'+color+'" stroke="#d9e0e8" stroke-width="4"/>'+
+ '<path d="M160 167 L200 167 L198 198 L162 198Z" fill="#111722" opacity=".75"/>'+
+ '<circle cx="180" cy="181" r="20" fill="#f3f4f6" stroke="#a9b4c1" stroke-width="3"/>'+
+ '<text x="180" y="190" font-size="26" text-anchor="middle" font-family="Arial,sans-serif">'+icon+'</text>'+
+ '<text x="180" y="218" fill="#f1f3f6" font-family="Arial,sans-serif" font-size="9" font-weight="900" text-anchor="middle" letter-spacing="2">CASE-BATTLE</text>'+
+ '<path d="M90 128 L90 143 M270 128 L270 143" stroke="#dce1e8" stroke-width="7"/>'+
+ '</g><path d="M20 226 Q180 245 340 226" fill="none" stroke="'+color+'" stroke-opacity=".4" stroke-width="2"/></svg>';
 }
 function renderCases(){let q=document.getElementById('search').value.toLowerCase(),only=document.getElementById('onlyFav')?.checked;let fav=JSON.parse(localStorage.getItem('skebob-favs')||'[]');let list=cases.filter(c=>(filter==='Все'||filter===c.cat)&&c.name.toLowerCase().includes(q)&&(!only||fav.includes(c.name)));let groups=filter==='Все'?[...new Set(list.map(c=>c.cat))]:[filter];document.getElementById('caseGrid').innerHTML=groups.map(cat=>{let group=list.filter(c=>c.cat===cat);return group.length?'<h2 class="section-title">'+cat+'</h2><div class="grid">'+group.map(c=>'<article class="case" data-case="'+c.name+'" onclick="openCasePage(this.dataset.case)"><h3>'+c.name+'</h3><div class="case-meta">'+c.count+' предметов <span class="case-badge">NEW</span></div><div class="case-art" style="--glow:'+c.glow+'">'+caseArtwork(c)+'</div><div class="case-foot"><span class="price">'+fmt(c.price)+' ₽</span><button class="secondary" aria-label="В избранное" data-fav="'+c.name+'" onclick="event.stopPropagation();toggleFav(this.dataset.fav)">'+(fav.includes(c.name)?'✹':'✷')+'</button></div></article>').join('')+'</div>':''}).join('')||'<div class="empty">Ничего не найдено</div>'}
 
