@@ -278,6 +278,23 @@ body{background:#11131b}
 @media(max-width:700px){.case-art{margin:0 -3px}.case-art svg{filter:drop-shadow(0 9px 12px #000b)}}
 
 
+/* Long-form case opening roulette */
+.roulette-stage{position:relative;overflow:hidden;background:linear-gradient(180deg,#0d1018,#191e2a 50%,#0d1018);border:1px solid #454d5d;border-radius:4px;padding:15px 0;margin:18px 0 12px;box-shadow:inset 0 0 28px #0009}
+.roulette-stage:before,.roulette-stage:after{content:"";position:absolute;z-index:3;top:0;bottom:0;width:16%;pointer-events:none}
+.roulette-stage:before{left:0;background:linear-gradient(90deg,#0d1018,transparent)}
+.roulette-stage:after{right:0;background:linear-gradient(270deg,#0d1018,transparent)}
+.roulette-pointer{position:absolute;z-index:4;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#f4a24e;box-shadow:0 0 12px #ff8c35,0 0 24px #ff8c3566;pointer-events:none}
+.roulette-pointer:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid #ffb35f}
+.roulette-pointer:after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:13px solid #ffb35f}
+.roulette-track{display:flex;gap:8px;width:max-content;transform:translateX(0);will-change:transform}
+.roulette-tile{flex:0 0 124px;height:132px;background:linear-gradient(145deg,#2b3242,#171c28);border:1px solid #343d4e;border-bottom:3px solid var(--rarity);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;gap:8px;box-shadow:0 5px 12px #0005}
+.roulette-tile .weapon{font-size:34px;width:100%;height:68px;display:grid;place-items:center}
+.roulette-tile .weapon img{width:100%;height:68px;object-fit:contain;filter:drop-shadow(0 5px 6px #0008)}
+.roulette-tile small{font-size:10px;line-height:1.2;color:#d0d4dd;max-width:100%;overflow-wrap:anywhere}
+.roulette-status{min-height:20px;font-size:13px;color:#aab1bf;text-align:center;line-height:1.5}
+.roulette-status b{color:#f3b16d}
+@media(max-width:600px){.roulette-stage{margin-left:-8px;margin-right:-8px}.roulette-tile{flex-basis:108px;height:124px}.roulette-tile .weapon,.roulette-tile .weapon img{height:62px}}
+
 /* Original stacked brand lockup */
 .logo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;grid-template:none;line-height:.82;min-width:132px}
 .logo-line{display:flex;align-items:center;justify-content:center;font-family:Impact,"Arial Narrow",Arial,sans-serif;font-size:31px;font-weight:900;letter-spacing:-1.5px;color:#f4f4f4;white-space:nowrap}
@@ -659,7 +676,48 @@ function setDetailQty(n){detailQty=n;const c=cases.find(x=>x.name===currentDetai
 function refreshCaseDetail(){const c=cases.find(x=>x.name===currentDetailCase);document.getElementById('caseDetailBody').innerHTML=renderCaseDetail(c);}
 function toggleFav(name){let a=JSON.parse(localStorage.getItem('skebob-favs')||'[]');a=a.includes(name)?a.filter(x=>x!==name):[...a,name];localStorage.setItem('skebob-favs',JSON.stringify(a));renderCases()}
 function showContents(name){let c=cases.find(x=>x.name===name);if(!c)return;document.getElementById('modalEmoji').textContent=c.emoji;document.getElementById('modalName').textContent='Содержимое: '+c.name;let list=c.sourceCount?c.items.map(x=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #343951;text-align:left"><span>'+x[1]+' '+x[0]+'</span><b class="price">'+(x[2]?fmt(x[2])+' VC':'цена не считана')+'</b></div>').join(''):'<p class="muted">Список предметов для этого кейса пока не удалось сверить. Здесь не показываем выдуманный дроп.</p>';document.getElementById('modalDesc').innerHTML='<div style="max-height:48vh;overflow:auto;text-align:left">'+list+'</div><p class="muted small">Сверено '+c.sourceCount+' из '+c.count+' предметов по открытым данным кейса.</p>';document.getElementById('modal').classList.add('show')}
-function openCase(name){let c=cases.find(x=>x.name===name);if(!c)return;let qty=Math.max(1,detailQty||1),totalCost=c.price*qty;if(state.balance<totalCost){alert('Не хватает виртуальных монет! Забери ежедневный бонус в инвентаре.');return}let pool=c.items.map(x=>({name:x[0],emoji:x[1],value:x[2],color:x[3],image:x[4]}));if(!pool.length){alert('Для этого кейса пока нет списка предметов.');return}state.balance-=totalCost;state.opened+=qty;let weights=pool.map((_,i)=>1/(i+1)**1.5),sum=weights.reduce((x,y)=>x+y,0);function pick(){let r=Math.random()*sum,idx=0;while(r>weights[idx]&&idx<weights.length-1)r-=weights[idx++];return pool[idx]}let won=Array.from({length:qty},pick);won.forEach((item,i)=>state.items.unshift({...item,id:Date.now()+Math.random()+i}));recordHistory('case_open',{text:'Открыл кейс «'+c.name+'» ×'+qty+' · выпало: '+won.map(x=>x.name).join(', ')});save();renderInventory();document.getElementById('modalEmoji').textContent='';document.getElementById('modalEmoji').style.filter='none';document.getElementById('modalName').textContent=c.name+' — открытие';const reel=[...Array.from({length:24},()=>pool[Math.floor(Math.random()*pool.length)]),won[0],...Array.from({length:6},()=>pool[Math.floor(Math.random()*pool.length)])];document.getElementById('modalDesc').innerHTML='<div class="roulette-stage"><div class="roulette-track" id="rouletteTrack">'+reel.map(x=>'<div class="roulette-tile" style="--rarity:'+x.color+'"><div class="weapon">'+(x.image?'<img src="'+x.image+'" alt="" loading="lazy">':x.emoji)+'</div><small>'+escHtml(x.name)+'</small></div>').join('')+'</div></div><div class="roulette-status" id="rouletteStatus">Прокрутка дропа…</div>';document.getElementById('modal').classList.add('show');const track=document.getElementById('rouletteTrack');requestAnimationFrame(()=>requestAnimationFrame(()=>{const tile=track.children[24],stage=track.parentElement,offset=tile.offsetLeft+tile.offsetWidth/2-stage.clientWidth/2;track.style.transform='translateX(-'+offset+'px)'}));setTimeout(()=>{document.getElementById('modalName').textContent=qty===1?won[0].name:qty+' предмета из '+c.name;document.getElementById('rouletteStatus').innerHTML='Выпало: <b>'+won.map(x=>escHtml(x.name)+' ('+fmt(x.value)+' VC)').join('<br>')+'</b><br>Общая стоимость: '+fmt(won.reduce((v,x)=>v+x.value,0))+' VC';},4800)}
+function openCase(name){
+ let c=cases.find(x=>x.name===name);if(!c)return;
+ let qty=Math.max(1,detailQty||1),totalCost=c.price*qty;
+ if(state.balance<totalCost){alert('Не хватает виртуальных монет! Забери ежедневный бонус в инвентаре.');return}
+ let pool=c.items.map(x=>({name:x[0],emoji:x[1],value:x[2],color:x[3]||'#69758b',image:x[4]}));
+ if(!pool.length){alert('Для этого кейса пока нет списка предметов.');return}
+ state.balance-=totalCost;state.opened+=qty;
+ let weights=pool.map((_,i)=>1/(i+1)**1.5),sum=weights.reduce((x,y)=>x+y,0);
+ function pick(){let r=Math.random()*sum,idx=0;while(r>weights[idx]&&idx<weights.length-1)r-=weights[idx++];return pool[idx]}
+ const won=Array.from({length:qty},pick);
+ won.forEach((item,i)=>state.items.unshift({...item,id:Date.now()+Math.random()+i}));
+ recordHistory('case_open',{text:'Открыл кейс «'+c.name+'» ×'+qty+' · выпало: '+won.map(x=>x.name).join(', ')});
+ save();renderInventory();
+ document.getElementById('modalEmoji').textContent='';
+ document.getElementById('modalEmoji').style.filter='none';
+ document.getElementById('modalName').textContent=c.name+' — открытие';
+ const stopIndex=58,totalTiles=68;
+ const reel=Array.from({length:totalTiles},()=>pool[Math.floor(Math.random()*pool.length)]);
+ reel[stopIndex]=won[0];
+ const tileMarkup=x=>'<div class="roulette-tile" style="--rarity:'+x.color+'"><div class="weapon">'+(x.image?'<img src="'+x.image+'" alt="" loading="lazy">':x.emoji)+'</div><small>'+escHtml(x.name)+'</small></div>';
+ document.getElementById('modalDesc').innerHTML='<div class="roulette-stage"><div class="roulette-pointer"></div><div class="roulette-track" id="rouletteTrack">'+reel.map(tileMarkup).join('')+'</div></div><div class="roulette-status" id="rouletteStatus">Определяем выпадение…</div>';
+ document.getElementById('modal').classList.add('show');
+ const track=document.getElementById('rouletteTrack'),stage=track.parentElement;
+ track.style.transition='none';track.style.transform='translateX(0px)';
+ void track.offsetWidth;
+ const tile=track.children[stopIndex];
+ const tileCenter=tile.getBoundingClientRect().left-track.getBoundingClientRect().left+tile.offsetWidth/2;
+ const target=stage.clientWidth/2-tileCenter;
+ document.getElementById('rouletteStatus').textContent='Прокрутка дропа…';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   track.style.transition='transform 7.4s cubic-bezier(.08,.78,.08,1)';
+   track.style.transform='translateX('+target+'px)';
+ }));
+ const status=document.getElementById('rouletteStatus');
+ const finish=()=>{
+   document.getElementById('modalName').textContent=qty===1?won[0].name:qty+' предмета из '+c.name;
+   status.innerHTML='Выпало: <b>'+won.map(x=>escHtml(x.name)+' ('+fmt(x.value)+' VC)').join('<br>')+'</b><br>Общая стоимость: '+fmt(won.reduce((v,x)=>v+x.value,0))+' VC';
+   track.classList.add('roulette-finished');
+ };
+ track.addEventListener('transitionend',finish,{once:true});
+ setTimeout(()=>{if(status&&status.textContent==='Прокрутка дропа…')finish()},8200);
+}
 function renderHistory(){const el=document.getElementById('gameHistory');if(!el)return;el.innerHTML=(state.history||[]).map(x=>'<div class="result"><span>'+escHtml(x.text||x.type||'Действие')+'</span><small>'+escHtml(new Date(x.at).toLocaleString('ru-RU'))+'</small></div>').join('')||'<div class="empty">История пока пуста.</div>'}
 function renderInventory(){let html=state.items.map((x,i)=>'<div class="item"><div class="emoji" style="border-bottom:2px solid '+x.color+'">'+x.emoji+'</div><h4>'+x.name+'</h4><div class="price">✦ '+fmt(x.value)+' VC</div><div class="actions"><button class="secondary" onclick="sellItem('+i+')">Продать</button></div></div>').join('');document.getElementById('inventoryItems').innerHTML=html||'<div class="empty">Пока пусто. Открой первый кейс! 🎁</div>';renderUpgrade();renderContracts();renderHistory()}
 function sellItem(i){let x=state.items.splice(i,1)[0];if(!x)return;state.balance+=x.value;recordHistory('sell',{text:'Продал «'+x.name+'» за '+fmt(x.value)+' VC'});save();renderInventory()}
