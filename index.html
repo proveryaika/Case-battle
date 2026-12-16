@@ -286,8 +286,64 @@ body{background:#11131b}
 .logo small{display:block;text-align:center;font-family:Arial,sans-serif;font-size:7px;letter-spacing:1.25px;color:#c6c8ce;font-weight:600;line-height:1.2;margin-top:3px;white-space:nowrap}
 .online{display:none!important}
 @media(max-width:700px){.logo{min-width:112px}.logo-line{font-size:27px}.logo-mark{width:23px;height:25px}.logo-battle{font-size:22px}.logo small{font-size:6px;letter-spacing:1px}}
+
+/* Homepage alignment pass */
+@media(min-width:701px){
+ .app{max-width:1260px;padding-left:22px;padding-right:22px}
+ .top{height:82px;gap:26px}
+ .logo{min-width:150px}
+ .logo-line{font-size:34px;letter-spacing:-1.8px}
+ .logo-battle{font-size:28px}
+ .logo-mark{width:29px;height:33px}
+ .logo small{font-size:8px;letter-spacing:1.35px}
+ .top nav{flex:1;justify-content:flex-start;gap:25px}
+ .top nav button{font-size:14px;padding:29px 4px}
+ .menu-btn{margin-left:4px}
+}
+.toolbar{align-items:center;gap:14px;margin:12px 0 16px}
+.search-wrap{flex:1;min-width:260px;max-width:none;height:42px}
+.search-wrap:before{content:"Быстрый Фильтр:";font-size:13px;font-weight:600;color:#c3c6ce;white-space:nowrap}
+.search-wrap>span{display:none}
+.fav-toggle{order:2}
+.section-title{font-size:20px;margin:25px 0 16px;padding-bottom:11px}
+.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 16px}
+.case{background:#1b1f28;border:1px solid #2b303a;border-radius:3px;padding:0 0 10px}
+.case-art{height:160px;margin:0 7px;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--glow) 42%,transparent),#1a1d25 72%)}
+.case h3{font-size:14px;margin:11px 10px 4px}
+.case-meta{font-size:11px;margin:0 10px 6px}
+.case-foot{padding:0 9px;margin-top:8px;gap:7px}
+.case-foot .price{flex:1;max-width:none;font-size:14px;padding:8px 7px}
+.case-foot button[data-fav]{width:38px;min-width:38px;height:38px}
+.case-foot button[data-fav]:before{font-size:30px}
+.case-foot button[data-fav]:after{inset:10px}
+@media(max-width:1000px) and (min-width:701px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){
+ .app{padding:0 12px 72px}
+ .top{height:70px;gap:6px}
+ .logo{min-width:104px}
+ .logo-line{font-size:25px}
+ .logo-mark{width:22px;height:24px}
+ .logo-battle{font-size:21px}
+ .logo small{font-size:6px}
+ .top nav{display:none}
+ .balance{font-size:12px}
+ .toolbar{gap:9px}
+ .search-wrap{order:2;min-width:0;width:100%;height:40px;padding:0 10px}
+ .search-wrap:before{font-size:11px}
+ .search-wrap .search{font-size:12px}
+ .fav-toggle{order:1}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}
+ .case-art{height:clamp(128px,39vw,170px);margin:0 5px}
+ .case h3{font-size:12px;margin:9px 7px 3px}
+ .case-meta{font-size:10px;margin:0 7px 5px}
+ .case-foot{padding:0 6px;gap:4px}
+ .case-foot .price{font-size:11px;padding:7px 4px}
+ .case-foot button[data-fav]{width:33px;min-width:33px;height:34px}
+ .case-foot button[data-fav]:before{font-size:26px}
+ .case-foot button[data-fav]:after{inset:9px}
+}
 </style></head><body><div class="app">
-<header class="top"><div class="logo" aria-label="CASE BATTLE — У НАС ВЫИГРЫВАЮТ"><div class="logo-line"><span>CASE</span><svg class="logo-mark" viewBox="0 0 42 48" aria-hidden="true"><path d="M17 3h10l3 7-5 4-9-2z" fill="#ed4e32"/><path d="M13 13 29 10 39 22 34 39 21 46 7 37 4 22z" fill="#ed4e32"/><path d="m13 19 17 16M30 19 13 35" stroke="#11131b" stroke-width="3"/><path d="M18 7h8" stroke="#11131b" stroke-width="2"/></svg></div><div class="logo-line logo-battle">BATTLE</div><small>У НАС ВЫИГРЫВАЮТ</small></div><nav id="nav"><button class="active" data-page="cases">Кейсы</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button><button data-page="cases">Розыгрыши</button><button data-page="cases">Турниры</button></nav><div class="online" aria-hidden="true"></div><button class="menu-btn" onclick="document.getElementById(&quot;nav&quot;).classList.toggle(&quot;mobile-open&quot;)">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
+<header class="top"><div class="logo" aria-label="CASE BATTLE — У НАС ВЫИГРЫВАЮТ"><div class="logo-line"><span>CASE</span><svg class="logo-mark" viewBox="0 0 42 48" aria-hidden="true"><path d="M17 3h10l3 7-5 4-9-2z" fill="#ed4e32"/><path d="M13 13 29 10 39 22 34 39 21 46 7 37 4 22z" fill="#ed4e32"/><path d="m13 19 17 16M30 19 13 35" stroke="#11131b" stroke-width="3"/><path d="M18 7h8" stroke="#11131b" stroke-width="2"/></svg></div><div class="logo-line logo-battle">BATTLE</div><small>У НАС ВЫИГРЫВАЮТ</small></div><nav id="nav"><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button><button data-page="cases">Розыгрыши</button><button data-page="cases">Турниры</button></nav><div class="online" aria-hidden="true"></div><button class="menu-btn" onclick="document.getElementById(&quot;nav&quot;).classList.toggle(&quot;mobile-open&quot;)">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
 
 <main>
 <section class="page active" id="cases"><div class="hero"><div><div class="eyebrow">ОТКРЫВАЙ • СОБИРАЙ • ПОБЕЖДАЙ</div><h1>Выбери свой кейс</h1><div class="muted">Каждое открытие — новый шанс пополнить коллекцию.</div></div><div class="stat"><span class="muted small">ТВОЯ КОЛЛЕКЦИЯ</span><strong id="collectionCount">0 предметов</strong></div></div><div class="toolbar"><div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="Что ищем?" aria-label="Быстрый Фильтр: Что ищем?"></div><label class="fav-toggle"><input type="checkbox" id="onlyFav"> <span>Только избранные (<b id="favLabelCount">0</b>)</span></label><div class="tabs" id="filters"></div></div><div id="caseGrid"></div></section>
