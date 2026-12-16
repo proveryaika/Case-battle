@@ -95,5 +95,39 @@
     showSession(data?.session || null);
   });
   window.caseBattleSupabase = client;
+  window.caseBattleCatalogReady = (async () => {
+    try {
+      const { data: caseRows, error: caseError } = await client
+        .from("case_catalog")
+        .select("id,slug,name,category,item_count,price_vc,emoji,glow,verified,source_count");
+      if (caseError || !caseRows?.length) throw caseError || new Error("Supabase catalog is empty");
+      const itemRows = [];
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await client.from("case_items")
+          .select("case_id,position,item_name,emoji,price_vc,rarity_color,image_url")
+          .order("position", { ascending: true })
+          .range(offset, offset + 999);
+        if (error) throw error;
+        itemRows.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      const byCase = new Map();
+      for (const item of itemRows) {
+        if (!byCase.has(item.case_id)) byCase.set(item.case_id, []);
+        byCase.get(item.case_id).push([
+          item.item_name, item.emoji, item.price_vc, item.rarity_color, item.image_url
+        ]);
+      }
+      caseRows.sort((a, b) => Number(a.slug.slice(a.slug.lastIndexOf("-") + 1)) - Number(b.slug.slice(b.slug.lastIndexOf("-") + 1)));
+      return caseRows.map(row => ({
+        name: row.name, cat: row.category, count: row.item_count, price: row.price_vc,
+        emoji: row.emoji, glow: row.glow, verified: row.verified,
+        sourceCount: row.source_count, items: byCase.get(row.id) || []
+      }));
+    } catch (error) {
+      console.error("Could not load catalog from Supabase; using bundled snapshot", error);
+      return window.CASE_CATALOG;
+    }
+  })();
   setMode("login");
 })();
