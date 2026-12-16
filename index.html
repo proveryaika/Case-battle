@@ -487,6 +487,27 @@ body{background:#191c27;background-image:radial-gradient(ellipse at 50% 0%,#2428
  .case-meta{font-size:13px!important}
 }
 
+
+/* Player account menu modeled on the supplied Case-Battle reference */
+.player-menu-backdrop{display:none;position:fixed;inset:94px 0 64px;background:#000b;z-index:24}
+.player-menu-backdrop.show{display:block}
+.player-menu{display:none;position:fixed;z-index:25;top:94px;left:0;right:0;bottom:64px;overflow:auto;background:rgba(0,0,0,.96);color:#e8e8ed}
+.player-menu.open{display:block;animation:playerMenuIn .18s ease-out}
+@keyframes playerMenuIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.player-card{min-height:145px;display:flex;align-items:center;gap:18px;padding:24px 7%;border-bottom:1px solid #25252a;background:linear-gradient(110deg,#09090b,#111015)}
+.player-avatar{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;flex:0 0 88px;background:#e51b1b;color:#111;font-size:48px;font-weight:900;border:4px solid #f0804e;box-shadow:0 0 22px #ef542744}
+.player-greeting{font-size:20px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
+.player-greeting strong{font-weight:500;color:#fff}
+.player-money{color:#ddd}.player-money b{color:#ed8b57;font-weight:600}
+.player-wallet{margin-left:auto;background:transparent;color:#ed8958;font-size:36px;border:0;padding:8px}
+.player-menu-links{display:flex;flex-direction:column}
+.player-menu-links button{height:82px;width:100%;display:flex;align-items:center;justify-content:center;gap:22px;background:transparent;border:0;border-bottom:1px solid #28282d;color:#99999f;font-size:22px;letter-spacing:.5px}
+.player-menu-links button span{font-size:32px;color:#ed8958;width:38px;text-align:center}
+.player-menu-links button:active{background:#ffffff0b;color:#fff}
+.player-social{height:100px;display:flex;align-items:center;justify-content:center;gap:42px}
+.player-social a{color:#ed8958;text-decoration:none;font-size:36px;font-weight:900}
+@media(min-width:701px){.player-menu{left:auto;right:20px;top:82px;bottom:auto;width:390px;max-height:calc(100vh - 150px);border:1px solid #34343b;box-shadow:0 18px 50px #000b}.player-menu-backdrop{inset:0}.player-card{padding:20px}.player-avatar{width:68px;height:68px;flex-basis:68px;font-size:36px}.player-greeting{font-size:16px}.player-menu-links button{height:64px;font-size:18px}.player-social{height:75px}}
+
 </style><style>
 body.auth-required > :not(.auth-gate){display:none!important}body.auth-required .app{display:none!important}
 .auth-gate{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 20%,#2c2530,#101319 65%)}
@@ -521,8 +542,22 @@ body.auth-required .auth-gate{display:flex}
     <p class="auth-foot">Нужны только логин и пароль. Почта и соцсети не требуются.</p>
   </div>
 </div><div class="app">
-<header class="top"><div class="logo" aria-label="CASE BATTLE — У НАС ВЫИГРЫВАЮТ"><div class="logo-line"><span>CASE</span><svg class="logo-mark" viewBox="0 0 42 48" aria-hidden="true"><path d="M17 3h10l3 7-5 4-9-2z" fill="#ed4e32"/><path d="M13 13 29 10 39 22 34 39 21 46 7 37 4 22z" fill="#ed4e32"/><path d="m13 19 17 16M30 19 13 35" stroke="#11131b" stroke-width="3"/><path d="M18 7h8" stroke="#11131b" stroke-width="2"/></svg></div><div class="logo-line logo-battle">BATTLE</div><small>У НАС ВЫИГРЫВАЮТ</small></div><nav id="nav"><button data-page="cases" class="active">Кейсы</button><button data-page="battle">Битвы</button><button data-page="inventory">Инвентарь</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button></nav><div class="online" aria-label="Симуляция онлайн"><span class="online-dot"></span><span class="online-label">LIVE</span></div><button id="authAccount" class="auth-account" type="button" hidden></button><button class="menu-btn" onclick="document.getElementById(&quot;nav&quot;).classList.toggle(&quot;mobile-open&quot;)">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
-
+<header class="top"><div class="logo" aria-label="CASE BATTLE — У НАС ВЫИГРЫВАЮТ"><div class="logo-line"><span>CASE</span><svg class="logo-mark" viewBox="0 0 42 48" aria-hidden="true"><path d="M17 3h10l3 7-5 4-9-2z" fill="#ed4e32"/><path d="M13 13 29 10 39 22 34 39 21 46 7 37 4 22z" fill="#ed4e32"/><path d="m13 19 17 16M30 19 13 35" stroke="#11131b" stroke-width="3"/><path d="M18 7h8" stroke="#11131b" stroke-width="2"/></svg></div><div class="logo-line logo-battle">BATTLE</div><small>У НАС ВЫИГРЫВАЮТ</small></div><nav id="nav"><button data-page="cases" class="active">Кейсы</button><button data-page="battle">Битвы</button><button data-page="inventory">Инвентарь</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button></nav><div class="online" aria-label="Симуляция онлайн"><span class="online-dot"></span><span class="online-label">LIVE</span></div><button id="authAccount" class="auth-account" type="button" hidden></button><button class="menu-btn" onclick="togglePlayerMenu()">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
+<div id="playerMenuBackdrop" class="player-menu-backdrop" onclick="closePlayerMenu()"></div>
+<aside id="playerMenu" class="player-menu" aria-hidden="true">
+  <div class="player-card">
+    <div class="player-avatar" id="playerAvatar">?</div>
+    <div class="player-greeting"><div>Привет, <strong id="playerMenuName">Игрок</strong></div><div class="player-money">На счёте: <b id="playerMenuBalance">0 VC</b></div></div>
+    <button class="player-wallet" type="button" onclick="document.getElementById('playerMenu').classList.remove('open');document.getElementById('playerMenuBackdrop').classList.remove('show');document.querySelector('[data-page=inventory]').click()">▱</button>
+  </div>
+  <div class="player-menu-links">
+    <button type="button" data-menu-page="upgrade"><span>⏫</span> Апгрейд</button>
+    <button type="button" data-menu-page="contracts"><span>▤</span> Контракты</button>
+    <button type="button" data-menu-page="cases"><span>♙</span> Розыгрыши</button>
+    <button type="button" data-menu-page="battle"><span>✹</span> Турниры</button>
+  </div>
+  <div class="player-social"><a href="https://t.me/" aria-label="Telegram">➤</a><a href="https://youtube.com/" aria-label="YouTube">▶</a><a href="https://vk.com/" aria-label="VK">ᴠκ</a><a href="https://twitch.tv/" aria-label="Twitch">▣</a></div>
+</aside>
 <main>
 <section class="page active" id="cases"><div class="hero"><div><div class="eyebrow">ОТКРЫВАЙ • СОБИРАЙ • ПОБЕЖДАЙ</div><h1>Выбери свой кейс</h1><div class="muted">Каждое открытие — новый шанс пополнить коллекцию.</div></div><div class="stat"><span class="muted small">ТВОЯ КОЛЛЕКЦИЯ</span><strong id="collectionCount">0 предметов</strong></div></div><div class="toolbar"><div class="quick-search"><label for="search">Быстрый фильтр:</label><div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="Что ищем?" aria-label="Быстрый фильтр: Что ищем?"></div></div><label class="fav-toggle"><input type="checkbox" id="onlyFav"> <span>Только избранные (<b id="favLabelCount">0</b>)</span></label><div class="tabs" id="filters"></div></div><div id="caseGrid"></div></section>
 <section class="page case-detail" id="caseDetail"><button class="detail-back" onclick="backToCatalog()">← Назад к кейсам</button><div id="caseDetailBody"></div></section>
@@ -532,6 +567,18 @@ body.auth-required .auth-gate{display:flex}
 <section class="page" id="inventory"><div class="hero"><div><div class="eyebrow">ТВОИ ДОБЫЧА И ПРОГРЕСС</div><h1>Инвентарь</h1><div class="muted">Инвентарь и прогресс сохраняются в аккаунте.</div></div><button class="secondary" id="daily">🎁 Забрать +250 VC</button></div><div class="statrow"><div class="stat"><span class="muted small">БАЛАНС</span><strong id="invBalance">1 000 VC</strong></div><div class="stat"><span class="muted small">ПРЕДМЕТОВ</span><strong id="invCount">0</strong></div><div class="stat"><span class="muted small">ЦЕННОСТЬ</span><strong id="invValue">0 VC</strong></div></div><h3 class="section-title">Мои предметы</h3><div id="inventoryItems" class="itemgrid"></div><h3 class="section-title">История действий</h3><div id="gameHistory" class="battlebox"></div></section>
 </main><footer class="footer"><div>CASE-BATTLE © 2018-2026</div><p>• ООО «Логистикс Экспресс», Кыргызская Республика, г. Бишкек, Ленинский район, ул. К.Акиева, 95, Company number: 213965-3301-000</p><h3>На нашем сайте вы можете открыть CS2 кейсы по выгодным ценам.</h3><p>Техподдержка　　Пользовательское соглашение　　Политика безопасности　　AML политика　　Вопрос - Ответ</p></footer></div>
 <div class="modalback" id="modal"><div class="modal"><button class="close" id="closeModal">✕</button><div class="eyebrow">КЕЙС ОТКРЫТ</div><div class="emoji" id="modalEmoji">🎁</div><h2 id="modalName">Предмет</h2><p class="muted" id="modalDesc"></p><button id="modalOk">Круто!</button></div></div>
+<script>
+function togglePlayerMenu(){
+ const menu=document.getElementById('playerMenu'),backdrop=document.getElementById('playerMenuBackdrop');
+ const opening=!menu.classList.contains('open');
+ menu.classList.toggle('open',opening);backdrop.classList.toggle('show',opening);
+ menu.setAttribute('aria-hidden',String(!opening));
+ if(opening){const name=document.getElementById('authAccount')?.textContent?.trim()||'Игрок';document.getElementById('playerMenuName').textContent=name;document.getElementById('playerAvatar').textContent=(name[0]||'?').toUpperCase();document.getElementById('playerMenuBalance').textContent=(document.getElementById('balance')?.textContent||'0')+' VC';}
+}
+function closePlayerMenu(){document.getElementById('playerMenu')?.classList.remove('open');document.getElementById('playerMenuBackdrop')?.classList.remove('show');document.getElementById('playerMenu')?.setAttribute('aria-hidden','true')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerMenu()});
+document.querySelectorAll('[data-menu-page]').forEach(b=>b.addEventListener('click',()=>{closePlayerMenu();const target=document.querySelector('[data-page="'+b.dataset.menuPage+'"]');if(target)target.click()}));
+</script>
 <script src="catalog.js?v=5a4ec36"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=3"></script>
 <script>
 (async function bootCaseBattle(){
