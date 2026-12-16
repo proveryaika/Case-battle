@@ -495,17 +495,17 @@ body{background:#191c27;background-image:radial-gradient(ellipse at 50% 0%,#2428
 .player-menu.open{display:block;animation:playerMenuIn .18s ease-out}
 @keyframes playerMenuIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 .player-card{min-height:145px;display:flex;align-items:center;gap:18px;padding:24px 7%;border-bottom:1px solid #25252a;background:linear-gradient(110deg,#09090b,#111015)}
-.player-avatar{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;flex:0 0 88px;background:#e51b1b;color:#111;font-size:48px;font-weight:900;border:4px solid #f0804e;box-shadow:0 0 22px #ef542744}
+.player-avatar{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;flex:0 0 88px;background:#f20c16;color:#080808;font-family:"Noto Sans CJK JP","Arial Unicode MS",sans-serif;font-size:53px;font-weight:900;border:4px solid #f0804e;box-shadow:0 0 22px #ef542744}
 .player-greeting{font-size:20px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
 .player-greeting strong{font-weight:500;color:#fff}
 .player-money{color:#ddd}.player-money b{color:#ed8b57;font-weight:600}
-.player-wallet{margin-left:auto;background:transparent;color:#ed8958;font-size:36px;border:0;padding:8px}
+.player-wallet{margin-left:auto;background:transparent;color:#ed8958;font-size:36px;border:0;padding:8px;width:62px;height:62px}.player-wallet svg{width:100%;height:100%;display:block}
 .player-menu-links{display:flex;flex-direction:column}
 .player-menu-links button{height:82px;width:100%;display:flex;align-items:center;justify-content:center;gap:22px;background:transparent;border:0;border-bottom:1px solid #28282d;color:#99999f;font-size:22px;letter-spacing:.5px}
-.player-menu-links button span{font-size:32px;color:#ed8958;width:38px;text-align:center}
+.player-menu-links button span{display:flex;align-items:center;justify-content:center;width:42px;height:44px;flex:0 0 42px}.player-menu-links button span svg{width:100%;height:100%;display:block}
 .player-menu-links button:active{background:#ffffff0b;color:#fff}
 .player-social{height:100px;display:flex;align-items:center;justify-content:center;gap:42px}
-.player-social a{color:#ed8958;text-decoration:none;font-size:36px;font-weight:900}
+.player-social a{color:#ed8958;text-decoration:none;font-size:36px;font-weight:900;width:48px;height:48px;display:grid;place-items:center}.player-social svg{width:100%;height:100%;display:block}
 @media(min-width:701px){.player-menu{left:auto;right:20px;top:82px;bottom:auto;width:390px;max-height:calc(100vh - 150px);border:1px solid #34343b;box-shadow:0 18px 50px #000b}.player-menu-backdrop{inset:0}.player-card{padding:20px}.player-avatar{width:68px;height:68px;flex-basis:68px;font-size:36px}.player-greeting{font-size:16px}.player-menu-links button{height:64px;font-size:18px}.player-social{height:75px}}
 
 </style><style>
@@ -544,20 +544,15 @@ body.auth-required .auth-gate{display:flex}
 </div><div class="app">
 <header class="top"><div class="logo" aria-label="CASE BATTLE — У НАС ВЫИГРЫВАЮТ"><div class="logo-line"><span>CASE</span><svg class="logo-mark" viewBox="0 0 42 48" aria-hidden="true"><path d="M17 3h10l3 7-5 4-9-2z" fill="#ed4e32"/><path d="M13 13 29 10 39 22 34 39 21 46 7 37 4 22z" fill="#ed4e32"/><path d="m13 19 17 16M30 19 13 35" stroke="#11131b" stroke-width="3"/><path d="M18 7h8" stroke="#11131b" stroke-width="2"/></svg></div><div class="logo-line logo-battle">BATTLE</div><small>У НАС ВЫИГРЫВАЮТ</small></div><nav id="nav"><button data-page="cases" class="active">Кейсы</button><button data-page="battle">Битвы</button><button data-page="inventory">Инвентарь</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button></nav><div class="online" aria-label="Симуляция онлайн"><span class="online-dot"></span><span class="online-label">LIVE</span></div><button id="authAccount" class="auth-account" type="button" hidden></button><button class="menu-btn" onclick="togglePlayerMenu()">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
 <div id="playerMenuBackdrop" class="player-menu-backdrop" onclick="closePlayerMenu()"></div>
-<aside id="playerMenu" class="player-menu" aria-hidden="true">
-  <div class="player-card">
-    <div class="player-avatar" id="playerAvatar">?</div>
-    <div class="player-greeting"><div>Привет, <strong id="playerMenuName">Игрок</strong></div><div class="player-money">На счёте: <b id="playerMenuBalance">0 VC</b></div></div>
-    <button class="player-wallet" type="button" onclick="document.getElementById('playerMenu').classList.remove('open');document.getElementById('playerMenuBackdrop').classList.remove('show');document.querySelector('[data-page=inventory]').click()">▱</button>
-  </div>
-  <div class="player-menu-links">
-    <button type="button" data-menu-page="upgrade"><span>⏫</span> Апгрейд</button>
-    <button type="button" data-menu-page="contracts"><span>▤</span> Контракты</button>
-    <button type="button" data-menu-page="cases"><span>♙</span> Розыгрыши</button>
-    <button type="button" data-menu-page="battle"><span>✹</span> Турниры</button>
-  </div>
-  <div class="player-social"><a href="https://t.me/" aria-label="Telegram">➤</a><a href="https://youtube.com/" aria-label="YouTube">▶</a><a href="https://vk.com/" aria-label="VK">ᴠκ</a><a href="https://twitch.tv/" aria-label="Twitch">▣</a></div>
-</aside>
+<aside id="playerMenu" class="player-menu" aria-hidden="true"><div class="player-card"><div class="player-avatar" id="playerAvatar">森</div><div class="player-greeting"><div>Привет, <strong id="playerMenuName">Игрок</strong></div><div class="player-money">На счёте: <b id="playerMenuBalance">0 VC</b></div></div><button class="player-wallet" type="button" aria-label="Инвентарь" onclick="closePlayerMenu();document.querySelector('[data-page=inventory]').click()"><svg viewBox="0 0 64 64"><path d="M8 19 43 8l12 10v35H8zM8 19h35v34H8zM43 26h15v18H43a8 8 0 0 1 0-18Z" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="47" cy="35" r="2.5" fill="currentColor"/></svg></button></div><div class="player-menu-links">
+<button type="button" data-menu-page="upgrade"><span><svg viewBox="0 0 44 44"><path d="m8 16 14-12 14 12-5 5-9-8-9 8z" fill="#77718d"/><path d="m8 27 14-12 14 12-5 5-9-8-9 8z" fill="#ef8c55"/><path d="m8 38 14-12 14 12-5 5-9-8-9 8z" fill="#77718d"/></svg></span> Апгрейд</button>
+<button type="button" data-menu-page="contracts"><span><svg viewBox="0 0 44 44"><path d="M8 4h22l7 7v25H8zM29 4v8h8" fill="none" stroke="#8981a7" stroke-width="3"/><path d="M14 17h15M14 23h12M14 29h9" stroke="#ed8b58" stroke-width="3"/><path d="m27 30 9-9 4 4-9 9-6 2z" fill="none" stroke="#8981a7" stroke-width="3"/></svg></span> Контракты</button>
+<button type="button" data-menu-page="cases"><span><svg viewBox="0 0 44 44"><path d="M4 17h36v22H4zM2 13h40v7H2zM22 13v26" fill="none" stroke="#8981a7" stroke-width="3"/><path d="M22 13C8 13 9 2 16 4c4 1 6 6 6 9Zm0 0c14 0 13-11 6-9-4 1-6 6-6 9Z" fill="none" stroke="#ed8b58" stroke-width="3"/></svg></span> Розыгрыши</button>
+<button type="button" data-menu-page="battle"><span><svg viewBox="0 0 44 44"><path d="m10 3 12 7L13 22 3 8zM34 3 22 10l9 12 10-14z" fill="#8981a7"/><path d="m10 17 12 7 12-7-3 17H13z" fill="#ed8b58"/><circle cx="22" cy="24" r="8" fill="#15151a"/></svg></span> Турниры</button></div><div class="player-social">
+<a href="https://t.me/" aria-label="Telegram"><svg viewBox="0 0 48 48"><path d="M5 22 42 7 34 41 23 31 17 37 18 27z" fill="currentColor"/></svg></a>
+<a href="https://youtube.com/" aria-label="YouTube"><svg viewBox="0 0 48 48"><rect x="3" y="9" width="42" height="30" rx="9" fill="currentColor"/><path d="m20 16 13 8-13 8z" fill="#111"/></svg></a>
+<a href="https://vk.com/" aria-label="VK"><svg viewBox="0 0 48 48"><path d="M5 14h8c1 10 5 15 8 15V14h8v9c4 0 7-5 9-9h8c-2 7-6 12-10 15 5 2 9 6 11 11h-9c-2-4-5-7-9-8v8h-4C13 40 6 29 5 14Z" fill="currentColor"/></svg></a>
+<a href="https://twitch.tv/" aria-label="Twitch"><svg viewBox="0 0 48 48"><path d="M8 4h37v27L34 42H23l-7 5v-5H8z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M21 13v12M32 13v12" stroke="currentColor" stroke-width="5"/></svg></a></div></aside>
 <main>
 <section class="page active" id="cases"><div class="hero"><div><div class="eyebrow">ОТКРЫВАЙ • СОБИРАЙ • ПОБЕЖДАЙ</div><h1>Выбери свой кейс</h1><div class="muted">Каждое открытие — новый шанс пополнить коллекцию.</div></div><div class="stat"><span class="muted small">ТВОЯ КОЛЛЕКЦИЯ</span><strong id="collectionCount">0 предметов</strong></div></div><div class="toolbar"><div class="quick-search"><label for="search">Быстрый фильтр:</label><div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="Что ищем?" aria-label="Быстрый фильтр: Что ищем?"></div></div><label class="fav-toggle"><input type="checkbox" id="onlyFav"> <span>Только избранные (<b id="favLabelCount">0</b>)</span></label><div class="tabs" id="filters"></div></div><div id="caseGrid"></div></section>
 <section class="page case-detail" id="caseDetail"><button class="detail-back" onclick="backToCatalog()">← Назад к кейсам</button><div id="caseDetailBody"></div></section>
