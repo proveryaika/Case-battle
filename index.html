@@ -219,11 +219,57 @@ body{background:#11131b}
 .mobile-dock{display:none!important}
 }
 @media(max-width:390px){.app{padding-left:17px;padding-right:17px}.grid{gap:24px 16px}.case-art{height:145px}.case h3{font-size:14px}.case-meta{font-size:12px}.price{font-size:14px}}
+
+/* Brand and case-list fidelity pass */
+.logo{display:grid;grid-template-columns:auto 34px auto;grid-template-rows:34px 12px;align-items:center;column-gap:1px;line-height:1;flex:0 0 auto}
+.logo-case,.logo-battle{font-family:Impact,"Arial Narrow",sans-serif;font-stretch:condensed;font-weight:900;letter-spacing:-1.5px}
+.logo-case{color:#f3f3f3}.logo-battle{color:#f3f3f3}
+.logo-mark{width:32px;height:36px;align-self:center}
+.logo small{grid-column:1/4;display:block;text-align:center;font-family:Arial,sans-serif;font-size:9px;letter-spacing:1.6px;color:#c6c8ce;font-weight:500;line-height:1}
+.online{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:900}
+.online:before{content:"";width:23px;height:16px;display:inline-block;background:radial-gradient(circle at 50% 25%,#17995a 0 5px,transparent 5.5px),radial-gradient(circle at 18% 55%,#17995a 0 4px,transparent 4.5px),radial-gradient(circle at 82% 55%,#17995a 0 4px,transparent 4.5px);filter:drop-shadow(0 0 3px #159d5940)}
+.menu-btn{font-size:0!important;width:42px;height:38px;position:relative}
+.menu-btn:before{content:"";position:absolute;left:4px;right:4px;top:7px;height:4px;background:#ed4f32;box-shadow:0 10px #ed4f32,0 20px #ed4f32}
+.fav-toggle{font-size:15px!important}
+.fav-toggle b{font-weight:500;color:#9da2af}
+.case{cursor:pointer}
+.case button:not([data-fav]){display:none!important}
+.case-foot{display:flex;gap:12px;align-items:center}
+.case-foot .price{flex:0 0 168px;max-width:60%;text-align:center;background:transparent;border:1px solid #bd704e;color:#df875c;font-weight:500;font-size:17px;padding:10px 12px}
+.case-foot button[data-fav]{font-size:0!important;width:46px;height:42px;min-width:46px;padding:0!important;position:relative;background:transparent!important;color:#f17b20!important}
+.case-foot button[data-fav]:before{content:"✹";font-size:36px;line-height:1;display:block}
+.case-foot button[data-fav]:after{content:"";position:absolute;inset:12px;background:#f17b20;clip-path:polygon(50% 0,61% 36%,100% 50%,61% 64%,50% 100%,39% 64%,0 50%,39% 36%)}
+.case-foot button[data-fav][data-active="true"]:after{background:#fff}
+.section-title{background:radial-gradient(ellipse at center,#3b2732aa 0%,#241c2866 42%,transparent 73%)}
+.section-title:before{display:none}
+.case-art{height:220px}
+.case-art svg{transform:scale(1.05);filter:drop-shadow(0 13px 15px #000b)}
+.case:hover .case-art svg{transform:translateY(-3px) scale(1.08)}
+@media(max-width:700px){
+ .logo{grid-template-columns:auto 29px auto;grid-template-rows:30px 11px}
+ .logo-case,.logo-battle{font-size:clamp(26px,7vw,36px);letter-spacing:-1.4px}
+ .logo-mark{width:28px;height:32px}
+ .logo small{font-size:8px;letter-spacing:1.3px}
+ .top{height:78px;min-height:78px}
+ .online:before{width:23px;height:18px}
+ .menu-btn{width:35px;height:34px}
+ .menu-btn:before{left:3px;right:3px;top:5px;height:4px;box-shadow:0 10px #ed4f32,0 20px #ed4f32}
+ .fav-toggle{gap:10px;font-size:14px!important}
+ .fav-toggle input{width:48px;height:25px;border:1px solid #414957}
+ .fav-toggle input:before{width:19px;height:19px;top:2px;left:2px}
+ .fav-toggle input:checked:before{left:25px}
+ .case-art{height:clamp(160px,42vw,220px)}
+ .case-foot{gap:8px;margin-top:8px}
+ .case-foot .price{flex:1;max-width:none;font-size:16px;padding:9px 5px}
+ .case-foot button[data-fav]{width:43px;min-width:43px;height:42px}
+ .section-title{min-height:96px;margin:9px 0 16px}
+}
+@media(max-width:390px){.logo{grid-template-columns:auto 25px auto}.logo-mark{width:24px}.logo-case,.logo-battle{font-size:25px}.case-art{height:150px}}
 </style></head><body><div class="app">
-<header class="top"><div class="logo">CASE<span>-BATTLE</span></div><nav id="nav"><button class="active" data-page="cases">Кейсы</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button><button data-page="cases">Розыгрыши</button><button data-page="cases">Турниры</button></nav><div class="online">● <span>5 579</span></div><button class="menu-btn" onclick="document.getElementById(&quot;nav&quot;).classList.toggle(&quot;mobile-open&quot;)">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
+<header class="top"><div class="logo"><span class="logo-case">CASE</span><svg class="logo-mark" viewBox="0 0 42 48" aria-hidden="true"><path d="M17 3h10l3 7-5 4-9-2z" fill="#ed4e32"/><path d="M13 13 29 10 39 22 34 39 21 46 7 37 4 22z" fill="#ed4e32"/><path d="m13 19 17 16M30 19 13 35" stroke="#11131b" stroke-width="3"/><path d="M18 7h8" stroke="#11131b" stroke-width="2"/></svg><span class="logo-battle">BATTLE</span><small>У НАС ВЫИГРЫВАЮТ</small></div><nav id="nav"><button class="active" data-page="cases">Кейсы</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button><button data-page="cases">Розыгрыши</button><button data-page="cases">Турниры</button></nav><div class="online">● <span>5 579</span></div><button class="menu-btn" onclick="document.getElementById(&quot;nav&quot;).classList.toggle(&quot;mobile-open&quot;)">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
 <div class="notice">DEMO-РЕЖИМ · Все балансы и открытия виртуальные. Реальные платежи отключены.</div>
 <main>
-<section class="page active" id="cases"><div class="hero"><div><div class="eyebrow">ОТКРЫВАЙ • СОБИРАЙ • ПОБЕЖДАЙ</div><h1>Выбери свой кейс</h1><div class="muted">Каждое открытие — новый шанс пополнить коллекцию.</div></div><div class="stat"><span class="muted small">ТВОЯ КОЛЛЕКЦИЯ</span><strong id="collectionCount">0 предметов</strong></div></div><div class="toolbar"><div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="Быстрый фильтр: что ищем?"></div><label class="fav-toggle"><input type="checkbox" id="onlyFav"> Избранное</label><div class="tabs" id="filters"></div></div><div id="caseGrid"></div></section>
+<section class="page active" id="cases"><div class="hero"><div><div class="eyebrow">ОТКРЫВАЙ • СОБИРАЙ • ПОБЕЖДАЙ</div><h1>Выбери свой кейс</h1><div class="muted">Каждое открытие — новый шанс пополнить коллекцию.</div></div><div class="stat"><span class="muted small">ТВОЯ КОЛЛЕКЦИЯ</span><strong id="collectionCount">0 предметов</strong></div></div><div class="toolbar"><div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="Быстрый фильтр: что ищем?"></div><label class="fav-toggle"><input type="checkbox" id="onlyFav"> <span>Только избранные (<b id="favLabelCount">0</b>)</span></label><div class="tabs" id="filters"></div></div><div id="caseGrid"></div></section>
 <section class="page case-detail" id="caseDetail"><button class="detail-back" onclick="backToCatalog()">← Назад к кейсам</button><div id="caseDetailBody"></div></section>
 <section class="page" id="battle"><div class="hero"><div><div class="eyebrow">ЛОКАЛЬНАЯ СИМУЛЯЦИЯ</div><h1>Case Battle</h1><div class="muted">Сразись с виртуальным соперником. Победитель забирает виртуальный банк.</div></div></div><div class="battlebox"><h3>Создать битву</h3><div class="formrow"><select id="battleCase" class="search"></select><select id="rounds" class="search"><option value="1">1 раунд</option><option value="3" selected>3 раунда</option><option value="5">5 раундов</option></select><button id="startBattle">Начать битву</button></div><div class="muted small">Стоимость участия списывается только в виртуальных монетах.</div><div id="battleResult"></div></div></section>
 <section class="page" id="upgrade"><div class="hero"><div><div class="eyebrow">РИСКНИ ВИРТУАЛЬНО</div><h1>Апгрейд</h1><div class="muted">Выбери предмет из инвентаря и цель подороже.</div></div></div><div class="battlebox"><div class="formrow"><select id="upgradeItem" class="search"></select><select id="upgradeTarget" class="search"></select><button id="doUpgrade">Прокачать</button></div><div id="upgradeResult" class="muted">Шанс зависит от стоимости предмета и цели.</div></div></section>
@@ -267,7 +313,7 @@ function caseArtwork(c){
  '<path d="M90 128 L90 143 M270 128 L270 143" stroke="#dce1e8" stroke-width="7"/>'+
  '</g><path d="M20 226 Q180 245 340 226" fill="none" stroke="'+color+'" stroke-opacity=".4" stroke-width="2"/></svg>';
 }
-function renderCases(){let q=document.getElementById('search').value.toLowerCase(),only=document.getElementById('onlyFav')?.checked;let fav=JSON.parse(localStorage.getItem('skebob-favs')||'[]');let list=cases.filter(c=>(filter==='Все'||filter===c.cat)&&c.name.toLowerCase().includes(q)&&(!only||fav.includes(c.name)));let groups=filter==='Все'?[...new Set(list.map(c=>c.cat))]:[filter];document.getElementById('caseGrid').innerHTML=groups.map(cat=>{let group=list.filter(c=>c.cat===cat);return group.length?'<h2 class="section-title">'+cat+'</h2><div class="grid">'+group.map(c=>'<article class="case" data-case="'+c.name+'" onclick="openCasePage(this.dataset.case)"><h3>'+c.name+'</h3><div class="case-meta">'+c.count+' предметов <span class="case-badge">NEW</span></div><div class="case-art" style="--glow:'+c.glow+'">'+caseArtwork(c)+'</div><div class="case-foot"><span class="price">'+fmt(c.price)+' ₽</span><button class="secondary" aria-label="В избранное" data-fav="'+c.name+'" onclick="event.stopPropagation();toggleFav(this.dataset.fav)">'+(fav.includes(c.name)?'✹':'✷')+'</button></div></article>').join('')+'</div>':''}).join('')||'<div class="empty">Ничего не найдено</div>'}
+function renderCases(){let q=document.getElementById('search').value.toLowerCase(),only=document.getElementById('onlyFav')?.checked;let fav=JSON.parse(localStorage.getItem('skebob-favs')||'[]');document.getElementById('favLabelCount').textContent=fav.length;let list=cases.filter(c=>(filter==='Все'||filter===c.cat)&&c.name.toLowerCase().includes(q)&&(!only||fav.includes(c.name)));let groups=filter==='Все'?[...new Set(list.map(c=>c.cat))]:[filter];document.getElementById('caseGrid').innerHTML=groups.map(cat=>{let group=list.filter(c=>c.cat===cat);return group.length?'<h2 class="section-title">'+cat+'</h2><div class="grid">'+group.map(c=>'<article class="case" data-case="'+c.name+'" onclick="openCasePage(this.dataset.case)"><h3>'+c.name+'</h3><div class="case-meta">'+c.count+' предметов <span class="case-badge">NEW</span></div><div class="case-art" style="--glow:'+c.glow+'">'+caseArtwork(c)+'</div><div class="case-foot"><span class="price">'+fmt(c.price)+' ₽</span><button class="secondary" aria-label="В избранное" data-fav="'+c.name+'" onclick="event.stopPropagation();toggleFav(this.dataset.fav)">'+(fav.includes(c.name)?'✹':'✷')+'</button></div></article>').join('')+'</div>':''}).join('')||'<div class="empty">Ничего не найдено</div>'}
 
 let currentDetailCase='';let detailQty=1;
 function openCasePage(name){const c=cases.find(x=>x.name===name);if(!c)return;currentDetailCase=name;detailQty=1;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='caseDetail'));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page==='cases'));document.getElementById('caseDetailBody').innerHTML=renderCaseDetail(c);window.scrollTo({top:0,behavior:'smooth'});}
