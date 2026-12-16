@@ -276,6 +276,12 @@ body{background:#11131b}
 .case:nth-child(4n) .case-art svg{transform:rotate(1.5deg) scale(1.03)}
 .case:hover .case-art svg{transform:translateY(-5px) scale(1.08);filter:drop-shadow(0 17px 18px #000b)}
 @media(max-width:700px){.case-art{margin:0 -3px}.case-art svg{filter:drop-shadow(0 9px 12px #000b)}}
+
+/* Original Case-Battle case-box frame assets (static + hover overlay). */
+.case-art{position:relative}
+.case-art:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:url("https://cdn6.gamecontent.io/themes/gta6/img/case-box/overlay-static.png") center/contain no-repeat;opacity:.94;transition:opacity .18s ease,filter .18s ease}
+.case:hover .case-art:after{background-image:url("https://cdn6.gamecontent.io/themes/gta6/img/case-box/overlay-hovered.png");opacity:1;filter:drop-shadow(0 8px 14px #0009)}
+
 </style></head><body><div class="app">
 <header class="top"><div class="logo"><span class="logo-case">CASE</span><svg class="logo-mark" viewBox="0 0 42 48" aria-hidden="true"><path d="M17 3h10l3 7-5 4-9-2z" fill="#ed4e32"/><path d="M13 13 29 10 39 22 34 39 21 46 7 37 4 22z" fill="#ed4e32"/><path d="m13 19 17 16M30 19 13 35" stroke="#11131b" stroke-width="3"/><path d="M18 7h8" stroke="#11131b" stroke-width="2"/></svg><span class="logo-battle">BATTLE</span><small>У НАС ВЫИГРЫВАЮТ</small></div><nav id="nav"><button class="active" data-page="cases">Кейсы</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button><button data-page="cases">Розыгрыши</button><button data-page="cases">Турниры</button></nav><div class="online">● <span>5 579</span></div><button class="menu-btn" onclick="document.getElementById(&quot;nav&quot;).classList.toggle(&quot;mobile-open&quot;)">☰</button><div class="balance">✦ <span id="balance">1 000</span> <small>VC</small></div></header>
 <div class="notice">DEMO-РЕЖИМ · Все балансы и открытия виртуальные. Реальные платежи отключены.</div>
