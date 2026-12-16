@@ -611,7 +611,8 @@ let state={
  balance:Number(profile.coins)||0,
  items:Array.isArray(cloudState.items)?cloudState.items:(Array.isArray(legacyState.items)?legacyState.items:[]),
  lastDaily:cloudState.lastDaily||legacyState.lastDaily||'',
- opened:Number.isFinite(Number(cloudState.opened))?Number(cloudState.opened):(Number(legacyState.opened)||0),\n battleCoins:Number(cloudState.battleCoins)||0,
+ opened:Number.isFinite(Number(cloudState.opened))?Number(cloudState.opened):(Number(legacyState.opened)||0),
+ battleCoins:Number(cloudState.battleCoins)||0,
  history:Array.isArray(cloudState.history)?cloudState.history:(Array.isArray(legacyState.history)?legacyState.history:[])
 };
 let coinSaveQueue=Promise.resolve();
