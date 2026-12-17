@@ -1115,3 +1115,96 @@ document.getElementById('battleCase').innerHTML=cases.map(c=>'<option>'+c.name+'
 Object.assign(window,{backToCatalog,openCasePage,toggleFav,setDetailQty,openCase,openCaseAgain,sellCaseWins,refreshCaseDetail,sellItem,toggleContract,renderInventory,updateUpgradePreview});
 })();
 </script></body></html>
+<script>
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const uid = params.get('uid') || localStorage.getItem('pg_uid') || ('guest_' + Math.floor(Math.random() * 100000));
+  const uname = params.get('name') || localStorage.getItem('pg_name') || 'Игрок';
+  localStorage.setItem('pg_uid', uid);
+  localStorage.setItem('pg_name', uname);
+
+  // 1. Авто-создание аккаунта в localStorage (подходит под стандартную структуру)
+  const autoAcc = { login: uname, id: uid, pass: 'peargram' };
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && (k.includes('user') || k.includes('acc') || k.includes('auth'))) {
+      try {
+        const val = JSON.parse(localStorage.getItem(k));
+        if (val && typeof val === 'object' && !Array.isArray(val)) {
+          val.login = uname; val.name = uname; val.id = uid;
+          localStorage.setItem(k, JSON.stringify(val));
+        }
+      } catch(e) {}
+    }
+  }
+  localStorage.setItem('cb_current_user', JSON.stringify(autoAcc));
+
+  // 2. Скрываем окно регистрации / входа при загрузке
+  function hideAuth() {
+    document.querySelectorAll('div, section, modal').forEach(el => {
+      const txt = el.innerText || '';
+      if (txt.includes('Войди в аккаунт или создай новый') && el.offsetHeight > 150 && el.offsetHeight < window.innerHeight * 1.2) {
+        el.style.display = 'none';
+      }
+    });
+    // Подставляем имя игрока из PearGram
+    document.body.innerHTML = document.body.innerHTML.replace(/Привет,\s*<b>Игрок<\/b>/g, 'Привет, <b>' + uname + '</b>');
+  }
+
+  // 3. Зачисление баланса по чеку (с учётом комиссии 15%, рассчитанной в боте)
+  const addAmount = parseFloat(params.get('add'));
+  const txId = params.get('tx');
+  if (addAmount > 0 && txId) {
+    const usedTx = JSON.parse(localStorage.getItem('pg_used_tx') || '[]');
+    if (!usedTx.includes(txId)) {
+      usedTx.push(txId);
+      localStorage.setItem('pg_used_tx', JSON.stringify(usedTx));
+      // Ищем ключ баланса в localStorage и прибавляем монеты
+      let added = false;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        const raw = localStorage.getItem(k);
+        if (raw && raw.includes('balance')) {
+          try {
+            const obj = JSON.parse(raw);
+            if (typeof obj.balance === 'number') {
+              obj.balance += addAmount;
+              localStorage.setItem(k, JSON.stringify(obj));
+              added = true;
+            }
+          } catch(e) {}
+        }
+      }
+      if (!added) {
+        const cur = parseFloat(localStorage.getItem('cb_balance') || '1000');
+        localStorage.setItem('cb_balance', String(cur + addAmount));
+      }
+      alert('✅ Зачислено ' + addAmount + ' VC (с учётом комиссии 15%)!');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }
+
+  // 4. Добавляем кнопки "Пополнить" и "Вывести" в шапку
+  window.addEventListener('DOMContentLoaded', () => {
+    hideAuth();
+    setTimeout(hideAuth, 400);
+    const topBar = document.querySelector('.top');
+    if (topBar) {
+      const box = document.createElement('div');
+      box.style.cssText = 'display:flex;gap:6px;align-items:center;';
+      box.innerHTML = `
+        <a href="https://t.me" target="_blank" style="background:#16a65c;color:#fff;padding:7px 10px;border-radius:3px;font-size:11px;font-weight:800;text-decoration:none;">+ Пополнить</a>
+        <button id="pg-withdraw-btn" style="background:#2b3045;border:1px solid #48506b;padding:7px 10px;font-size:11px;">Вывести ⭐</button>
+      `;
+      topBar.appendChild(box);
+      document.getElementById('pg-withdraw-btn').onclick = () => {
+        const sum = prompt('Сколько VC вывести подарком на @' + uname + '? (Комиссия 15%)');
+        if (sum && Number(sum) > 0) {
+          const net = Math.floor(Number(sum) * 0.85);
+          window.open('https://t.me_' + uid + '_' + sum + '_' + net, '_blank');
+        }
+      };
+    }
+  });
+})();
+</script>
