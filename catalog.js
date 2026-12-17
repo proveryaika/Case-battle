@@ -250,6 +250,48 @@ function fallbackSkinImage(name){
  const family=weaponFamily(name);
  return familyImageFallback[family]||"";
 }
+
+
+// Точные изображения предметов серийного кейса «Крик» с оригинальной страницы Case-Battle.
+Object.assign(skinImages, {
+"MAC-10 | Золотой кирпич":"https://cdn6.gamecontent.io/images/skin/14586/middle-5fd4a1c327f1b.png",
+"StatTrak™ P250 | Ворон":"https://cdn6.gamecontent.io/images/skin/7584/middle-5c7948d5f2c1e.png",
+"StatTrak™ Glock-18 | Лунная ночь":"https://cdn6.gamecontent.io/images/skin/3691/middle-5c793f5ecad03.png",
+"StatTrak™ Desert Eagle | Механо-пушка":"https://cdn6.gamecontent.io/images/skin/7609/middle-5c7948e55d822.png",
+"UMP-45 | Груда костей":"https://cdn6.gamecontent.io/images/skin/104/middle-5c793a9b90954.png",
+"StatTrak™ USP-S | Извилины":"https://cdn6.gamecontent.io/images/skin/3696/middle-5c793f629583b.png",
+"Tec-9 | Айзек":"https://cdn6.gamecontent.io/images/skin/592/middle-5c793bd2b6b89.png",
+"CZ75-Auto | Желтый жакет":"https://cdn6.gamecontent.io/images/skin/1310/middle-5c793d26df4f9.png",
+"StatTrak™ FAMAS | Глаз Афины":"https://cdn6.gamecontent.io/images/skin/4173/middle-5c793fc379c3a.png",
+"P250 | Картель":"https://cdn6.gamecontent.io/images/skin/917/middle-5c793c87e3336.png",
+"StatTrak™ AWP | Экзоскелет":"https://cdn6.gamecontent.io/images/skin/14533/middle-5fd384c404977.png",
+"SG 553 | Колония IV":"https://cdn6.gamecontent.io/images/skin/9871/middle-5ddd23b2a00ef.png",
+"AWP | Бдыщ!":"https://cdn6.gamecontent.io/images/skin/18846/middle-67271f877847f.png",
+"SSG 08 | Тёмная вода":"https://cdn6.gamecontent.io/images/skin/808/middle-5c793c5aef23a.png",
+"USP-S | Калька":"https://cdn6.gamecontent.io/images/skin/2904/middle-5c793ef629d33.png",
+"Tec-9 | Удалённый доступ":"https://cdn6.gamecontent.io/images/skin/4717/middle-5c7940281f30d.png",
+"★ Штык-нож | Сажа":"https://cdn6.gamecontent.io/images/skin/305/middle-5c793b45301bd.png",
+"MP7 | Заклятый враг":"https://cdn6.gamecontent.io/images/skin/1316/middle-5c793d2936ed5.png",
+"StatTrak™ M4A4 | Преданный паладин":"https://cdn6.gamecontent.io/images/skin/1827/middle-5c793d8f773f4.png",
+"StatTrak™ SSG 08 | Мёртвые головы":"https://cdn6.gamecontent.io/images/skin/2924/middle-5c793f00ab972.png",
+"StatTrak™ Glock-18 | Захоронение":"https://cdn6.gamecontent.io/images/skin/964/middle-5c793c996f132.png",
+"StatTrak™ Negev | Крикун":"https://cdn6.gamecontent.io/images/skin/1319/middle-5c793d29a8df7.png",
+"StatTrak™ Desert Eagle | Кровавая паутина":"https://cdn6.gamecontent.io/images/skin/824/middle-5c793c640b879.png",
+"StatTrak™ P90 | Неглубокая могила":"https://cdn6.gamecontent.io/images/skin/2587/middle-5c793e92d9f89.png",
+"M4A4 | Радиационная опасность":"https://cdn6.gamecontent.io/images/skin/59/middle-5c793a725d8c7.png",
+"Desert Eagle | Ночная буря":"https://cdn6.gamecontent.io/images/skin/1265/middle-5c793d03eb9aa.png",
+"AWP | Экзотермия":"https://cdn6.gamecontent.io/images/skin/22452/middle-6971e96e4a9cc.png",
+"Sawed-Off | Пожиратель":"https://cdn6.gamecontent.io/images/skin/4130/middle-5c793fb2bfa1c.png",
+"AK-47 | Полёт журавля":"https://cdn6.gamecontent.io/images/skin/22991/middle-69bccaf22132a.png",
+"AK-47 | Сланец":"https://cdn6.gamecontent.io/images/skin/15025/middle-609a417a47f49.png",
+"USP-S | Зубоскал":"https://cdn6.gamecontent.io/images/skin/18089/middle-65f2bca034ddc.png",
+"XM1014 | Погребённый":"https://cdn6.gamecontent.io/images/skin/14373/middle-5f3789d26e474.png",
+"SSG 08 | Кровавая пелена":"https://cdn6.gamecontent.io/images/skin/9882/middle-68dfc67b453fd.png",
+"StatTrak™ USP-S | Кровавый тигр":"https://cdn6.gamecontent.io/images/skin/814/middle-5c793c5ecd58c.png",
+"P250 | Покойник":"https://cdn6.gamecontent.io/images/skin/971/middle-5c793c9d416ca.png",
+"MP7 | Дух бездны":"https://cdn6.gamecontent.io/images/skin/15873/middle-61f41a0a2a715.png",
+"M4A1-S | Атомный сплав":"https://cdn6.gamecontent.io/images/skin/604/middle-5c793bdadcf38.png"
+});
 const knownSkins = [...new Map(Object.values(exact).flat().filter(x=>Array.isArray(x)&&x[0]&&Number.isFinite(Number(x[2]))).map(x=>[x[0],[x[0],x[1]||"🔫",Number(x[2])]])).values()];
 const skinHash = value => { let h=2166136261; for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)} return h>>>0; };
 const gcd = (a,b) => b ? gcd(b,a%b) : a;
