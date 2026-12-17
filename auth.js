@@ -106,7 +106,7 @@
     };
     const dataView = async (action, title, columns) => {
       body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><p>Загружаю…</p>';
-      try { const r=await call({action}); if(action==='economy_total') body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><h3>Вся экономика</h3><div class="cb-admin-msg"><b>'+Number(r.total).toLocaleString('ru-RU')+' VC</b><br>Аккаунтов: '+r.players+'</div>'; else tableView(title,r.accounts||r.events||[],columns); }
+      try { const r=await call({action}); if(action==='economy_total') body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><h3>Вся экономика</h3><div class="cb-admin-msg"><b>'+Number(r.total).toLocaleString('ru-RU')+' VC</b><br>Аккаунтов: '+r.players+'</div>'; else { tableView(title,r.accounts||r.events||[],columns); if(action==="suspicious") body.insertAdjacentHTML("beforeend",'<p class="cb-admin-msg" style="margin-top:10px">Проверяются быстрые серии игровых действий из сохранённой истории и повторные изменения баланса. Это автоматические сигналы для проверки, не доказательство нарушения.</p>'); } }
       catch(e){body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><div class="cb-admin-msg">'+esc(e.message)+'</div>';}
     };
     const maintenanceView = async () => {
