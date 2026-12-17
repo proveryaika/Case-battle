@@ -12,6 +12,7 @@
   const loginTab = document.getElementById("authLoginTab");
   const registerTab = document.getElementById("authRegisterTab");
   let mode = "login";
+  let heartbeatTimer = null;
 
   // Admin UI is exposed only for the dedicated "casebattle" account.
   // Any future admin actions must also be authorized server-side.
@@ -23,7 +24,23 @@
     if (!document.getElementById("caseBattleAdminStyles")) {
       const style = document.createElement("style");
       style.id = "caseBattleAdminStyles";
-      style.textContent = "#caseBattleAdminLauncher{position:fixed;z-index:10020;left:18px;top:auto;right:auto;bottom:92px;width:62px;height:34px;min-width:62px;max-width:62px;min-height:34px;max-height:34px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid #e86b45;background:#202631;color:#fff;border-radius:9px;padding:0;font:800 11px/1 Arial,sans-serif;letter-spacing:1px;box-shadow:0 6px 22px #0008;cursor:grab;touch-action:none;user-select:none}\n#caseBattleAdminLauncher:active{cursor:grabbing}\n#caseBattleAdminPanel{position:fixed;z-index:10030;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:50vw;height:50vh;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);box-sizing:border-box;background:#171c27;border:1px solid #3b4658;border-radius:12px;box-shadow:0 18px 60px #000b;color:#f1f3f8;overflow:hidden;display:none}\n#caseBattleAdminPanel.is-open{display:flex;flex-direction:column}\n#caseBattleAdminPanel .cb-admin-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 14px;background:#202735;border-bottom:1px solid #364153;cursor:grab;touch-action:none;user-select:none;font:800 12px Arial,sans-serif;letter-spacing:.7px}\n#caseBattleAdminPanel .cb-admin-head:active{cursor:grabbing}\n#caseBattleAdminPanel .cb-admin-close{border:0;background:transparent;color:#c5ccda;font-size:23px;line-height:1;padding:3px 6px;cursor:pointer}\n#caseBattleAdminPanel .cb-admin-body{flex:1;min-height:0}\n@media(max-width:600px){#caseBattleAdminLauncher{left:12px;bottom:78px;width:62px;height:34px;min-width:62px;max-width:62px}#caseBattleAdminPanel{width:70vw;height:36vh}}";
+      style.textContent = "#caseBattleAdminLauncher{position:fixed;z-index:10020;left:18px;top:auto;right:auto;bottom:92px;width:62px;height:34px;min-width:62px;max-width:62px;min-height:34px;max-height:34px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid #e86b45;background:#202631;color:#fff;border-radius:9px;padding:0;font:800 11px/1 Arial,sans-serif;letter-spacing:1px;box-shadow:0 6px 22px #0008;cursor:grab;touch-action:none;user-select:none}\n#caseBattleAdminLauncher:active{cursor:grabbing}\n#caseBattleAdminPanel{position:fixed;z-index:10030;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:50vw;height:50vh;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);box-sizing:border-box;background:#171c27;border:1px solid #3b4658;border-radius:12px;box-shadow:0 18px 60px #000b;color:#f1f3f8;overflow:hidden;display:none}\n#caseBattleAdminPanel.is-open{display:flex;flex-direction:column}\n#caseBattleAdminPanel .cb-admin-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 14px;background:#202735;border-bottom:1px solid #364153;cursor:grab;touch-action:none;user-select:none;font:800 12px Arial,sans-serif;letter-spacing:.7px}\n#caseBattleAdminPanel .cb-admin-head:active{cursor:grabbing}\n#caseBattleAdminPanel .cb-admin-close{border:0;background:transparent;color:#c5ccda;font-size:23px;line-height:1;padding:3px 6px;cursor:pointer}\n#caseBattleAdminPanel .cb-admin-body{flex:1;min-height:0}\n@media(max-width:600px){#caseBattleAdminLauncher{left:12px;bottom:78px;width:62px;height:34px;min-width:62px;max-width:62px}#caseBattleAdminPanel{width:70vw;height:36vh}}
+#caseBattleAdminPanel .cb-admin-body{padding:14px;overflow:auto;box-sizing:border-box;font:13px Arial,sans-serif}
+.cb-admin-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cb-admin-action,.cb-admin-back,.cb-admin-submit{border:1px solid #465267;background:#252e3d;color:#f4f6fb;border-radius:8px;padding:11px 9px;font-weight:700;cursor:pointer;text-align:left}
+.cb-admin-action:hover,.cb-admin-back:hover{border-color:#e87950;background:#303b4d}
+.cb-admin-form{display:grid;gap:10px;max-width:540px}
+.cb-admin-form h3{margin:0 0 3px;font-size:16px}
+.cb-admin-form label{display:grid;gap:5px;color:#aeb8c9;font-size:12px}
+.cb-admin-form input,.cb-admin-form textarea{width:100%;box-sizing:border-box;border:1px solid #465267;background:#101722;color:#fff;border-radius:7px;padding:11px;font:14px Arial,sans-serif;outline:none}
+.cb-admin-form textarea{min-height:75px;resize:vertical}
+.cb-admin-submit{background:#a84b37;border-color:#d16a4a;text-align:center}
+.cb-admin-msg{padding:9px;border-radius:7px;background:#202b39;color:#dce7f3;min-height:16px;overflow-wrap:anywhere}
+.cb-admin-table{width:100%;border-collapse:collapse;font-size:12px}
+.cb-admin-table th,.cb-admin-table td{padding:8px 6px;border-bottom:1px solid #354052;text-align:left}
+.cb-admin-table th{color:#aeb8c9;position:sticky;top:0;background:#171c27}
+.cb-admin-scroll{max-height:300px;overflow:auto}
+@media(max-width:600px){.cb-admin-menu{grid-template-columns:1fr}.cb-admin-table{font-size:11px}}";
       document.head.appendChild(style);
     }
     launcher = document.createElement("button");
@@ -70,8 +87,53 @@
       handle.addEventListener("pointerup",stop);
       handle.addEventListener("pointercancel",stop);
     }
+
     draggable(launcher,launcher,true);
     draggable(panel,head,false);
+    const body = panel.querySelector(".cb-admin-body");
+    const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const actions = [["give","Выдать деньги"],["take","Забрать деньги"],["delete","Удалить аккаунт"],["ban","Забанить пользователя"],["unban","Разбанить пользователя"],["list","Список аккаунтов"],["inspect","Проверка аккаунта"]];
+    const call = async payload => {
+      const {data} = await client.auth.getSession();
+      if(!data.session?.access_token) throw new Error("Сессия администратора истекла.");
+      const res = await fetch(SUPABASE_URL+"/functions/v1/admin-users",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+data.session.access_token},body:JSON.stringify(payload)});
+      const out = await res.json().catch(()=>({}));
+      if(!res.ok) throw new Error(out.error||"Ошибка сервера.");
+      return out;
+    };
+    const menu = () => { body.innerHTML='<div class="cb-admin-menu">'+actions.map(([k,v])=>'<button class="cb-admin-action" type="button" data-action="'+k+'">'+v+'</button>').join("")+'</div><div class="cb-admin-msg" style="margin-top:12px">Выбери функцию.</div>'; };
+    const fields = {
+      give:["Выдача денег",'<label>Ник<input name="username" required></label><label>Сумма VC<input name="amount" type="number" min="1" step="1" required></label>'],
+      take:["Забрать деньги",'<label>Ник<input name="username" required></label><label>Сумма VC<input name="amount" type="number" min="1" step="1" required></label>'],
+      delete:["Удалить аккаунт",'<label>Ник<input name="username" required></label><label>Причина<textarea name="reason" required maxlength="500"></textarea></label>'],
+      ban:["Забанить пользователя",'<label>Ник<input name="username" required></label><label>Срок в днях<input name="days" type="number" min="1" max="36500" step="1" required></label><label>Причина<textarea name="reason" required maxlength="500"></textarea></label>'],
+      unban:["Разбанить пользователя",'<label>Ник<input name="username" required></label>'],
+      inspect:["Проверка аккаунта",'<label>Ник<input name="username" required></label>']
+    };
+    const formView = k => { const f=fields[k]; body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><form class="cb-admin-form" data-form="'+k+'" style="margin-top:12px"><h3>'+f[0]+'</h3>'+f[1]+'<button class="cb-admin-submit" type="submit">Выполнить</button><div class="cb-admin-msg" aria-live="polite"></div></form>'; };
+    const listView = async () => {
+      body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><p>Загружаю список…</p>';
+      try { const r=await call({action:"list"}); body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><h3>Аккаунты: '+r.accounts.length+'</h3><div class="cb-admin-scroll"><table class="cb-admin-table"><thead><tr><th>Ник</th><th>Баланс</th><th>Статус</th></tr></thead><tbody>'+r.accounts.map(a=>'<tr><td>'+esc(a.username)+'</td><td>'+Number(a.balance).toLocaleString("ru-RU")+' VC</td><td>'+(a.banned?'Бан':a.online?'Онлайн':'Оффлайн')+'</td></tr>').join("")+'</tbody></table></div>'; }
+      catch(e){body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><div class="cb-admin-msg">'+esc(e.message)+'</div>';}
+    };
+    body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-back"))return menu();if(b.dataset.action==="list")return listView();if(fields[b.dataset.action])formView(b.dataset.action);});
+    body.addEventListener("submit",async e=>{
+      const f=e.target.closest("[data-form]");if(!f)return;e.preventDefault();
+      const action=f.dataset.form, payload=Object.fromEntries(new FormData(f).entries());payload.action=action;
+      if(action==="delete"&&!confirm("Точно удалить аккаунт "+payload.username+"?"))return;
+      if(action==="ban"&&!confirm("Забанить "+payload.username+" на "+payload.days+" дней?"))return;
+      const btn=f.querySelector("button[type=submit]"),msg=f.querySelector(".cb-admin-msg");btn.disabled=true;btn.textContent="Выполняю…";
+      try{
+        const r=await call(payload);
+        if(action==="inspect"){const a=r.account;msg.innerHTML='<b>'+esc(a.username)+'</b><br>Баланс: '+Number(a.balance).toLocaleString("ru-RU")+' VC<br>Регистрация: '+esc(new Date(a.registered_at).toLocaleString("ru-RU"))+'<br>Статус: '+(a.online?'Сейчас онлайн':'Сейчас оффлайн')+(a.banned_until?'<br>Бан до: '+esc(new Date(a.banned_until).toLocaleString("ru-RU"))+'<br>Причина: '+esc(a.ban_reason):'');}
+        else if(action==="give"||action==="take")msg.textContent="Готово. Новый баланс: "+Number(r.balance).toLocaleString("ru-RU")+" VC.";
+        else if(action==="ban")msg.textContent="Пользователь забанен до "+new Date(r.banned_until).toLocaleString("ru-RU")+".";
+        else if(action==="unban")msg.textContent="Пользователь разбанен.";
+        else if(action==="delete")msg.textContent="Аккаунт удалён.";
+      }catch(err){msg.textContent=err.message||"Ошибка.";}
+      finally{btn.disabled=false;btn.textContent="Выполнить";}
+    });
+    menu();
   }
 
   function setMode(next) {
@@ -87,6 +149,12 @@
     const loggedIn = !!session;
     const username = session ? String(session.user.user_metadata?.username || session.user.email?.split("@")[0] || "").toLowerCase() : "";
     setupAdminPanel(loggedIn && username === "casebattle");
+    if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+    if (loggedIn) {
+      const touch = () => client.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", session.user.id);
+      touch().then(({error}) => { if (error) console.warn("Online timestamp update failed", error.message); });
+      heartbeatTimer = setInterval(touch, 30000);
+    }
     // Older storefront builds may not include the optional auth gate markup.
     // Never hide the whole game when that markup is absent.
     if (gate) {
@@ -142,6 +210,12 @@
       const { data, error } = await client.auth.signInWithPassword({ email: emailAlias, password });
       if (error) throw error;
       showSession(data.session);
+      const { data: ownProfile } = await client.from("profiles").select("banned_until,ban_reason").eq("id", data.user.id).maybeSingle();
+      if (ownProfile?.banned_until && new Date(ownProfile.banned_until).getTime() > Date.now()) {
+        await client.auth.signOut();
+        if (errorBox) errorBox.textContent = "Аккаунт заблокирован до "+new Date(ownProfile.banned_until).toLocaleString("ru-RU")+". Причина: "+(ownProfile.ban_reason || "не указана");
+        return;
+      }
     } catch (error) {
       const message = String(error?.message || "");
       if (/invalid login credentials/i.test(message)) {
