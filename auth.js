@@ -101,22 +101,48 @@
       inspect:["Проверка аккаунта",'<label>Ник<input name="username" required></label>']
     };
     const formView = k => { const f=fields[k]; body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><form class="cb-admin-form" data-form="'+k+'" style="margin-top:12px"><h3>'+f[0]+'</h3>'+f[1]+'<button class="cb-admin-submit" type="submit">Выполнить</button><div class="cb-admin-msg" aria-live="polite"></div></form>'; };
+    const tableView = (title, rows, columns) => {
+      body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><h3>'+esc(title)+'</h3><div class="cb-admin-scroll"><table class="cb-admin-table"><thead><tr>'+columns.map(x=>'<th>'+esc(x[1])+'</th>').join('')+'</tr></thead><tbody>'+((rows||[]).map(row=>'<tr>'+columns.map(x=>'<td>'+esc(x[2](row))+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+columns.length+'">Записей пока нет.</td></tr>')+'</tbody></table></div>';
+    };
+    const dataView = async (action, title, columns) => {
+      body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><p>Загружаю…</p>';
+      try { const r=await call({action}); if(action==='economy_total') body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><h3>Вся экономика</h3><div class="cb-admin-msg"><b>'+Number(r.total).toLocaleString('ru-RU')+' VC</b><br>Аккаунтов: '+r.players+'</div>'; else tableView(title,r.accounts||r.events||[],columns); }
+      catch(e){body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><div class="cb-admin-msg">'+esc(e.message)+'</div>';}
+    };
+    const maintenanceView = async () => {
+      body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><p>Загружаю настройки…</p>';
+      try {
+        const r=await call({action:'site_control_get'}), s=r.settings;
+        body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><h3>Технические работы</h3><div class="cb-admin-msg">Сейчас: '+(s.maintenance_mode?'ВКЛЮЧЕНЫ':'ВЫКЛЮЧЕНЫ')+'<br>Для всех, кроме casebattle, сайт будет закрыт.</div><form class="cb-admin-form" data-form="maintenance_set"><label>Текст заглушки<textarea name="message" maxlength="500">'+esc(s.maintenance_message)+'</textarea></label><button class="cb-admin-submit" name="enabled" value="true" type="submit">Включить технические работы</button><button class="cb-admin-back" name="enabled" value="false" type="submit">Выключить технические работы</button></form>';
+      } catch(e){body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><div class="cb-admin-msg">'+esc(e.message)+'</div>';}
+    };
     const listView = async () => {
       body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><p>Загружаю список…</p>';
       try { const r=await call({action:"list"}); body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><h3>Аккаунты: '+r.accounts.length+'</h3><div class="cb-admin-scroll"><table class="cb-admin-table"><thead><tr><th>Ник</th><th>Баланс</th><th>Статус</th></tr></thead><tbody>'+r.accounts.map(a=>'<tr><td>'+esc(a.username)+'</td><td>'+Number(a.balance).toLocaleString("ru-RU")+' VC</td><td>'+(a.banned?'Бан':a.online?'Онлайн':'Оффлайн')+'</td></tr>').join("")+'</tbody></table></div>'; }
       catch(e){body.innerHTML='<button class="cb-admin-back" type="button" data-back>← Назад</button><div class="cb-admin-msg">'+esc(e.message)+'</div>';}
     };
-    body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-back"))return menu();if(b.dataset.action==="list")return listView();if(fields[b.dataset.action])formView(b.dataset.action);});
+    body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-back"))return menu();if(b.dataset.action==="list")return listView();
+      const a=b.dataset.action;
+      if(a==="maintenance")return maintenanceView();
+      if(a==="economy_total")return dataView(a,"",[]);
+      if(a==="richest")return dataView(a,"10 самых богатых",[["username","Ник",x=>x.username],["balance","Баланс",x=>Number(x.balance).toLocaleString("ru-RU")+" VC"]]);
+      if(a==="online")return dataView(a,"Сейчас онлайн",[["username","Ник",x=>x.username],["last_seen_at","Последняя активность",x=>new Date(x.last_seen_at).toLocaleString("ru-RU")]]);
+      if(a==="suspicious")return dataView(a,"Подозрительные действия",[["username","Ник",x=>x.username],["reason","Причина",x=>x.reason],["recent_actions","За 10 минут",x=>x.recent_actions],["balance_changes","Изменения баланса",x=>x.balance_changes]]);
+      if(fields[a])formView(a);});
     body.addEventListener("submit",async e=>{
       const f=e.target.closest("[data-form]");if(!f)return;e.preventDefault();
       const action=f.dataset.form, payload=Object.fromEntries(new FormData(f).entries());payload.action=action;
+      if(action==="maintenance_set"){payload.enabled=e.submitter?.value==="true";}
       if(action==="delete"&&!confirm("Точно удалить аккаунт "+payload.username+"?"))return;
       if(action==="ban"&&!confirm("Забанить "+payload.username+" на "+payload.days+" дней?"))return;
       const btn=f.querySelector("button[type=submit]"),msg=f.querySelector(".cb-admin-msg");btn.disabled=true;btn.textContent="Выполняю…";
       try{
         const r=await call(payload);
         if(action==="inspect"){const a=r.account;msg.innerHTML='<b>'+esc(a.username)+'</b><br>Баланс: '+Number(a.balance).toLocaleString("ru-RU")+' VC<br>Регистрация: '+esc(new Date(a.registered_at).toLocaleString("ru-RU"))+'<br>Статус: '+(a.online?'Сейчас онлайн':'Сейчас оффлайн')+(a.banned_until?'<br>Бан до: '+esc(new Date(a.banned_until).toLocaleString("ru-RU"))+'<br>Причина: '+esc(a.ban_reason):'');}
-        else if(action==="give"||action==="give_admin"||action==="take")msg.textContent="Готово. Новый баланс: "+Number(r.balance).toLocaleString("ru-RU")+" VC.";
+        else if(action==="give"||action==="give_admin"||action==="take"||action==="set_balance")msg.textContent="Готово. Новый баланс: "+Number(r.balance).toLocaleString("ru-RU")+" VC.";
+        else if(action==="create_promo")msg.textContent="Промокод "+r.promo.code+" создан. Пока он ничего не активирует.";
+        else if(action==="popup")msg.textContent="Настройки уведомления сохранены.";
+        else if(action==="maintenance_set")msg.textContent=payload.enabled?"Технические работы включены.":"Технические работы выключены.";
         else if(action==="ban")msg.textContent="Пользователь забанен до "+new Date(r.banned_until).toLocaleString("ru-RU")+".";
         else if(action==="unban")msg.textContent="Пользователь разбанен.";
         else if(action==="delete")msg.textContent="Аккаунт удалён.";
