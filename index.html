@@ -716,6 +716,46 @@ button:active{transform:translateY(1px)}
  .statrow{grid-template-columns:1fr!important}
  .logo-line,.logo-line:first-child,.logo-battle{font-size:22px!important}
 }
+</style><style>
+/* Reference-matched case screen and actual three-item roulette */
+.cb-opening{max-width:none;margin:10px -28px 30px;padding:20px 14px 26px;background:radial-gradient(ellipse at 50% 42%,#1b2b3c 0,#121a29 52%,#11141e 100%);border:0;border-top:1px solid #293647;border-bottom:1px solid #293647;overflow:hidden}
+.cb-case-title{font-size:clamp(23px,4vw,32px);letter-spacing:.5px;margin:6px 0 16px}
+.cb-orbit{width:min(82vw,520px);height:min(82vw,520px);min-width:270px;min-height:270px;margin:0 auto 10px}
+.cb-orbit:before{inset:2%;border-width:7px;border-top-color:#19e5f1;border-right-color:#0876b5;border-bottom-color:#12628e;filter:drop-shadow(0 0 13px #00d9ff)}
+.cb-orbit-dash{inset:7%;border:7px dashed #1689bb;opacity:.72}
+.cb-orbit-glow{inset:13%;background:radial-gradient(circle,#0b5479aa,transparent 72%)}
+.cb-case-art{width:84%;height:78%;transition:opacity .25s,transform .25s}
+.cb-roulette-layer{position:absolute;inset:10% 0;z-index:3;display:none;align-items:center;justify-content:center;gap:0;perspective:700px}
+.cb-roulette-layer.active{display:flex}
+.cb-roulette-card{position:absolute;width:37%;min-width:105px;max-width:180px;text-align:center;transition:transform .18s ease,opacity .18s ease;filter:drop-shadow(0 8px 10px #000b)}
+.cb-roulette-card.left{left:0;transform:translateX(-4%) scale(.72);opacity:.52}
+.cb-roulette-card.center{left:50%;transform:translateX(-50%) scale(1.13);opacity:1;z-index:2}
+.cb-roulette-card.right{right:0;transform:translateX(4%) scale(.72);opacity:.52}
+.cb-roulette-card .cb-roulette-image{height:110px;display:grid;place-items:center;font-size:56px}
+.cb-roulette-card.center .cb-roulette-image{height:150px}
+.cb-roulette-card img{width:100%;height:100%;object-fit:contain}
+.cb-roulette-card b{display:block;color:#e5a15e;font-size:clamp(14px,3vw,20px);line-height:1.15;margin-top:3px}
+.cb-roulette-card small{display:block;color:#c5cfdb;font-size:clamp(10px,2.3vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-orbit.is-spinning:before{animation:cbOrbitSpin 1.15s linear infinite}
+.cb-orbit.is-spinning .cb-orbit-dash{animation:cbOrbitReverse 2s linear infinite}
+.cb-orbit.is-spinning .cb-case-art{opacity:0;transform:scale(.75)}
+.cb-orbit.is-spinning .cb-roulette-layer{display:flex}
+.cb-orbit.is-result .cb-case-art{opacity:0}
+.cb-orbit.is-result .cb-roulette-layer{display:flex}
+.cb-orbit.is-result .cb-roulette-card.left,.cb-orbit.is-result .cb-roulette-card.right{opacity:0;transform:scale(.3)}
+.cb-orbit.is-result .cb-roulette-card.center{transform:translateX(-50%) scale(1.2)}
+.cb-orbit.is-result .cb-roulette-card.center .cb-roulette-image{height:190px}
+.cb-qty{gap:0;margin:6px auto 22px}
+.cb-qty button{min-width:64px;font-size:22px;border-radius:0}
+.cb-qty button.active{background:#1b202b;border:2px solid #e58b50}
+.cb-open-actions{max-width:540px;gap:8px}
+.cb-open-actions button{min-height:62px;border:2px solid #e58b50;background:#141922;font-size:clamp(13px,2.7vw,18px)}
+.cb-open-result{max-width:540px;background:transparent;border:0;padding:0;margin:16px auto}
+.cb-result-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.cb-result-actions button{min-height:58px;border:2px solid #e58b50;border-radius:0;background:#171b26;padding:10px 14px;font-size:clamp(12px,2.5vw,17px)}
+.cb-result-actions .sell-win{background:#39251d;color:#f5bd83}
+.cb-open-result:empty{display:none}
+@media(max-width:600px){.cb-opening{margin:8px -14px 24px;padding:15px 8px 22px}.cb-orbit{width:88vw;height:88vw;min-width:0;min-height:0}.cb-roulette-card{width:38%;min-width:0}.cb-roulette-card .cb-roulette-image{height:78px;font-size:42px}.cb-roulette-card.center .cb-roulette-image{height:120px}.cb-orbit.is-result .cb-roulette-card.center .cb-roulette-image{height:145px}.cb-qty button{min-width:62px}.cb-open-actions button{min-height:58px;padding:8px 4px}.cb-result-actions button{min-height:54px;padding:8px 6px}}
 </style></head><body class="auth-required"><div id="authGate" class="auth-gate">
   <div class="auth-card">
     <div class="auth-brand">CASE <span>BATTLE</span></div>
@@ -763,7 +803,7 @@ function closePlayerMenu(){document.getElementById('playerMenu')?.classList.remo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerMenu()});
 document.querySelectorAll('[data-menu-page]').forEach(b=>b.addEventListener('click',()=>{closePlayerMenu();const target=document.querySelector('[data-page="'+b.dataset.menuPage+'"]');if(target)target.click()}));
 </script>
-<script src="catalog.js?v=5a4ec36"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=3"></script>
+<script src="catalog.js?v=5a4ec36"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=4"></script>
 <script>
 (async function bootCaseBattle(){
 const cases=await window.caseBattleCatalogReady;
@@ -847,7 +887,7 @@ function renderCases(){let q=document.getElementById('search').value.toLowerCase
 let currentDetailCase='';let detailQty=1;
 function openCasePage(name){const c=cases.find(x=>x.name===name);if(!c)return;currentDetailCase=name;window.currentDetailCase=name;detailQty=1;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='caseDetail'));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page==='cases'));document.getElementById('caseDetailBody').innerHTML=renderCaseDetail(c);window.scrollTo({top:0,behavior:'smooth'});}
 function backToCatalog(){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='cases'));window.scrollTo({top:0,behavior:'smooth'});}
-function renderCaseDetail(c){let sorted=[...c.items];const order=document.getElementById('detailSort')?.value||'default';if(order==='cheap')sorted.sort((a,b)=>a[2]-b[2]);if(order==='expensive')sorted.sort((a,b)=>b[2]-a[2]);return '<div class="detail-head"><div><div class="detail-kicker">'+escHtml(c.cat)+' / КЕЙС</div><h1>'+escHtml(c.name)+'</h1><div class="detail-count">'+c.count+' предметов</div></div><span class="pill">CASE-BATTLE</span></div><div class="cb-opening"><div class="cb-case-title">«'+escHtml(c.name)+'»</div><div class="cb-orbit"><div class="cb-orbit-dash"></div><div class="cb-orbit-glow"></div><div class="cb-case-art" id="cbCaseArt">'+caseArtwork(c)+'</div></div><div class="cb-qty" aria-label="Количество кейсов">'+Array.from({length:10},(_,i)=>i+1).map(n=>'<button type="button" class="'+(detailQty===n?'active':'')+'" '+(n>1&&c.price*n>state.balance?'disabled title="Не хватает VC"':'')+' onclick="setDetailQty('+n+')">'+n+'</button>').join('')+'</div><div class="cb-qty-hint">Выбрано: '+detailQty+' · Итого: '+fmt(c.price*detailQty)+' VC</div><div class="cb-open-actions"><button type="button" id="cbOpenMain" onclick="openCase(currentDetailCase,false)">📦 ОТКРЫТЬ ×'+detailQty+' ЗА '+fmt(c.price*detailQty)+' VC</button><button type="button" id="cbOpenFast" onclick="openCase(currentDetailCase,true)">ϟ БЫСТРО ×'+detailQty+' ЗА '+fmt(c.price*detailQty)+' VC</button></div><div id="cbOpenResult" class="cb-open-result"></div></div><div class="contents-head"><h2>Содержимое кейса</h2><select id="detailSort" onchange="refreshCaseDetail()"><option value="default">По умолчанию</option><option value="cheap">Сначала дешёвые</option><option value="expensive">Сначала дорогие</option></select></div><div class="detail-note">'+(c.sourceCount?'Показаны предметы из сверенного списка.':'Состав этого кейса пока не полностью сверен.')+'</div><div class="detail-items">'+sorted.map(x=>'<div class="detail-item" style="--rarity:'+(x[3]||'#69758b')+'"><div class="weapon-img">'+(x[4]?'<img src="'+x[4]+'" alt="'+escHtml(x[0])+'" loading="lazy">':x[1])+'</div><h3>'+escHtml(x[0])+'</h3><small>CS2 • предмет</small><b>'+fmt(x[2])+' VC</b></div>').join('')+'</div>'}
+function renderCaseDetail(c){let sorted=[...c.items];const order=document.getElementById('detailSort')?.value||'default';if(order==='cheap')sorted.sort((a,b)=>a[2]-b[2]);if(order==='expensive')sorted.sort((a,b)=>b[2]-a[2]);return '<div class="detail-head"><div><div class="detail-kicker">'+escHtml(c.cat)+' / КЕЙС</div><h1>'+escHtml(c.name)+'</h1><div class="detail-count">'+c.count+' предметов</div></div><span class="pill">CASE-BATTLE</span></div><div class="cb-opening"><div class="cb-case-title">«'+escHtml(c.name)+'»</div><div class="cb-orbit"><div class="cb-orbit-dash"></div><div class="cb-orbit-glow"></div><div class="cb-case-art" id="cbCaseArt">'+caseArtwork(c)+'</div><div class="cb-roulette-layer" id="cbRoulette"></div></div><div class="cb-qty" aria-label="Количество кейсов">'+[1,2].map(n=>'<button type="button" class="'+(detailQty===n?'active':'')+'" '+(n>1&&c.price*n>state.balance?'disabled title="Не хватает VC"':'')+' onclick="setDetailQty('+n+')">'+n+'</button>').join('')+'</div><div class="cb-qty-hint">Выбрано: '+detailQty+' · Итого: '+fmt(c.price*detailQty)+' VC</div><div class="cb-open-actions"><button type="button" id="cbOpenMain" onclick="openCase(currentDetailCase,false)">📦 ОТКРЫТЬ ×'+detailQty+' ЗА '+fmt(c.price*detailQty)+' VC</button><button type="button" id="cbOpenFast" onclick="openCase(currentDetailCase,true)">ϟ БЫСТРО ×'+detailQty+' ЗА '+fmt(c.price*detailQty)+' VC</button></div><div id="cbOpenResult" class="cb-open-result"></div></div><div class="contents-head"><h2>Содержимое кейса</h2><select id="detailSort" onchange="refreshCaseDetail()"><option value="default">По умолчанию</option><option value="cheap">Сначала дешёвые</option><option value="expensive">Сначала дорогие</option></select></div><div class="detail-note">'+(c.sourceCount?'Показаны предметы из сверенного списка.':'Состав этого кейса пока не полностью сверен.')+'</div><div class="detail-items">'+sorted.map(x=>'<div class="detail-item" style="--rarity:'+(x[3]||'#69758b')+'"><div class="weapon-img">'+(x[4]?'<img src="'+x[4]+'" alt="'+escHtml(x[0])+'" loading="lazy">':x[1])+'</div><h3>'+escHtml(x[0])+'</h3><small>CS2 • предмет</small><b>'+fmt(x[2])+' VC</b></div>').join('')+'</div>'}
 function setDetailQty(n){const c=cases.find(x=>x.name===currentDetailCase);if(!c)return;detailQty=Math.max(1,Math.min(10,Number(n)||1));if(detailQty>1&&c.price*detailQty>state.balance){showInsufficientFunds(c.name,c.price*detailQty,state.balance);detailQty=1;}document.getElementById('caseDetailBody').innerHTML=renderCaseDetail(c);}
 function refreshCaseDetail(){const c=cases.find(x=>x.name===currentDetailCase);document.getElementById('caseDetailBody').innerHTML=renderCaseDetail(c);}
 function toggleFav(name){let a=JSON.parse(localStorage.getItem('skebob-favs')||'[]');a=a.includes(name)?a.filter(x=>x!==name):[...a,name];localStorage.setItem('skebob-favs',JSON.stringify(a));renderCases()}
