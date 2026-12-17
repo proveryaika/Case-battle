@@ -13,6 +13,66 @@
   const registerTab = document.getElementById("authRegisterTab");
   let mode = "login";
 
+  // Admin UI is exposed only for the dedicated "casebattle" account.
+  // Any future admin actions must also be authorized server-side.
+  function setupAdminPanel(isAdmin) {
+    let launcher = document.getElementById("caseBattleAdminLauncher");
+    let panel = document.getElementById("caseBattleAdminPanel");
+    if (!isAdmin) { launcher?.remove(); panel?.remove(); return; }
+    if (launcher && panel) return;
+    if (!document.getElementById("caseBattleAdminStyles")) {
+      const style = document.createElement("style");
+      style.id = "caseBattleAdminStyles";
+      style.textContent = "#caseBattleAdminLauncher{position:fixed;z-index:10020;left:18px;bottom:92px;border:1px solid #e86b45;background:#202631;color:#fff;border-radius:9px;padding:8px 12px;font:800 11px/1.1 Arial,sans-serif;letter-spacing:1px;box-shadow:0 6px 22px #0008;cursor:grab;touch-action:none;user-select:none}\n#caseBattleAdminLauncher:active{cursor:grabbing}\n#caseBattleAdminPanel{position:fixed;z-index:10030;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(280px,25vw,380px);height:clamp(190px,25vh,320px);max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);background:#171c27;border:1px solid #3b4658;border-radius:12px;box-shadow:0 18px 60px #000b;color:#f1f3f8;overflow:hidden;display:none}\n#caseBattleAdminPanel.is-open{display:flex;flex-direction:column}\n#caseBattleAdminPanel .cb-admin-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 14px;background:#202735;border-bottom:1px solid #364153;cursor:grab;touch-action:none;user-select:none;font:800 12px Arial,sans-serif;letter-spacing:.7px}\n#caseBattleAdminPanel .cb-admin-head:active{cursor:grabbing}\n#caseBattleAdminPanel .cb-admin-close{border:0;background:transparent;color:#c5ccda;font-size:23px;line-height:1;padding:3px 6px;cursor:pointer}\n#caseBattleAdminPanel .cb-admin-body{flex:1;min-height:0}\n@media(max-width:600px){#caseBattleAdminLauncher{left:12px;bottom:78px}#caseBattleAdminPanel{width:min(86vw,360px);height:25vh;min-height:180px}}";
+      document.head.appendChild(style);
+    }
+    launcher = document.createElement("button");
+    launcher.type = "button";
+    launcher.id = "caseBattleAdminLauncher";
+    launcher.textContent = "ADMIN";
+    launcher.setAttribute("aria-label", "Открыть админ-панель");
+    launcher.title = "Зажми и перетащи плашку";
+    panel = document.createElement("section");
+    panel.id = "caseBattleAdminPanel";
+    panel.setAttribute("aria-label", "Админ-панель");
+    panel.innerHTML = '<div class="cb-admin-head"><span>АДМИН-ПАНЕЛЬ</span><button class="cb-admin-close" type="button" aria-label="Закрыть">×</button></div><div class="cb-admin-body"></div>';
+    document.body.append(launcher, panel);
+    const head = panel.querySelector(".cb-admin-head");
+    panel.querySelector(".cb-admin-close").addEventListener("click", () => panel.classList.remove("is-open"));
+    function draggable(element, handle, opensPanel) {
+      let sx=0, sy=0, ox=0, oy=0, moved=false, active=false, pid=null;
+      handle.addEventListener("pointerdown", event => {
+        if (event.button !== undefined && event.button !== 0) return;
+        const rect=element.getBoundingClientRect();
+        sx=event.clientX; sy=event.clientY; ox=rect.left; oy=rect.top;
+        moved=false; active=true; pid=event.pointerId;
+        handle.setPointerCapture?.(pid);
+        event.preventDefault();
+      });
+      handle.addEventListener("pointermove", event => {
+        if (!active || event.pointerId !== pid) return;
+        const dx=event.clientX-sx, dy=event.clientY-sy;
+        if (Math.abs(dx)+Math.abs(dy)>4) moved=true;
+        if (!moved) return;
+        const maxX=Math.max(0,innerWidth-element.offsetWidth);
+        const maxY=Math.max(0,innerHeight-element.offsetHeight);
+        element.style.left=Math.max(0,Math.min(maxX,ox+dx))+"px";
+        element.style.top=Math.max(0,Math.min(maxY,oy+dy))+"px";
+        element.style.right="auto";
+        if (element===panel) element.style.transform="none";
+      });
+      const stop=event => {
+        if (!active || (event.pointerId !== undefined && event.pointerId !== pid)) return;
+        active=false;
+        if (opensPanel && !moved) panel.classList.add("is-open");
+      };
+      handle.addEventListener("pointerup",stop);
+      handle.addEventListener("pointercancel",stop);
+    }
+    draggable(launcher,launcher,true);
+    draggable(panel,head,false);
+  }
+
   function setMode(next) {
     mode = next;
     if (loginTab) loginTab.classList.toggle("active", mode === "login");
@@ -24,6 +84,8 @@
 
   function showSession(session) {
     const loggedIn = !!session;
+    const username = session ? String(session.user.user_metadata?.username || session.user.email?.split("@")[0] || "").toLowerCase() : "";
+    setupAdminPanel(loggedIn && username === "casebattle");
     // Older storefront builds may not include the optional auth gate markup.
     // Never hide the whole game when that markup is absent.
     if (gate) {
