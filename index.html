@@ -890,6 +890,33 @@ const recordHistory=(type,details={})=>{state.history=Array.isArray(state.histor
 const allItems=()=>cases.flatMap(c=>c.items.map(x=>({name:x[0],emoji:x[1],value:x[2],color:x[3],image:x[4]})));
 function renderStats(){document.querySelectorAll('#balance,#invBalance').forEach(e=>e.textContent=fmt(state.balance)+(e.id==='invBalance'?' VC':''));document.getElementById('collectionCount').textContent=state.items.length+' предметов';document.getElementById('invCount').textContent=state.items.length;document.getElementById('invValue').textContent=fmt(state.items.reduce((s,x)=>s+x.value,0))+' VC'}
 function escHtml(v){return String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function removeCaseCoverBackground(img){
+ if(!img||img.dataset.bgProcessed==='1'||!img.complete||!img.naturalWidth)return;
+ img.dataset.bgProcessed='1';
+ try{
+  const w=img.naturalWidth,h=img.naturalHeight,src=document.createElement('canvas');
+  src.width=w;src.height=h;
+  const ctx=src.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,0,0,w,h);
+  const frame=ctx.getImageData(0,0,w,h),px=frame.data;
+  const corners=[[2,2],[w-3,2],[2,h-3],[w-3,h-3]];
+  let br=0,bg=0,bb=0;
+  corners.forEach(([x,y])=>{const p=(y*w+x)*4;br+=px[p];bg+=px[p+1];bb+=px[p+2]});
+  br/=4;bg/=4;bb/=4;
+  let minX=w,minY=h,maxX=0,maxY=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const p=(y*w+x)*4,d=Math.hypot(px[p]-br,px[p+1]-bg,px[p+2]-bb);
+   px[p+3]=Math.round(px[p+3]*Math.max(0,Math.min(1,(d-25)/35)));
+   if(px[p+3]>18){if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;}
+  }
+  if(maxX<=minX||maxY<=minY)return;
+  ctx.putImageData(frame,0,0);
+  const pad=8,x=Math.max(0,minX-pad),y=Math.max(0,minY-pad),cw=Math.min(w-x,maxX-minX+1+pad*2),ch=Math.min(h-y,maxY-minY+1+pad*2);
+  const cropped=document.createElement('canvas');cropped.width=cw;cropped.height=ch;
+  cropped.getContext('2d').drawImage(src,x,y,cw,ch,0,0,cw,ch);
+  img.onload=null;img.src=cropped.toDataURL('image/png');
+ }catch(e){img.dataset.bgProcessed='0';}
+}
 function caseArtwork(c){
  const i=cases.indexOf(c), name=escHtml(c.name), clean=c.name.replace(/[^A-Za-zА-Яа-я0-9]/g,'').slice(0,12).toUpperCase();
  if(c.name==='Джейсон') return '<img src="./IMG_20261216_214535_048.jpg" alt="Обложка кейса Джейсон" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
@@ -898,6 +925,9 @@ function caseArtwork(c){
  if(c.name==='Лусия') return '<img src="./IMG_20261216_214534_084.jpg" alt="Обложка кейса Лусия" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
  if(c.name==='Брайан') return '<img src="./IMG_20261216_214535_101.jpg" alt="Обложка кейса Брайан" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
  if(c.name==='Рауль') return '<img src="./IMG_20261216_214535_261.jpg" alt="Обложка кейса Рауль" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
+ if(c.name==='Рокфеллер') return '<img src="./IMG_20261217_222347_134.jpg" alt="Обложка кейса Рокфеллер" onload="removeCaseCoverBackground(this)" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
+ if(c.name==='Сапфировый кейс') return '<img src="./IMG_20261217_222347_078.jpg" alt="Обложка Сапфирового кейса" onload="removeCaseCoverBackground(this)" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
+ if(c.name==='Рубиновый кейс') return '<img src="./IMG_20261217_222346_982.jpg" alt="Обложка Рубинового кейса" onload="removeCaseCoverBackground(this)" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
  if(c.name==='GTA VI') return '<img src="./IMG_20261216_214535_186.jpg" alt="Обложка кейса GTA VI" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
  if(c.name==='Чужой') return '<img src="./IMG_20261216_214535_197.jpg" alt="Обложка кейса Чужой" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
  if(c.name==='Гремлин') return '<img src="./IMG_20261216_214535_633.jpg" alt="Обложка кейса Гремлин" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
