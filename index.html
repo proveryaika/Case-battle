@@ -840,6 +840,23 @@ button:active{transform:translateY(1px)}
 .cb-orbit.is-result:after{content:'';position:absolute;z-index:6;left:9%;top:28%;width:18%;height:18%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0 2%,#25eaff 5%,#00cfff55 24%,transparent 70%);animation:cbWinSpark .9s ease-out both}
 @keyframes cbWinSpark{0%{opacity:0;transform:scale(.15)}35%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(2.4)}}
 @media(max-width:600px){.cb-roulette-card{width:34%;height:29%;padding:2px}.cb-roulette-card .cb-roulette-image{height:70%}.cb-orbit.is-result .cb-roulette-card.center{width:68%;height:66%}}
+
+/* Horizontal full-width CS2 roulette strip */
+.cb-orbit{width:100%!important;height:230px!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;border-radius:3px!important;overflow:hidden!important;background:linear-gradient(180deg,#0d1119,#171d29 48%,#0d1119)!important;border:1px solid #354050!important;box-shadow:inset 0 0 35px #0009!important}
+.cb-orbit-dash,.cb-orbit-glow,.cb-case-art{display:none!important}
+.cb-roulette-layer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:none!important;overflow:hidden!important;border-radius:0!important;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)!important}
+.cb-roulette-layer.active{display:block!important}
+.cb-roulette-layer:before{content:'';position:absolute;z-index:5;left:50%;top:0;bottom:0;width:2px;background:#ff9b43;box-shadow:0 0 12px #ff8b35;pointer-events:none}
+.cb-roulette-track{position:absolute!important;left:0;top:0;right:auto!important;bottom:auto!important;width:max-content!important;height:100%!important;display:flex!important;align-items:center!important;gap:12px!important;padding:0!important;will-change:transform!important}
+.cb-roulette-card{position:relative!important;left:auto!important;top:auto!important;flex:0 0 142px!important;width:142px!important;height:194px!important;min-width:142px!important;padding:10px 7px!important;display:flex!important;opacity:1!important;transform:none!important;gap:7px!important;background:linear-gradient(160deg,#252d3b,#151a24)!important;border:1px solid #343e4e!important;border-bottom:3px solid var(--rarity,#6b91b9)!important;filter:none!important;box-shadow:0 4px 14px #0008!important;transition:none!important}
+.cb-roulette-card .cb-roulette-image{width:100%!important;height:118px!important;flex:0 0 118px!important;display:grid!important;place-items:center!important;font-size:34px!important}
+.cb-roulette-card img{width:100%!important;height:100%!important;object-fit:contain!important}
+.cb-roulette-card b{font-size:11px!important;max-width:100%!important;white-space:normal!important;line-height:1.15!important;text-align:center!important}
+.cb-roulette-card small{font-size:9px!important;white-space:normal!important;text-align:center!important}
+.cb-orbit.is-result .cb-roulette-card:not(.center){opacity:0!important}
+.cb-orbit.is-result .cb-roulette-card.center{position:relative!important;left:auto!important;top:auto!important;flex-basis:190px!important;width:190px!important;min-width:190px!important;height:210px!important;opacity:1!important;transform:scale(1.04)!important;z-index:7!important;background:linear-gradient(160deg,#303c4d,#171e2b)!important;border:1px solid #f3a04c!important;filter:drop-shadow(0 0 16px #00dfff66)!important;transition:transform .35s!important}
+.cb-orbit.is-result .cb-roulette-card.center .cb-roulette-image{height:130px!important;flex-basis:130px!important;font-size:68px!important}
+@media(max-width:600px){.cb-orbit{height:194px!important;width:calc(100vw - 34px)!important}.cb-roulette-track{gap:7px!important}.cb-roulette-card{flex-basis:116px!important;width:116px!important;min-width:116px!important;height:166px!important;padding:7px 5px!important}.cb-roulette-card .cb-roulette-image{height:98px!important;flex-basis:98px!important}.cb-roulette-card b{font-size:9px!important}.cb-roulette-card small{font-size:8px!important}.cb-orbit.is-result .cb-roulette-card.center{flex-basis:154px!important;width:154px!important;min-width:154px!important;height:178px!important}.cb-orbit.is-result .cb-roulette-card.center .cb-roulette-image{height:112px!important;flex-basis:112px!important}}
 </style></head><body class="auth-required"><div id="authGate" class="auth-gate">
   <div class="auth-card">
     <div class="auth-brand">CASE <span>BATTLE</span></div>
@@ -1048,7 +1065,7 @@ function rouletteCard(item,position){
 }
 function setRouletteItems(layer,pool,center){
  if(!layer||!center)return;
- const count=41, stop=34, cards=[];
+ const count=56, stop=47, cards=[];
  for(let i=0;i<count;i++){
   const item=i===stop?center:(pool[Math.floor(Math.random()*pool.length)]||center);
   cards.push(rouletteCard(item,i===stop?'winner':''));
@@ -1057,34 +1074,40 @@ function setRouletteItems(layer,pool,center){
  layer.classList.add('active');
  layer.dataset.stop=String(stop);
  const track=layer.firstElementChild;
- if(track){
-  track.dataset.stop=String(stop);
-  track.style.transition='none';
-  track.style.transform='translate3d(0,0,0)';
- }
+ if(track){track.dataset.stop=String(stop);track.style.transition='none';track.style.transform='translate3d(0,0,0)';}
 }
 function rouletteTargetX(layer,track,stop){
- const cards=Array.from(track.children);
- const winner=cards[stop];
+ const winner=track.children[stop];
  if(!winner)return 0;
- const layerRect=layer.getBoundingClientRect();
- const cardRect=winner.getBoundingClientRect();
- return (layerRect.width/2)-(cardRect.left-layerRect.left+cardRect.width/2);
+ return layer.clientWidth/2-(winner.offsetLeft+winner.offsetWidth/2);
+}
+function playCaseSpinSound(speed){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  const ctx=new AudioCtx(),gain=ctx.createGain(),osc=ctx.createOscillator();
+  gain.gain.setValueAtTime(.0001,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.055,ctx.currentTime+.025);
+  gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.22/(speed||1));
+  osc.type='triangle';osc.frequency.setValueAtTime(740,ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(180,ctx.currentTime+.2/(speed||1));
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.23/(speed||1));
+ }catch(e){console.warn('Spin sound unavailable',e)}
 }
 function spinRoulette(layer,pool,winner,duration){
  if(!layer)return;
  setRouletteItems(layer,pool,winner);
  const track=layer.firstElementChild;
  if(!track)return;
- const stop=Number(track.dataset.stop)||34;
+ const stop=Number(track.dataset.stop)||47;
  const target=rouletteTargetX(layer,track,stop);
- const startX=layer.clientWidth*0.92;
+ const startX=layer.clientWidth*.88;
  const total=Math.max(0,Number(duration)||0);
  track.style.transform='translate3d('+startX+'px,0,0)';
  const start=performance.now();
  const frame=(now)=>{
   const progress=total?Math.min(1,(now-start)/total):1;
-  const eased=1-Math.pow(1-progress,4.2);
+  const eased=1-Math.pow(1-progress,5.2);
   const x=startX+(target-startX)*eased;
   track.style.transform='translate3d('+x+'px,0,0)';
   if(progress<1)requestAnimationFrame(frame);
@@ -1171,12 +1194,12 @@ function openCase(name,quick=false){
   if(main)main.disabled=false;if(fast)fast.disabled=false;caseOpeningLock=false;
  };
  if(result)result.innerHTML='<div class="cb-result-label">'+(quick?'БЫСТРОЕ ОТКРЫТИЕ':'ОТКРЫВАЕМ '+qty+' КЕЙС(ОВ)…')+'</div>';
- if(!quick){
-  if(ring)ring.classList.add('is-spinning');
-  if(art)art.classList.add('is-pulsing');
-  if(layer)spinRoulette(layer,pool,won[0],3400);
-  window.setTimeout(reveal,3600);
- }else reveal();
+ const spinDuration=quick?1200:3600;
+ if(ring)ring.classList.add('is-spinning');
+ if(art)art.classList.add('is-pulsing');
+ if(layer)spinRoulette(layer,pool,won[0],spinDuration);
+ playCaseSpinSound(quick?3:1);
+ window.setTimeout(reveal,spinDuration+120);
  try{renderStats()}catch(e){console.error('Stats render error',e)}
 }
 
