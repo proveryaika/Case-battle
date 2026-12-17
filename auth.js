@@ -151,9 +151,19 @@
     setupAdminPanel(loggedIn && username === "casebattle");
     if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
     if (loggedIn) {
-      const touch = () => client.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", session.user.id);
-      touch().then(({error}) => { if (error) console.warn("Online timestamp update failed", error.message); });
-      heartbeatTimer = setInterval(touch, 30000);
+      const touch = async () => {
+        const { data: profile, error: readError } = await client.from("profiles").select("banned_until,ban_reason").eq("id", session.user.id).maybeSingle();
+        if (readError) { console.warn("Account status check failed", readError.message); return; }
+        if (profile?.banned_until && new Date(profile.banned_until).getTime() > Date.now()) {
+          if (errorBox) errorBox.textContent = "Аккаунт заблокирован. Причина: "+(profile.ban_reason || "не указана");
+          await client.auth.signOut();
+          return;
+        }
+        const { error } = await client.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", session.user.id);
+        if (error) console.warn("Online timestamp update failed", error.message);
+      };
+      touch();
+      heartbeatTimer = setInterval(touch, 10000);
     }
     // Older storefront builds may not include the optional auth gate markup.
     // Never hide the whole game when that markup is absent.
