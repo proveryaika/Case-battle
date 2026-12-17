@@ -862,6 +862,67 @@ button:active{transform:translateY(1px)}
 .cb-orbit.is-result .cb-roulette-card.center{position:relative!important;left:auto!important;top:auto!important;flex-basis:190px!important;width:190px!important;min-width:190px!important;height:210px!important;opacity:1!important;transform:scale(1.04)!important;z-index:7!important;background:linear-gradient(160deg,#303c4d,#171e2b)!important;border:1px solid #f3a04c!important;filter:drop-shadow(0 0 16px #00dfff66)!important;transition:transform .35s!important}
 .cb-orbit.is-result .cb-roulette-card.center .cb-roulette-image{height:130px!important;flex-basis:130px!important;font-size:68px!important}
 @media(max-width:600px){.cb-orbit{height:194px!important;width:calc(100vw - 34px)!important}.cb-roulette-track{gap:7px!important}.cb-roulette-card{flex-basis:116px!important;width:116px!important;min-width:116px!important;height:166px!important;padding:7px 5px!important}.cb-roulette-card .cb-roulette-image{height:98px!important;flex-basis:98px!important}.cb-roulette-card b{font-size:9px!important}.cb-roulette-card small{font-size:8px!important}.cb-orbit.is-result .cb-roulette-card.center{flex-basis:154px!important;width:154px!important;min-width:154px!important;height:178px!important}.cb-orbit.is-result .cb-roulette-card.center .cb-roulette-image{height:112px!important;flex-basis:112px!important}}
+</style><style>
+/* Upgrade 2.0 — close mobile layout to the reference */
+.upgrade-real{background:transparent;border:0;border-radius:0;padding:12px 0 30px;box-shadow:none;max-width:980px;margin:0 auto}
+.upgrade-heading{display:flex;gap:22px;align-items:center;color:#c7ccd5;font-size:28px;margin:4px 0 18px}
+.upgrade-heading .upgrade-sound{color:#d99a51}
+.upgrade-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.92fr) minmax(0,1fr);grid-template-areas:"own center target";gap:16px;align-items:start}
+.upgrade-center{grid-area:center}
+.upgrade-stage>.upgrade-side:first-of-type{grid-area:own}
+.upgrade-stage>.upgrade-side:last-of-type{grid-area:target}
+.upgrade-dial{--chance:0%;width:min(330px,100%);aspect-ratio:1;border-radius:50%;margin:12px auto 18px;padding:12px;position:relative;background:conic-gradient(from -90deg,#4c9d35 0deg,#8da83a 75deg,#c2a43c 145deg,#d78336 220deg,#a52d32 285deg,#4c9d35 360deg);box-shadow:0 0 0 5px #202a35,0 0 28px #0008,inset 0 0 0 2px #536175}
+.upgrade-dial:before{content:"";position:absolute;inset:18px;border:7px solid #536274;border-radius:50%;box-shadow:inset 0 0 20px #0009,0 0 12px #0008;opacity:.72}
+.upgrade-dial:after{content:"";position:absolute;inset:3px;border-radius:50%;background:repeating-conic-gradient(from -90deg,#c7d0dd55 0deg 1deg,transparent 1deg 5deg);mask:radial-gradient(circle,transparent 0 76%,#000 77% 80%,transparent 81%);opacity:.45}
+.upgrade-dial-inner{position:relative;z-index:1;background:radial-gradient(circle at 50% 40%,#293747,#111925 72%);border:1px solid #65758a55;box-shadow:inset 0 0 30px #000b}
+.upgrade-soldier{position:absolute;width:76%;height:76%;opacity:.9}
+.upgrade-dial-inner strong{position:relative;z-index:2;font-size:42px;text-shadow:0 2px 8px #000}
+.upgrade-dial-inner span{position:relative;z-index:2;text-shadow:0 1px 5px #000}
+.dial-label{position:absolute;z-index:3;font-style:normal;font-size:12px;color:#8c9a49;text-shadow:0 1px 4px #000}
+.dial-top{top:-13px;left:50%;transform:translateX(-50%)}
+.dial-left{left:-22px;top:50%;transform:translateY(-50%)}
+.dial-right{right:-22px;top:50%;transform:translateY(-50%)}
+.dial-bottom{bottom:-13px;left:50%;transform:translateX(-50%);color:#a74440}
+.upgrade-main-button{width:min(100%,390px);align-self:center;min-height:66px;border-radius:12px;background:linear-gradient(110deg,#252d39,#303846);border:1px solid #414c5b;color:#e3e7ed;font-size:21px;letter-spacing:.04em;box-shadow:0 8px 20px #0004}
+.upgrade-main-button span{font-size:30px;vertical-align:-2px;margin-right:12px;color:#9eacbd}
+.upgrade-shortcuts{grid-area:shortcuts;margin:4px 0 18px}
+.upgrade-stage{grid-template-areas:"own center target"}
+.upgrade-preset-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.upgrade-preset-row button{min-width:0;min-height:52px;border-radius:10px;background:linear-gradient(145deg,#252d3b,#171e29);border:1px solid #414c5b;color:#aeb8c7;font-weight:500;font-size:16px;box-shadow:inset 0 1px #ffffff08}
+.upgrade-shortcut-head{display:none}
+.upgrade-side{background:#0d121b;border:1px solid #252d3b;border-radius:3px;padding:12px;min-height:260px}
+.upgrade-side-title{font-size:13px;line-height:1.35;letter-spacing:0;text-align:center;min-height:42px;display:flex;justify-content:center;flex-direction:column}
+.upgrade-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:430px}
+.upgrade-card{border-radius:3px;background:#171d28;border-color:#2b3442}
+.upgrade-balance{margin-top:16px}
+.upgrade-result{color:#aeb7c5}
+@media(max-width:700px){
+ .upgrade-real{padding:10px 0 24px}
+ .upgrade-heading{margin:4px 0 14px;font-size:27px;gap:20px}
+ .upgrade-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"center center" "shortcuts shortcuts" "own target";gap:12px 10px}
+ .upgrade-center{grid-area:center;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 4px 4px}
+ .upgrade-dial{width:min(68vw,390px);margin:18px auto 28px;padding:12px}
+ .upgrade-dial-inner strong{font-size:clamp(34px,9vw,48px)}
+ .upgrade-multiplier{font-size:12px;min-height:14px}
+ .upgrade-stake-line{font-size:11px;padding:0 12px}
+ .upgrade-main-button{min-height:68px;width:min(78%,440px);font-size:21px;margin:7px auto 4px}
+ .upgrade-test{display:none!important}
+ .upgrade-result{text-align:center;min-height:24px;font-size:11px}
+ .upgrade-shortcuts{grid-area:shortcuts;margin:0 0 2px}
+ .upgrade-shortcut-head{display:none}
+ .upgrade-preset-row{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+ .upgrade-preset-row button{min-height:58px;padding:5px 2px;font-size:clamp(12px,3.8vw,17px);transform:skew(-8deg)}
+ .upgrade-side{min-height:300px;padding:10px 7px;border-radius:2px}
+ .upgrade-side-title{font-size:clamp(11px,3.3vw,14px);min-height:58px}
+ .upgrade-card-grid{grid-template-columns:1fr 1fr;gap:5px;max-height:430px}
+ .upgrade-card{min-height:104px;padding:6px 3px;gap:5px}
+ .upgrade-card .upgrade-art{height:44px}
+ .upgrade-card img{max-width:90%;max-height:44px}
+ .upgrade-card strong{font-size:10px}
+ .upgrade-card small{font-size:10px}
+ .upgrade-balance{padding:12px;margin-top:12px}
+ .upgrade-bottom-meta{font-size:10px}
+}
 </style></head><body class="auth-required"><div id="authGate" class="auth-gate">
   <div class="auth-card">
     <div class="auth-brand">CASE <span>BATTLE</span></div>
@@ -894,26 +955,24 @@ button:active{transform:translateY(1px)}
 <section class="page" id="battle"><div class="hero"><div><div class="eyebrow">ЛОКАЛЬНАЯ СИМУЛЯЦИЯ</div><h1>Case Battle</h1><div class="muted">Сразись с виртуальным соперником. Победитель забирает виртуальный банк.</div></div></div><div class="battlebox"><h3>Создать битву</h3><div class="formrow"><select id="battleCase" class="search"></select><select id="rounds" class="search"><option value="1">1 раунд</option><option value="3" selected>3 раунда</option><option value="5">5 раундов</option></select><button id="startBattle">Начать битву</button></div><div class="muted small">Стоимость участия списывается только в виртуальных монетах.</div><div id="battleResult"></div></div></section>
 <section class="page" id="upgrade">
 <div class="hero"><div><div class="eyebrow">UPGRADE • МОДЕРНИЗАЦИЯ</div><h1>Модернизация оружия</h1><div class="muted">Выбери предметы, найди цель и попробуй улучшить свой инвентарь.</div></div></div>
-<div class="upgrade-studio">
+<div class="upgrade-studio upgrade-real">
+ <div class="upgrade-heading"><span>ⓘ</span><span>⚙</span><span class="upgrade-sound">◖))</span><span>ϟ</span></div>
  <div class="upgrade-stage">
-  <div class="upgrade-side"><div class="upgrade-side-title"><b>ВАШИ ПРЕДМЕТЫ</b><span id="upgradeSelectedCount">0 / 6</span></div><div id="upgradeItems" class="upgrade-card-grid"></div></div>
   <div class="upgrade-center">
-   <div class="upgrade-dial" id="upgradeDial"><div class="upgrade-dial-inner"><strong id="upgradeDialValue">0%</strong><span>ШАНС УСПЕХА</span></div></div>
+   <div class="upgrade-dial" id="upgradeDial"><div class="upgrade-dial-inner"><svg class="upgrade-soldier" viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="82" fill="none" stroke="#64758a" stroke-width="2" opacity=".18"/><path d="M75 35c-11 0-17 9-17 21 0 8 4 14 9 18l-3 15-17 13-9 35 13 7 12-29 9-8-4 35-9 22h19l13-30 8-29 10 18 2 34h18l-6-44-13-36-16-9-5-17c8-5 12-14 10-25-2-12-10-20-24-20z" fill="#8492a5" opacity=".17"/><path d="m99 66 27-9 28 8-2 10-30-4-20 8z" fill="#8996a8" opacity=".15"/></svg><strong id="upgradeDialValue">0%</strong><span>ШАНС УСПЕХА</span></div><i class="dial-label dial-top">100%</i><i class="dial-label dial-left">50%</i><i class="dial-label dial-right">50%</i><i class="dial-label dial-bottom">0%</i></div>
    <div class="upgrade-multiplier" id="upgradeMultiplier">Выбери предметы и цель</div>
    <div class="upgrade-stake-line"><span>Ставка</span><b id="upgradeStake">0 VC</b></div>
    <div class="upgrade-stake-line"><span>Шанс</span><b id="upgradeChance">—</b></div>
    <div class="upgrade-stake-line"><span>BCN за неудачу</span><b id="upgradeBcn">0</b></div>
-   <button id="doUpgrade" class="upgrade-main-button">УЛУЧШИТЬ</button>
-   <label class="upgrade-test"><input type="checkbox" id="upgradeFastTest"> Тестовый режим</label>
-   <div id="upgradeResult" class="upgrade-result">Выбери предметы и желаемый предмет.</div>
+   <button id="doUpgrade" class="upgrade-main-button"><span>⌃</span> ПРОКАЧАТЬ</button>
+   <label class="upgrade-test" hidden><input type="checkbox" id="upgradeFastTest"> Тестовый режим</label>
+   <div id="upgradeResult" class="upgrade-result">Выберите предметы и оружие, которое хотите получить.</div>
   </div>
-  <div class="upgrade-side"><div class="upgrade-side-title"><b>ЖЕЛАЕМЫЙ ПРЕДМЕТ</b><span>ЦЕЛЬ</span></div>
-   <div id="upgradeDesired" class="upgrade-card-grid"></div>
-   <select id="upgradeTarget" class="search" aria-label="Желаемый предмет" style="display:none"></select>
-  </div>
+  <div class="upgrade-shortcuts"><div class="upgrade-shortcut-head"><b>БЫСТРЫЙ ВЫБОР</b><button type="button" id="upgradeRandom" aria-label="Случайная цель">⤨</button></div><div class="upgrade-preset-row"><button type="button" data-upgrade-preset="2">X2</button><button type="button" data-upgrade-preset="5">X5</button><button type="button" data-upgrade-preset="10">X10</button><button type="button" data-upgrade-preset="30">30%</button><button type="button" data-upgrade-preset="50">50%</button><button type="button" data-upgrade-preset="75">75%</button></div></div>
+  <div class="upgrade-side"><div class="upgrade-side-title"><b>ВЫБЕРИТЕ ДО 6 ПРЕДМЕТОВ НА АПГРЕЙД</b><span id="upgradeSelectedCount">0 / 6</span></div><div id="upgradeItems" class="upgrade-card-grid"></div></div>
+  <div class="upgrade-side"><div class="upgrade-side-title"><b>ВЫБЕРИТЕ ОРУЖИЕ, КОТОРОЕ ХОТИТЕ ПОЛУЧИТЬ</b><span>ЦЕЛЬ</span></div><div id="upgradeDesired" class="upgrade-card-grid"></div><select id="upgradeTarget" class="search" aria-label="Желаемый предмет" style="display:none"></select></div>
  </div>
  <div class="upgrade-balance"><div><b>ДОБАВИТЬ БАЛАНС</b><span>Доступно: <strong id="upgradeBalanceAvailable">0 VC</strong></span></div><input id="upgradeBalance" type="range" min="0" max="0" step="1" value="0"><div class="upgrade-balance-foot"><span>0 VC</span><strong id="upgradeBalanceValue">0 VC</strong></div></div>
- <div class="upgrade-shortcuts"><div class="upgrade-shortcut-head"><b>БЫСТРЫЙ ВЫБОР</b><button type="button" id="upgradeRandom">СЛУЧАЙНАЯ ЦЕЛЬ ↗</button></div><div class="upgrade-preset-row"><button type="button" data-upgrade-preset="2">X2</button><button type="button" data-upgrade-preset="5">X5</button><button type="button" data-upgrade-preset="10">X10</button><button type="button" data-upgrade-preset="30">30%</button><button type="button" data-upgrade-preset="50">50%</button><button type="button" data-upgrade-preset="75">75%</button></div></div>
  <div class="upgrade-bottom-meta"><span>Баланс BCN: <b id="upgradeBcnBalance">0</b></span><span>Предметы списываются при запуске попытки.</span></div>
 </div></section>
 <section class="page" id="contracts"><div class="hero"><div><div class="eyebrow">ОБМЕН КОЛЛЕКЦИИ</div><h1>Контракты</h1><div class="muted">Объедини 3–5 предметов в один случайный предмет.</div></div></div><div class="battlebox"><div id="contractItems" class="itemgrid"></div><div class="formrow"><button id="makeContract">Создать контракт (3–5)</button><span id="contractCount" class="muted">Выбрано: 0</span></div><div id="contractResult"></div></div></section>
@@ -1263,7 +1322,7 @@ document.getElementById('doUpgrade').onclick=()=>{if(upgradeBusy)return;const id
 function renderContracts(){let el=document.getElementById('contractItems');if(!el)return;el.innerHTML=state.items.map((x,i)=>'<label class="item"><input type="checkbox" '+(selectedContract.includes(i)?'checked':'')+' onchange="toggleContract('+i+',this.checked)"> <div class="emoji">'+x.emoji+'</div><h4>'+x.name+'</h4><span class="price">'+x.value+' VC</span></label>').join('')||'<div class="empty">Нужны предметы из кейсов.</div>';document.getElementById('contractCount').textContent='Выбрано: '+selectedContract.length}
 function toggleContract(i,on){if(on&&!selectedContract.includes(i))selectedContract.push(i);if(!on)selectedContract=selectedContract.filter(x=>x!==i);renderContracts()}
 document.getElementById('makeContract').onclick=()=>{if(selectedContract.length<3||selectedContract.length>5){alert('Выбери от 3 до 5 предметов');return}let indices=[...selectedContract].sort((a,b)=>b-a),sum=0;indices.forEach(i=>sum+=state.items[i].value);indices.forEach(i=>state.items.splice(i,1));let pool=allItems().filter(x=>x.value<=sum*1.6);let item=pool[Math.floor(Math.random()*pool.length)]||allItems()[0];state.items.unshift({...item,id:Date.now()});recordHistory('contract',{text:'Контракт: получил «'+item.name+'»'});selectedContract=[];save();renderInventory();document.getElementById('contractResult').innerHTML='<div class="result"><span>'+item.emoji+' '+item.name+'</span><b class="price">✦ '+item.value+' VC</b></div>'}
-document.getElementById('doUpgrade').onclick=()=>{let i=Number(document.getElementById('upgradeItem').value),v=document.getElementById('upgradeTarget').value.split('|'),x=state.items[i];if(!x||!v[0])return;let target=Number(v[0]),chance=Math.min(85,x.value/target*70);if(Math.random()*100<chance){state.items.splice(i,1);state.items.unshift({name:v[1],value:target,emoji:v[2],color:v[3],id:Date.now()});document.getElementById('upgradeResult').textContent='УСПЕХ! Получен '+v[1]+' ('+Math.round(chance)+'% шанс)'}else{state.items.splice(i,1);document.getElementById('upgradeResult').textContent='Не повезло! Предмет сгорел. Шанс был '+Math.round(chance)+'%'}recordHistory('upgrade',{text:'Апгрейд: '+document.getElementById('upgradeResult').textContent});save();renderInventory()}
+/* Removed obsolete single-item upgrade handler; the multi-item upgrade flow above is authoritative. */
 document.getElementById('daily').onclick=()=>{let today=new Date().toDateString();if(state.lastDaily===today){alert('Бонус уже получен сегодня!');return}state.lastDaily=today;state.balance+=250;recordHistory('daily',{text:'Получен ежедневный бонус +250 VC'});save();alert('Получено +250 виртуальных VC!')}
 document.getElementById('startBattle').onclick=()=>{let c=cases.find(x=>x.name===document.getElementById('battleCase').value),n=Number(document.getElementById('rounds').value),cost=c.price*n;if(state.balance<cost){alert('Не хватает виртуальных монет');return}state.balance-=cost;let a=0,b=0,logs=[];for(let i=0;i<n;i++){let p=c.items[Math.floor(Math.random()*c.items.length)],q=c.items[Math.floor(Math.random()*c.items.length)];a+=p[2];b+=q[2];logs.push('<div class="result"><span>Раунд '+(i+1)+': '+p[1]+' '+p[0]+'</span><span>'+q[1]+' '+q[0]+'</span></div>')}let win=a>=b;let prize=cost*2;if(win)state.balance+=prize;recordHistory('battle',{text:'Битва с ботом: '+(win?'победа +'+fmt(prize)+' VC':'поражение')});save();document.getElementById('battleResult').innerHTML='<div class="battleplayers"><div class="player"><b>ТЫ</b><div class="emoji">😎</div><h2>'+fmt(a)+' VC</h2></div><div class="player"><b>БОТ</b><div class="emoji">🤖</div><h2>'+fmt(b)+' VC</h2></div></div><h2 style="text-align:center;color:'+(win?'#59e2bc':'#ff829c')+'">'+(win?'ПОБЕДА! +'+fmt(prize)+' VC':'БОТ ПОБЕДИЛ')+'</h2>'+logs}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));document.getElementById('nav').classList.remove('mobile-open');if(b.dataset.page==='inventory')renderInventory()});
