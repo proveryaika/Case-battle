@@ -532,6 +532,61 @@ Object.assign(skinImages, {
 "MAG-7 | Углепластик":"https://cdn6.gamecontent.io/images/skin/14457/middle-5fd32d1a09503.png",
 "StatTrak™ FAMAS | Гексан":"https://cdn6.gamecontent.io/images/skin/306/middle-5c793b4564ef4.png"
 });
+
+
+// Точные изображения кейса «Белые скины» с оригинальной страницы Case-Battle.
+Object.assign(skinImages, {
+"SSG 08 | Метрополитен":"https://cdn6.gamecontent.io/images/skin/18931/middle-672718b391c5c.png",
+"Glock-18 | Блок-18":"https://cdn6.gamecontent.io/images/skin/18090/middle-65f2bca089307.png",
+"AK-47 | Полёт журавля":"https://cdn6.gamecontent.io/images/skin/22991/middle-69bccaf22132a.png",
+"Galil AR | Ками":"https://cdn6.gamecontent.io/images/skin/584/middle-5c793bcc02a8a.png",
+"P250 | Кинцуги":"https://cdn6.gamecontent.io/images/skin/22978/middle-69bc1b2b5fc5a.png",
+"StatTrak™ M4A4 | Магний":"https://cdn6.gamecontent.io/images/skin/7585/middle-5c7948d7041ce.png",
+"AK-47 | Прорыв":"https://cdn6.gamecontent.io/images/skin/22478/middle-69737ee2011c1.png",
+"StatTrak™ UMP-45 | Арктический волк":"https://cdn6.gamecontent.io/images/skin/3699/middle-5c793f64ca9e7.png",
+"StatTrak™ P90 | Взор смерти":"https://cdn6.gamecontent.io/images/skin/23134/middle-69c2e18a1b732.png",
+"MP9 | Арктический триколор":"https://cdn6.gamecontent.io/images/skin/18829/middle-67271f81df3a5.png",
+"AUG | Ляпис-лазурь":"https://cdn6.gamecontent.io/images/skin/25728/middle-6a58fdaaaa06c.png",
+"MP9 | Городской суверен":"https://cdn6.gamecontent.io/images/skin/23010/middle-69bd184f75c84.png",
+"StatTrak™ MAG-7 | Поджигатель":"https://cdn6.gamecontent.io/images/skin/911/middle-5c793c84328c7.png",
+"AWP | Бог червей":"https://cdn6.gamecontent.io/images/skin/1196/middle-68dfc8d28e434.png",
+"SSG 08 | Объезд":"https://cdn6.gamecontent.io/images/skin/721/middle-6753117194e33.png",
+"StatTrak™ P250 | Кинцуги":"https://cdn6.gamecontent.io/images/skin/23017/middle-69bd240489f7d.png",
+"USP-S | Закрученный":"https://cdn6.gamecontent.io/images/skin/1294/middle-5c793d1cc7a72.png",
+"FAMAS | Механо-пушка":"https://cdn6.gamecontent.io/images/skin/2556/middle-5c793e818dd7c.png",
+"Tec-9 | Снежная мгла":"https://cdn6.gamecontent.io/images/skin/19702/middle-67f8bb9eae084.png",
+"CZ75-Auto | Серебро":"https://cdn6.gamecontent.io/images/skin/14516/middle-5fd36739eaf75.png",
+"Desert Eagle | Оксидное пламя":"https://cdn6.gamecontent.io/images/skin/2820/middle-5c793ec3a5894.png",
+"StatTrak™ Glock-18 | Блок-18":"https://cdn6.gamecontent.io/images/skin/18126/middle-65f2bcaf42e24.png",
+"Nova | Восходящий череп":"https://cdn6.gamecontent.io/images/skin/108/middle-5c793aa008a64.png",
+"CZ75-Auto | Эко":"https://cdn6.gamecontent.io/images/skin/4113/middle-5c793faec1686.png",
+"MAC-10 | Пиксельный камуфляж «Город»":"https://cdn6.gamecontent.io/images/skin/131/middle-5c793ab57e4b2.png",
+"M4A4 | Фалак":"https://cdn6.gamecontent.io/images/skin/25729/middle-6a58fb539f337.png",
+"Автомат «Галиль» | Контроль":"https://cdn6.gamecontent.io/images/skin/19695/middle-67f7da9a7bf0d.png",
+"P250 | Франклин":"https://cdn6.gamecontent.io/images/skin/637/middle-5c793bea426ff.png",
+"Desert Eagle | Механо-пушка":"https://cdn6.gamecontent.io/images/skin/7583/middle-5c7948d5cd110.png",
+"CZ75-Auto | Гидравлика":"https://cdn6.gamecontent.io/images/skin/25772/middle-6a5831cca7f71.png",
+"CZ75-Auto | Поул-позиция":"https://cdn6.gamecontent.io/images/skin/1193/middle-5c793ce355050.png",
+"StatTrak™ USP-S | Закрученный":"https://cdn6.gamecontent.io/images/skin/1302/middle-5c793d22272f8.png",
+"USP-S | Билет в ад":"https://cdn6.gamecontent.io/images/skin/15872/middle-61f3b2ea667de.png",
+"P90 | Взор смерти":"https://cdn6.gamecontent.io/images/skin/22999/middle-69bd184c3f793.png",
+"Galil AR | Смокинг":"https://cdn6.gamecontent.io/images/skin/612/middle-5c793bdfbf05e.png",
+"Desert Eagle | Поток информации":"https://cdn6.gamecontent.io/images/skin/14386/middle-5f387ac223a8d.png",
+"Tec-9 | Джамбия":"https://cdn6.gamecontent.io/images/skin/1868/middle-5c793d9abb8d0.png",
+"StatTrak™ SSG 08 | Призрачный фанатик":"https://cdn6.gamecontent.io/images/skin/2124/middle-5c793dc65acfc.png",
+"Galil AR | Леденец":"https://cdn6.gamecontent.io/images/skin/1293/middle-5c793d1bef4e2.png",
+"XM1014 | Черный галстук":"https://cdn6.gamecontent.io/images/skin/2128/middle-5c793dc867389.png",
+"CZ75-Auto | Спираль":"https://cdn6.gamecontent.io/images/skin/687/middle-5c793c087f3f0.png",
+"StatTrak™ Desert Eagle | Оксидное пламя":"https://cdn6.gamecontent.io/images/skin/2834/middle-5c793ecd55ed6.png",
+"Five-SeveN | Протокол «Подъём»":"https://cdn6.gamecontent.io/images/skin/15176/middle-61542754eb1db.png",
+"Nova | Восходящее солнце":"https://cdn6.gamecontent.io/images/skin/19699/middle-67f7d84261a4e.png",
+"SSG 08 | Призрачный фанатик":"https://cdn6.gamecontent.io/images/skin/2113/middle-5c793dc0aa893.png",
+"Five-SeveN | Ками":"https://cdn6.gamecontent.io/images/skin/28/middle-5c793a5652dd7.png",
+"AK-47 | Наследство":"https://cdn6.gamecontent.io/images/skin/18076/middle-65f2bc99a98be.png",
+"SG 553 | Integrale":"https://cdn6.gamecontent.io/images/skin/4732/middle-5c79402c6fbd6.png",
+"StatTrak™ ПП-19 «Бизон» | Космокот":"https://cdn6.gamecontent.io/images/skin/15893/middle-61f7a2ba627af.png",
+"MAG-7 | Поджигатель":"https://cdn6.gamecontent.io/images/skin/908/middle-5c793c825397f.png"
+});
 const knownSkins = [...new Map(Object.values(exact).flat().filter(x=>Array.isArray(x)&&x[0]&&Number.isFinite(Number(x[2]))).map(x=>[x[0],[x[0],x[1]||"🔫",Number(x[2])]])).values()];
 const skinHash = value => { let h=2166136261; for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)} return h>>>0; };
 const gcd = (a,b) => b ? gcd(b,a%b) : a;
