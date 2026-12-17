@@ -292,6 +292,47 @@ Object.assign(skinImages, {
 "MP7 | Дух бездны":"https://cdn6.gamecontent.io/images/skin/15873/middle-61f41a0a2a715.png",
 "M4A1-S | Атомный сплав":"https://cdn6.gamecontent.io/images/skin/604/middle-5c793bdadcf38.png"
 });
+
+
+// Точные изображения предметов серийного кейса «Чаки» с оригинальной страницы Case-Battle.
+Object.assign(skinImages, {
+"AWP | Красная линия":"https://cdn6.gamecontent.io/images/skin/139/middle-5c793abc3f25a.png",
+"★ Перчатки «Гидра» | Изумруд":"https://cdn6.gamecontent.io/images/skin/3715/middle-5c793f7191e45.png",
+"StatTrak™ Desert Eagle | Дракон-предводитель":"https://cdn6.gamecontent.io/images/skin/1891/middle-5c793da7376e7.png",
+"Desert Eagle | Восточная загадка":"https://cdn6.gamecontent.io/images/skin/25738/middle-6a58fb54a4c7f.png",
+"AK-47 | Картель":"https://cdn6.gamecontent.io/images/skin/973/middle-5c793c9f3d385.png",
+"G3SG1 | Поток":"https://cdn6.gamecontent.io/images/skin/1558/middle-6735fb5a384e5.png",
+"M4A1-S | Страж":"https://cdn6.gamecontent.io/images/skin/148/middle-5c793ac27e554.png",
+"★ Перчатки спецназа | Изумрудная сеть":"https://cdn6.gamecontent.io/images/skin/2592/middle-5c793e960257f.png",
+"AWP | Дикое пламя":"https://cdn6.gamecontent.io/images/skin/9732/middle-673723d4d3082.png",
+"Galil AR | Щелкунчик":"https://cdn6.gamecontent.io/images/skin/983/middle-67487762afd02.png",
+"MAC-10 | Коробка с игрушками":"https://cdn6.gamecontent.io/images/skin/15271/middle-61556523d00e9.png",
+"AK-47 | Красная линия":"https://cdn6.gamecontent.io/images/skin/489/middle-5c793baab066d.png",
+"StatTrak™ Sawed-Off | Пожиратель":"https://cdn6.gamecontent.io/images/skin/4293/middle-5c793fe70eac8.png",
+"Автомат «Галиль» | Радужная ложка":"https://cdn6.gamecontent.io/images/skin/18847/middle-67271f87e6ea1.png",
+"P90 | Резной приклад":"https://cdn6.gamecontent.io/images/skin/1821/middle-5c793d8e1f226.png",
+"M4A4 | Адок":"https://cdn6.gamecontent.io/images/skin/19705/middle-67f7c32960043.png",
+"AWP | Конец":"https://cdn6.gamecontent.io/images/skin/22445/middle-6971e96b7a131.png",
+"P2000 | Императорский дракон":"https://cdn6.gamecontent.io/images/skin/2160/middle-5c793ddde8aaf.png",
+"★ StatTrak™ Стилет | Волны":"https://cdn6.gamecontent.io/images/skin/9163/middle-5cc1697b0c216.png",
+"USP-S | Подтвержденное убийство":"https://cdn6.gamecontent.io/images/skin/1555/middle-5c793d5170377.png",
+"AK-47 | Аквамариновая месть":"https://cdn6.gamecontent.io/images/skin/1304/middle-5c793d231b0c0.png",
+"★ Водительские перчатки | Цветник":"https://cdn6.gamecontent.io/images/skin/23237/middle-69c26eb3308ea.png",
+"StatTrak™ AK-47 | Дилетанты":"https://cdn6.gamecontent.io/images/skin/18909/middle-672718ab27355.png",
+"★ Мотоциклетные перчатки | Черепаха":"https://cdn6.gamecontent.io/images/skin/3803/middle-5c793f88d2fa4.png",
+"AK-47 | Порождения джинна":"https://cdn6.gamecontent.io/images/skin/25727/middle-6a58fb52925c4.png",
+"StatTrak™ M4A4 | Безлюдный космос":"https://cdn6.gamecontent.io/images/skin/2185/middle-5c793decdaa27.png",
+"★ Водительские перчатки | Конвой":"https://cdn6.gamecontent.io/images/skin/2599/middle-5c793e9c94de1.png",
+"★ Паракорд-нож | Ультрафиолет":"https://cdn6.gamecontent.io/images/skin/19721/middle-67f8bba59107e.png",
+"MAC-10 | Проклятие":"https://cdn6.gamecontent.io/images/skin/596/middle-5c793bd570907.png",
+"Glock-18 | Полный раскрас":"https://cdn6.gamecontent.io/images/skin/22982/middle-69bd21acda400.png",
+"StatTrak™ USP-S | Предатель":"https://cdn6.gamecontent.io/images/skin/15066/middle-69b41d13839f5.png",
+"AWP | Скоростной зверь":"https://cdn6.gamecontent.io/images/skin/1307/middle-5c793d24e8b5e.png",
+"P90 | Слепое пятно":"https://cdn6.gamecontent.io/images/skin/154/middle-5c793ac79e420.png",
+"★ Паракорд-нож | Волны":"https://cdn6.gamecontent.io/images/skin/19729/middle-67f8bba6974f7.png",
+"StatTrak™ M4A4 | Грифон":"https://cdn6.gamecontent.io/images/skin/926/middle-5c793c8d3baf0.png",
+"AK-47 | АВТОЗАПУСК":"https://cdn6.gamecontent.io/images/skin/25756/middle-6a58fdad3364b.png"
+});
 const knownSkins = [...new Map(Object.values(exact).flat().filter(x=>Array.isArray(x)&&x[0]&&Number.isFinite(Number(x[2]))).map(x=>[x[0],[x[0],x[1]||"🔫",Number(x[2])]])).values()];
 const skinHash = value => { let h=2166136261; for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)} return h>>>0; };
 const gcd = (a,b) => b ? gcd(b,a%b) : a;
