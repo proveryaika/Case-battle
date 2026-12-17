@@ -945,7 +945,7 @@ button:active{transform:translateY(1px)}
 @keyframes upgradeCorePulse{from{filter:brightness(.9)}to{filter:brightness(1.3)}}
 </style><style>.upgrade-dial{background:conic-gradient(from -90deg,#4caa45 0%,#9bb13c 32%,#e0a13b 68%,#e14b3f var(--chance),#303b4c var(--chance),#303b4c 100%)!important}.upgrade-speed-toggle{appearance:none;border:0;background:transparent;color:#9aa3b0;padding:0;width:34px;height:42px;display:grid;place-items:center;cursor:pointer;transition:color .18s,filter .18s}.upgrade-speed-toggle svg{width:30px;height:34px;fill:currentColor;stroke:currentColor;stroke-linejoin:round;stroke-width:.4}.upgrade-speed-toggle.active{color:#f4c34f;filter:drop-shadow(0 0 7px #ffbd36)}.upgrade-speed-toggle:focus-visible{outline:2px solid #e5a331;outline-offset:3px;border-radius:5px}.upgrade-dial.result-win{filter:drop-shadow(0 0 12px #61d65b88)}.upgrade-dial.result-lose{filter:drop-shadow(0 0 12px #e6534c66)}</style><style>
 /* The winning arc occupies exactly the same angle used by the pointer result. */
-.upgrade-dial{background:conic-gradient(from -90deg,#4caa45 0deg,#9bb13c calc(var(--chance-angle,0deg)*.55),#e14b3f var(--chance-angle,0deg),#303b4c var(--chance-angle,0deg),#303b4c 360deg)!important}
+.upgrade-dial{background:conic-gradient(from -90deg,#4caa45 0deg,#e14b3f var(--chance-angle,0deg),#303b4c var(--chance-angle,0deg),#303b4c 360deg)!important}
 .upgrade-dial:before{z-index:0}
 .upgrade-dial-inner{z-index:1}
 .upgrade-pointer-orbit{z-index:6}
