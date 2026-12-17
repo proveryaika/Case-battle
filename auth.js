@@ -114,11 +114,17 @@
         ]);
       }
       caseRows.sort((a, b) => Number(a.slug.slice(a.slug.lastIndexOf("-") + 1)) - Number(b.slug.slice(b.slug.lastIndexOf("-") + 1)));
-      return caseRows.map(row => ({
-        name: row.name, cat: row.category, count: row.item_count, price: row.price_vc,
-        emoji: row.emoji, glow: row.glow, verified: row.verified,
-        sourceCount: row.source_count, items: byCase.get(row.id) || []
-      }));
+      const bundledByName = new Map((window.CASE_CATALOG || []).map(item => [item.name, item]));
+      return caseRows.map(row => {
+        const dbItems = byCase.get(row.id) || [];
+        const bundled = bundledByName.get(row.name);
+        return {
+          name: row.name, cat: row.category, count: row.item_count, price: row.price_vc,
+          emoji: row.emoji, glow: row.glow, verified: row.verified,
+          sourceCount: row.source_count,
+          items: dbItems.length ? dbItems : (bundled?.items || [])
+        };
+      });
     } catch (error) {
       console.error("Could not load catalog from Supabase; using bundled snapshot", error);
       return window.CASE_CATALOG;
