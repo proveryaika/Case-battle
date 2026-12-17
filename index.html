@@ -858,7 +858,7 @@ function closePlayerMenu(){document.getElementById('playerMenu')?.classList.remo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerMenu()});
 document.querySelectorAll('[data-menu-page]').forEach(b=>b.addEventListener('click',()=>{closePlayerMenu();const target=document.querySelector('[data-page="'+b.dataset.menuPage+'"]');if(target)target.click()}));
 </script>
-<script src="catalog.js?v=23c05a4"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=7"></script>
+<script src="catalog.js?v=23c05a4"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=8"></script>
 <script>
 (async function bootCaseBattle(){
 const cases=await window.caseBattleCatalogReady;
