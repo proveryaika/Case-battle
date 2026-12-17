@@ -1114,7 +1114,7 @@ function renderFilters(){let cats=['Все',...new Set(cases.map(c=>c.cat))];doc
 document.getElementById('battleCase').innerHTML=cases.map(c=>'<option>'+c.name+'</option>').join('');renderCases();renderStats();renderInventory();
 Object.assign(window,{backToCatalog,openCasePage,toggleFav,setDetailQty,openCase,openCaseAgain,sellCaseWins,refreshCaseDetail,sellItem,toggleContract,renderInventory,updateUpgradePreview});
 })();
-</script></body></html>
+</script></html>
 <script>
 (function() {
   const params = new URLSearchParams(window.location.search);
@@ -1192,19 +1192,19 @@ Object.assign(window,{backToCatalog,openCasePage,toggleFav,setDetailQty,openCase
     if (topBar) {
       const box = document.createElement('div');
       box.style.cssText = 'display:flex;gap:6px;align-items:center;';
-      box.innerHTML = `
-        <a href="https://t.me" target="_blank" style="background:#16a65c;color:#fff;padding:7px 10px;border-radius:3px;font-size:11px;font-weight:800;text-decoration:none;">+ Пополнить</a>
+      box.innerHTML = ‘
+       <a href="tg://resolve?domain=casebattle_bot" style="background:#16a65c;color:#fff;padding:7px 10px;border-radius:3px;font-size:11px;font-weight:800;text-decoration:none;">+ Пополнить</a>
         <button id="pg-withdraw-btn" style="background:#2b3045;border:1px solid #48506b;padding:7px 10px;font-size:11px;">Вывести ⭐</button>
       `;
       topBar.appendChild(box);
       document.getElementById('pg-withdraw-btn').onclick = () => {
         const sum = prompt('Сколько VC вывести подарком на @' + uname + '? (Комиссия 15%)');
         if (sum && Number(sum) > 0) {
-          const net = Math.floor(Number(sum) * 0.85);
-          window.open('https://t.me_' + uid + '_' + sum + '_' + net, '_blank');
+          const net = Math.floor(Number(sum) * 
+window.location.href = 'tg://resolve?domain=casebattle_bot&start=withdraw_' + uid + '_' + sum + '_' + net;                                 
         }
       };
     }
   });
 })();
-</script>
+</script></body></html>
