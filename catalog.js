@@ -403,6 +403,60 @@ Object.assign(skinImages, {
 "UMP-45 | Первобытный саблезуб":"https://cdn6.gamecontent.io/images/skin/2131/middle-5c793dc9ac9b6.png",
 "P250 | Покойник":"https://cdn6.gamecontent.io/images/skin/971/middle-5c793c9d416ca.png"
 });
+
+
+// Дополнительные точные изображения кейса «Засекреченное оружие» с оригинальной страницы Case-Battle.
+Object.assign(skinImages, {
+"M4A1-S | Хрусталь":"https://cdn6.gamecontent.io/images/skin/3236/middle-5c793f2496b5a.png",
+"Glock-18 | Сумеречная галактика":"https://cdn6.gamecontent.io/images/skin/1259/middle-5c793cfeee57c.png",
+"FAMAS | Авария":"https://cdn6.gamecontent.io/images/skin/15228/middle-6154ad626a3ed.png",
+"FAMAS | Механо-пушка":"https://cdn6.gamecontent.io/images/skin/2556/middle-5c793e818dd7c.png",
+"P2000 | Императорский дракон":"https://cdn6.gamecontent.io/images/skin/2160/middle-5c793ddde8aaf.png",
+"USP-S | Кайман":"https://cdn6.gamecontent.io/images/skin/694/middle-5c793c0bcf60d.png",
+"CZ75-Auto | Сян-лю":"https://cdn6.gamecontent.io/images/skin/2816/middle-5c793ebf82f98.png",
+"Five-SeveN | Обезьянье дело":"https://cdn6.gamecontent.io/images/skin/1194/middle-5c793ce432eb4.png",
+"SCAR-20 | Кровавый спорт":"https://cdn6.gamecontent.io/images/skin/2163/middle-5c793de0bbb56.png",
+"SCAR-20 | Пятна от краски":"https://cdn6.gamecontent.io/images/skin/256/middle-5c793b281058f.png",
+"SSG 08 | Большая пушка":"https://cdn6.gamecontent.io/images/skin/1561/middle-5c793d5318f19.png",
+"SG 553 | Колония IV":"https://cdn6.gamecontent.io/images/skin/9871/middle-5ddd23b2a00ef.png",
+"Nova | Скоростной зверь":"https://cdn6.gamecontent.io/images/skin/1875/middle-5c793da046081.png",
+"Tec-9 | Опустошитель":"https://cdn6.gamecontent.io/images/skin/9825/middle-5ddcddda4c940.png",
+"M4A4 | 龍王 (Король драконов)":"https://cdn6.gamecontent.io/images/skin/978/middle-5c793ca0b4028.png",
+"SCAR-20 | Сайрекс":"https://cdn6.gamecontent.io/images/skin/627/middle-5c793be7991d0.png",
+"AWP | Красная линия":"https://cdn6.gamecontent.io/images/skin/139/middle-5c793abc3f25a.png",
+"AUG | Сид Мид":"https://cdn6.gamecontent.io/images/skin/2429/middle-68dfc67acb73b.png",
+"Револьвер R8 | Отбойный череп":"https://cdn6.gamecontent.io/images/skin/9087/middle-5c989dbc864f0.png",
+"FAMAS | Остаточное изображение":"https://cdn6.gamecontent.io/images/skin/180/middle-5c793ae02361c.png",
+"Desert Eagle | Дракон-предводитель":"https://cdn6.gamecontent.io/images/skin/1869/middle-5c793d9bc332f.png",
+"USP-S | Снежная мгла":"https://cdn6.gamecontent.io/images/skin/15211/middle-61543a128ae58.png",
+"MAC-10 | Ужи на сковородке":"https://cdn6.gamecontent.io/images/skin/14610/middle-5fd5d2ea645db.png",
+"AK-47 | Буйство красок":"https://cdn6.gamecontent.io/images/skin/1806/middle-673a1a0a12243.png",
+"AWP | Шёлковый тигр":"https://cdn6.gamecontent.io/images/skin/14595/middle-5fd4b572400df.png",
+"Револьвер R8 | Янтарный градиент":"https://cdn6.gamecontent.io/images/skin/1792/middle-5c793d7db1185.png",
+"AWP | Кортисейра":"https://cdn6.gamecontent.io/images/skin/813/middle-5c793c5ea6294.png",
+"Tec-9 | Топливный инжектор":"https://cdn6.gamecontent.io/images/skin/2427/middle-5c793e27c7fe4.png",
+"USP-S | Орион":"https://cdn6.gamecontent.io/images/skin/606/middle-5c793bdc38642.png",
+"M4A1-S | Хот-род":"https://cdn6.gamecontent.io/images/skin/1286/middle-5c793d15b11a5.png",
+"P250 | Картель":"https://cdn6.gamecontent.io/images/skin/917/middle-5c793c87e3336.png",
+"P250 | Азимов":"https://cdn6.gamecontent.io/images/skin/2126/middle-5c793dc754fdd.png",
+"USP-S | Цель обнаружена":"https://cdn6.gamecontent.io/images/skin/14515/middle-5fd363027b557.png",
+"SG 553 | Сайрекс":"https://cdn6.gamecontent.io/images/skin/1313/middle-5c793d28ac666.png",
+"FAMAS | Джинн":"https://cdn6.gamecontent.io/images/skin/1207/middle-5c793cec586d6.png",
+"Five-SeveN | Береги голову":"https://cdn6.gamecontent.io/images/skin/15426/middle-6162e62ac9e14.png",
+"AK-47 | Красная линия":"https://cdn6.gamecontent.io/images/skin/489/middle-5c793baab066d.png",
+"M4A1-S | Страж":"https://cdn6.gamecontent.io/images/skin/148/middle-5c793ac27e554.png",
+"Five-SeveN | Птичьи игры":"https://cdn6.gamecontent.io/images/skin/769/middle-5c793c44bddb2.png",
+"M4A4 | Безлюдный космос":"https://cdn6.gamecontent.io/images/skin/2172/middle-5c793de720dbd.png",
+"Glock-18 | Нападение жора":"https://cdn6.gamecontent.io/images/skin/15177/middle-61542756206e3.png",
+"MAC-10 | Дискотехника":"https://cdn6.gamecontent.io/images/skin/10813/middle-5e8ed94a12665.png",
+"G3SG1 | Поток":"https://cdn6.gamecontent.io/images/skin/1558/middle-6735fb5a384e5.png",
+"AK-47 | Снежный вихрь":"https://cdn6.gamecontent.io/images/skin/1552/middle-5c793d5037144.png",
+"SCAR-20 | Кардио":"https://cdn6.gamecontent.io/images/skin/921/middle-5c793c8ac0dd7.png",
+"P90 | Беги и прячься":"https://cdn6.gamecontent.io/images/skin/14467/middle-5fd331caaf4b2.png",
+"AUG | Смертоносные пёсики":"https://cdn6.gamecontent.io/images/skin/9770/middle-5db5443230331.png",
+"AWP | БАХ":"https://cdn6.gamecontent.io/images/skin/9/middle-5c793a457f3b5.png",
+"SSG 08 | Турбовыпад":"https://cdn6.gamecontent.io/images/skin/15272/middle-61556524ae41a.png"
+});
 const knownSkins = [...new Map(Object.values(exact).flat().filter(x=>Array.isArray(x)&&x[0]&&Number.isFinite(Number(x[2]))).map(x=>[x[0],[x[0],x[1]||"🔫",Number(x[2])]])).values()];
 const skinHash = value => { let h=2166136261; for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)} return h>>>0; };
 const gcd = (a,b) => b ? gcd(b,a%b) : a;
