@@ -767,14 +767,17 @@ const cases=await window.caseBattleCatalogReady;
 /* Load this account's saved game state; migrate legacy localStorage once if needed. */
 const supabase=window.caseBattleSupabase;
 let {data:{session}}=await supabase.auth.getSession();
-if(!session)session=await new Promise(resolve=>{const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,nextSession)=>{if(nextSession){subscription.unsubscribe();resolve(nextSession)}})});
-const {data:profile,error:profileError}=await supabase.from('profiles').select('coins,game_data').eq('id',session.user.id).single();
-if(profileError)throw profileError;
+/* Каталог и локальная игра должны запускаться и без входа. Аккаунт синхронизируем, только если сессия уже есть. */
 const legacyState=JSON.parse(localStorage.getItem('arena-save')||'null')||{};
-const cloudState=profile.game_data&&typeof profile.game_data==='object'?profile.game_data:{};
-const hasCloudSave=Array.isArray(cloudState.items)||Array.isArray(cloudState.history)||Number(cloudState.opened)>0||!!cloudState.lastDaily;
+let profile=null;
+if(session){
+ const {data,error}=await supabase.from('profiles').select('coins,game_data').eq('id',session.user.id).single();
+ if(error)console.warn('Не удалось загрузить облачное сохранение',error); else profile=data;
+}
+const cloudState=profile?.game_data&&typeof profile.game_data==='object'?profile.game_data:{};
+const hasCloudSave=!!profile&&(Array.isArray(cloudState.items)||Array.isArray(cloudState.history)||Number(cloudState.opened)>0||!!cloudState.lastDaily);
 let state={
- balance:Number(profile.coins)||0,
+ balance:Number(profile?.coins??legacyState.balance)||0,
  items:Array.isArray(cloudState.items)?cloudState.items:(Array.isArray(legacyState.items)?legacyState.items:[]),
  lastDaily:cloudState.lastDaily||legacyState.lastDaily||'',
  opened:Number.isFinite(Number(cloudState.opened))?Number(cloudState.opened):(Number(legacyState.opened)||0),
@@ -784,7 +787,7 @@ let state={
 let coinSaveQueue=Promise.resolve();
 let filter='Все',selectedContract=[];
 const fmt=n=>Math.round(n).toLocaleString('ru-RU');
-const save=()=>{localStorage.setItem('arena-save',JSON.stringify(state));renderStats();const balance=Math.max(0,Math.floor(Number(state.balance)||0));const game_data={items:state.items,lastDaily:state.lastDaily||'',opened:Number(state.opened)||0,battleCoins:Number(state.battleCoins)||0,history:(state.history||[]).slice(0,100)};coinSaveQueue=coinSaveQueue.catch(()=>{}).then(async()=>{const {error}=await supabase.from('profiles').update({coins:balance,game_data}).eq('id',session.user.id);if(error)console.error('Не удалось сохранить прогресс аккаунта',error)});};
+const save=()=>{localStorage.setItem('arena-save',JSON.stringify(state));renderStats();if(!session)return;const balance=Math.max(0,Math.floor(Number(state.balance)||0));const game_data={items:state.items,lastDaily:state.lastDaily||'',opened:Number(state.opened)||0,battleCoins:Number(state.battleCoins)||0,history:(state.history||[]).slice(0,100)};coinSaveQueue=coinSaveQueue.catch(()=>{}).then(async()=>{const {error}=await supabase.from('profiles').update({coins:balance,game_data}).eq('id',session.user.id);if(error)console.error('Не удалось сохранить прогресс аккаунта',error)});};
 const recordHistory=(type,details={})=>{state.history=Array.isArray(state.history)?state.history:[];state.history.unshift({id:Date.now()+Math.random(),at:new Date().toISOString(),type,...details});state.history=state.history.slice(0,100)};
 const allItems=()=>cases.flatMap(c=>c.items.map(x=>({name:x[0],emoji:x[1],value:x[2],color:x[3],image:x[4]})));
 function renderStats(){document.querySelectorAll('#balance,#invBalance').forEach(e=>e.textContent=fmt(state.balance)+(e.id==='invBalance'?' VC':''));document.getElementById('collectionCount').textContent=state.items.length+' предметов';document.getElementById('invCount').textContent=state.items.length;document.getElementById('invValue').textContent=fmt(state.items.reduce((s,x)=>s+x.value,0))+' VC'}
