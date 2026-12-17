@@ -76,7 +76,7 @@
     draggable(panel,head,false);
     const body = panel.querySelector(".cb-admin-body");
     const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const actions = [["give","Выдать деньги"],["take","Забрать деньги"],["delete","Удалить аккаунт"],["ban","Забанить пользователя"],["unban","Разбанить пользователя"],["list","Список аккаунтов"],["inspect","Проверка аккаунта"]];
+    const actions = [["give","Выдать деньги"],["give_admin","Выдать деньги главному администратору"],["take","Забрать деньги"],["delete","Удалить аккаунт"],["ban","Забанить пользователя"],["unban","Разбанить пользователя"],["list","Список аккаунтов"],["inspect","Проверка аккаунта"]];
     const call = async payload => {
       const {data} = await client.auth.getSession();
       if(!data.session?.access_token) throw new Error("Сессия администратора истекла.");
@@ -88,6 +88,7 @@
     const menu = () => { body.innerHTML='<div class="cb-admin-menu">'+actions.map(([k,v])=>'<button class="cb-admin-action" type="button" data-action="'+k+'">'+v+'</button>').join("")+'</div><div class="cb-admin-msg" style="margin-top:12px">Выбери функцию.</div>'; };
     const fields = {
       give:["Выдача денег",'<label>Ник<input name="username" required></label><label>Сумма VC<input name="amount" type="number" min="1" step="1" required></label>'],
+      give_admin:["Выдать деньги главному администратору",'<label>Получатель: главный администратор (casebattle)</label><label>Сумма VC<input name="amount" type="number" min="1" step="1" required></label>'],
       take:["Забрать деньги",'<label>Ник<input name="username" required></label><label>Сумма VC<input name="amount" type="number" min="1" step="1" required></label>'],
       delete:["Удалить аккаунт",'<label>Ник<input name="username" required></label><label>Причина<textarea name="reason" required maxlength="500"></textarea></label>'],
       ban:["Забанить пользователя",'<label>Ник<input name="username" required></label><label>Срок в днях<input name="days" type="number" min="1" max="36500" step="1" required></label><label>Причина<textarea name="reason" required maxlength="500"></textarea></label>'],
@@ -110,7 +111,7 @@
       try{
         const r=await call(payload);
         if(action==="inspect"){const a=r.account;msg.innerHTML='<b>'+esc(a.username)+'</b><br>Баланс: '+Number(a.balance).toLocaleString("ru-RU")+' VC<br>Регистрация: '+esc(new Date(a.registered_at).toLocaleString("ru-RU"))+'<br>Статус: '+(a.online?'Сейчас онлайн':'Сейчас оффлайн')+(a.banned_until?'<br>Бан до: '+esc(new Date(a.banned_until).toLocaleString("ru-RU"))+'<br>Причина: '+esc(a.ban_reason):'');}
-        else if(action==="give"||action==="take")msg.textContent="Готово. Новый баланс: "+Number(r.balance).toLocaleString("ru-RU")+" VC.";
+        else if(action==="give"||action==="give_admin"||action==="take")msg.textContent="Готово. Новый баланс: "+Number(r.balance).toLocaleString("ru-RU")+" VC.";
         else if(action==="ban")msg.textContent="Пользователь забанен до "+new Date(r.banned_until).toLocaleString("ru-RU")+".";
         else if(action==="unban")msg.textContent="Пользователь разбанен.";
         else if(action==="delete")msg.textContent="Аккаунт удалён.";
