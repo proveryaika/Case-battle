@@ -144,6 +144,48 @@ const skinImages = {
 };
 
 Object.assign(skinImages, {
+"USP-S | Чудовищная смесь":"https://cdn6.gamecontent.io/images/skin/14441/middle-5fd327f367110.png",
+"Glock-18 | Нападение жора":"https://cdn6.gamecontent.io/images/skin/15177/middle-61542756206e3.png",
+"Galil AR | Хроматическая аберрация":"https://cdn6.gamecontent.io/images/skin/15034/middle-609b7ed6bc17d.png",
+"Dual Berettas | Плод воображения":"https://cdn6.gamecontent.io/images/skin/15886/middle-61f558ca944f4.png",
+"StatTrak™ USP-S | Кайман":"https://cdn6.gamecontent.io/images/skin/699/middle-5c793c0cb2a2d.png",
+"★ Нож Боуи | Ночь":"https://cdn6.gamecontent.io/images/skin/1901/middle-5c793dac6dd70.png",
+"USP-S | Сайрекс":"https://cdn6.gamecontent.io/images/skin/2559/middle-5c793e8402731.png",
+"★ Скелетный нож | Кровавая паутина":"https://cdn6.gamecontent.io/images/skin/10417/middle-5de8e3aa6df44.png",
+"SG 553 | Integrale":"https://cdn6.gamecontent.io/images/skin/4732/middle-5c79402c6fbd6.png",
+"M4A1-S | Панель управления":"https://cdn6.gamecontent.io/images/skin/4706/middle-5c794023e2a84.png",
+"AWP | Горячечные грёзы":"https://cdn6.gamecontent.io/images/skin/2821/middle-6960fbd2789cf.png",
+"Desert Eagle | Механо-пушка":"https://cdn6.gamecontent.io/images/skin/7583/middle-5c7948d5cd110.png",
+"Glock-18 | Протокол «Призрак»":"https://cdn6.gamecontent.io/images/skin/25815/middle-6a58fdae39126.png",
+"Glock-18 | Синобу":"https://cdn6.gamecontent.io/images/skin/19697/middle-67f7e3fa6d4db.png",
+"StatTrak™ M4A4 | Злобный дайме":"https://cdn6.gamecontent.io/images/skin/1299/middle-5c793d2057015.png",
+"Glock-18 | Королева пуль":"https://cdn6.gamecontent.io/images/skin/10818/middle-5e8f2cba72852.png",
+"Galil AR | Конфетка":"https://cdn6.gamecontent.io/images/skin/2927/middle-5c793f01e1f30.png",
+"AK-47 | Буйство красок":"https://cdn6.gamecontent.io/images/skin/1806/middle-673a1a0a12243.png",
+"StatTrak™ AK-47 | Фантомный вредитель":"https://cdn6.gamecontent.io/images/skin/10824/middle-673a17b1b45bd.png",
+"StatTrak™ M4A1-S | Ночной кошмар":"https://cdn6.gamecontent.io/images/skin/4138/middle-5c793fb8df0e6.png",
+"StatTrak™ AUG | Арктический волк":"https://cdn6.gamecontent.io/images/skin/10042/middle-5ddfa65a654f9.png",
+"Galil AR | Цербер":"https://cdn6.gamecontent.io/images/skin/898/middle-5c793c7ce7c39.png",
+"M4A1-S | Кровавый тигр":"https://cdn6.gamecontent.io/images/skin/22/middle-5c793a513b313.png",
+"StatTrak™ USP-S | Калька":"https://cdn6.gamecontent.io/images/skin/2916/middle-5c793efd65aa8.png",
+"AUG | Скорая стая":"https://cdn6.gamecontent.io/images/skin/2130/middle-5c793dc8a9286.png",
+"★ StatTrak™ Нож с лезвием-крюком | Кровавая паутина":"https://cdn6.gamecontent.io/images/skin/349/middle-681e05b191ec9.png",
+"M4A4 | Кибербезопасность":"https://cdn6.gamecontent.io/images/skin/14444/middle-5fd328e298577.png",
+"AK-47 | Легион Анубиса":"https://cdn6.gamecontent.io/images/skin/14387/middle-5f38dbcb2655e.png",
+"UMP-45 | Первобытный саблезуб":"https://cdn6.gamecontent.io/images/skin/2131/middle-5c793dc9ac9b6.png",
+"XM1014 | Спокойствие":"https://cdn6.gamecontent.io/images/skin/928/middle-5c793c8e43cd6.png",
+"AWP | Хроматическая аберрация":"https://cdn6.gamecontent.io/images/skin/16557/middle-62e542c24c03a.png",
+"Desert Eagle | Ночь":"https://cdn6.gamecontent.io/images/skin/1266/middle-5c793d04bf128.png",
+"AK-47 | Черный глянец":"https://cdn6.gamecontent.io/images/skin/164/middle-5c793ad1b0eda.png",
+"USP-S | Поток информации":"https://cdn6.gamecontent.io/images/skin/16562/middle-62ca92bab1a4c.png",
+"Five-SeveN | Медная галактика":"https://cdn6.gamecontent.io/images/skin/465/middle-5c793b9d31880.png",
+"StatTrak™ AWP | Мортис":"https://cdn6.gamecontent.io/images/skin/3701/middle-5c793f65e0836.png",
+"StatTrak™ AUG | Смертоносные пёсики":"https://cdn6.gamecontent.io/images/skin/9768/middle-5db542cb8f64d.png",
+"USP-S | Извилины":"https://cdn6.gamecontent.io/images/skin/3680/middle-5c793f58ce01b.png"
+});
+
+
+Object.assign(skinImages, {
 "StatTrak™ SG 553 | Темнокрыл":"https://cdn6.gamecontent.io/images/skin/10815/middle-5e8ed94a9f55e.png",
 "SCAR-20 | Кровавая паутина":"https://cdn6.gamecontent.io/images/skin/58/middle-5c793a715f861.png",
 "USP-S | Проводник":"https://cdn6.gamecontent.io/images/skin/1860/middle-5c793d94595ea.png",
