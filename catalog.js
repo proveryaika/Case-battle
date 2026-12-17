@@ -143,6 +143,43 @@ const skinImages = {
 "USP-S | Проводник":"https://cdn6.gamecontent.io/images/skin/1860/middle-5c793d94595ea.png"
 };
 
+Object.assign(skinImages, {
+"StatTrak™ SG 553 | Темнокрыл":"https://cdn6.gamecontent.io/images/skin/10815/middle-5e8ed94a9f55e.png",
+"SCAR-20 | Кровавая паутина":"https://cdn6.gamecontent.io/images/skin/58/middle-5c793a715f861.png",
+"USP-S | Проводник":"https://cdn6.gamecontent.io/images/skin/1860/middle-5c793d94595ea.png",
+"P2000 | Защитник империи":"https://cdn6.gamecontent.io/images/skin/1799/middle-5c793d83f21ad.png",
+"Dual Berettas | Пантера":"https://cdn6.gamecontent.io/images/skin/451/middle-5c793b9525249.png",
+"MAC-10 | Сайба о́ни":"https://cdn6.gamecontent.io/images/skin/18812/middle-67271f7ca4d93.png",
+"MAG-7 | Пёсик":"https://cdn6.gamecontent.io/images/skin/9746/middle-5db3f8cab5b21.png",
+"G3SG1 | Оранжевые осколки":"https://cdn6.gamecontent.io/images/skin/2115/middle-5c793dc1ca5f7.png",
+"P250 | Охотник":"https://cdn6.gamecontent.io/images/skin/1546/middle-5c793d4c602f3.png",
+"StatTrak™ MP7 | Генератор":"https://cdn6.gamecontent.io/images/skin/4165/middle-69cf8fa23e17c.png",
+"SG 553 | Близкая опасность":"https://cdn6.gamecontent.io/images/skin/7571/middle-5c7948cc7b321.png",
+"MP7 | Диверсант":"https://cdn6.gamecontent.io/images/skin/15249/middle-615562cf3ba9c.png",
+"StatTrak™ SG 553 | Триарх":"https://cdn6.gamecontent.io/images/skin/2414/middle-5c793e2159346.png",
+"P90 | Кожа":"https://cdn6.gamecontent.io/images/skin/719/middle-5c793c1ee0f26.png",
+"MP7 | Анодированная синева":"https://cdn6.gamecontent.io/images/skin/244/middle-5c793b1e22cab.png",
+"P250 | Мелкая дичь":"https://cdn6.gamecontent.io/images/skin/18898/middle-672718a4464f6.png",
+"CZ75-Auto | Полимер":"https://cdn6.gamecontent.io/images/skin/2555/middle-5c793e80b1d58.png",
+"Tec-9 | Снежная мгла":"https://cdn6.gamecontent.io/images/skin/19702/middle-67f8bb9eae084.png",
+"AK-47 | Затерянная земля":"https://cdn6.gamecontent.io/images/skin/9050/middle-5c9337da626ab.png",
+"StatTrak™ SCAR-20 | Кардио":"https://cdn6.gamecontent.io/images/skin/932/middle-5c793c9063861.png",
+"AUG | Оперативная память":"https://cdn6.gamecontent.io/images/skin/4770/middle-5c794033ba803.png",
+"UMP-45 | Дикое дитя":"https://cdn6.gamecontent.io/images/skin/17325/middle-63f09155be522.png",
+"StatTrak™ ПП-19 Бизон | Осирис":"https://cdn6.gamecontent.io/images/skin/759/middle-5c793c3f2602f.png",
+"SG 553 | Темнокрыл":"https://cdn6.gamecontent.io/images/skin/10800/middle-5e8ecb39d6615.png",
+"P2000 | Дерн":"https://cdn6.gamecontent.io/images/skin/2549/middle-5c793e7bcd4af.png",
+"StatTrak™ CZ75-Auto | Желтый жакет":"https://cdn6.gamecontent.io/images/skin/1325/middle-5c793d2d41259.png",
+"StatTrak™ P250 | Сверхновая":"https://cdn6.gamecontent.io/images/skin/770/middle-5c793c44e77b4.png",
+"MP9 | Арктический триколор":"https://cdn6.gamecontent.io/images/skin/18829/middle-67271f81df3a5.png",
+"USP-S | Королевский страж":"https://cdn6.gamecontent.io/images/skin/19617/middle-67f8c04c69fbc.png",
+"StatTrak™ UMP-45 | Золотой висмут":"https://cdn6.gamecontent.io/images/skin/14599/middle-5fd4da7a29da0.png",
+"ПП-19 Бизон | Топливный стержень":"https://cdn6.gamecontent.io/images/skin/1797/middle-5c793d823a90e.png",
+"StatTrak™ FAMAS | Гексан":"https://cdn6.gamecontent.io/images/skin/306/middle-5c793b4564ef4.png",
+"AWP | Солнце в знаке Льва":"https://cdn6.gamecontent.io/images/skin/1270/middle-5c793d0855d0b.png"
+});
+
+
 Object.assign(exact, {
 "Рауль": parseDrop("StatTrak™ Glock-18 | Мода|🔫|394;StatTrak™ P250 | Азимов|🔫|808;MP5-SD | Фосфор|🔫|304;M4A1-S | Страж|🔫|2290;StatTrak™ AK-47 | Фантомный вредитель|🔫|1016;UMP-45 | Первобытный саблезуб|🔫|750;AWP | Пиксельный камуфляж «Розовый»|🎯|1989;StatTrak™ M4A4 | Облом|🔫|6636;StatTrak™ USP-S | Зубоскал|🔫|452;StatTrak™ USP-S | Сайрекс|🔫|295;StatTrak™ AWP | Красная линия|🎯|5909;MP7 | Дух бездны|🔫|410;StatTrak™ AWP | Горячечные грёзы|🎯|1616;StatTrak™ AWP | Электрический улей|🎯|4159;StatTrak™ Desert Eagle | Механо-пушка|🔫|1140;CZ75-Auto | Синдикат|🔫|465;AWP | Красная линия|🎯|2940;AWP | Распространение|🎯|3038;StatTrak™ M4A1-S | Хрусталь|🔫|1129;MAC-10 | Ядерный сад|🔫|1503;AK-47 | Фантомный вредитель|🔫|402;StatTrak™ M4A1-S | Взгляд в прошлое|🔫|205;Glock-18 | Золотой зубок|🔫|2218;★ Фальшион | Зуб тигра|🔪|10521;SSG 08 | Кровавая пелена|🎯|1425;StatTrak™ AK-47 | Снежный вихрь|🔫|2737;SSG 08 | Большая пушка|🎯|616;★ Нож с лезвием-крюком | Городская маскировка|🔪|3674;★ Тычковые ножи | Легенды|🔪|3757;M4A1-S | Панель управления|🔫|285;Glock-18 | Сумеречная галактика|🔫|16833;★ Перчатки спецназа | Подушкобойки|🧤|20907;StatTrak™ UMP-45 | Первобытный саблезуб|🔫|792;Dual Berettas | Гемоглобин|🔫|1074;StatTrak™ AWP | Фобос|🎯|351;StatTrak™ P250 | Роспись|🔫|2201;MP7 | Градиент|🔫|578"),
 "GTA VI": parseDrop("AK-47 | Музей элиты|🔫|5330;AK-47 | Снежный вихрь|🔫|1161;★ Керамбит | Мраморный градиент|🔪|76390;M4A4 | Император|🔫|4407;★ StatTrak™ Нож-бабочка | Ультрафиолет|🔪|40272;Tec-9 | Топливный инжектор|🔫|799;AWP | Длиннопёс|🎯|2699;MAC-10 | Градиент|🔫|3200;M4A4 | Азимов|🔫|7205;★ Перчатки спецназа | Великий вал|🧤|11028;FAMAS | Стикс|🔫|530;StatTrak™ M4A1-S | Поток информации|🔫|20514;★ Медвежий нож | Ночная полоса|🔪|5674;StatTrak™ AK-47 | Колымага|🔫|830;Desert Eagle | Гипноз|🔫|10542;StatTrak™ SG 553 | Колония IV|🔫|1061;★ Коготь | Мраморный градиент|🔪|37000;StatTrak™ AWP | Неонуар|🎯|5315;Desert Eagle | Изумрудный Ёрмунганд|🔫|28850;★ Кукри | Ночная полоса|🔪|3613;SCAR-20 | Сайрекс|🔫|1650;StatTrak™ CZ75-Auto | Сян-лю|🔫|1397;StatTrak™ Glock-18 | Королева пуль|🔫|5053;MAC-10 | Неоновый гонщик|🔫|8919;USP-S | Поток информации|🔫|2500;★ Фальшион | Ночь|🔪|5891;Desert Eagle | Заговор|🔫|1590;StatTrak™ P90 | Азимов|🔫|11000;Desert Eagle | Восточная загадка|🔫|984;MP7 | Кровавый спорт|🔫|2191;M4A1-S | Атомный сплав|🔫|2217;AWP | Гамбит королевы|🎯|3605;Glock-18 | Пустынный повстанец|🔫|8640;★ Нож-бабочка | Автотроника|🔪|49000;CZ75-Auto | Сян-лю|🔫|800;★ Тычковые ножи | Убийство|🔪|8900;Desert Eagle | Код красный|🔫|3059"),
