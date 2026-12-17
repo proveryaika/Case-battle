@@ -1018,7 +1018,7 @@ function openCase(name,quick=false){
   if(rouletteTimer)window.clearInterval(rouletteTimer);
   if(ring){ring.classList.remove('is-spinning');ring.classList.add('is-result');}
   if(art)art.classList.remove('is-pulsing');
-  if(layer){const track=layer.firstElementChild;if(track){const stop=Number(track.dataset.stop)||34;const card=track.children[stop];if(card){card.classList.add('center');}}}
+  if(layer){if(!layer.firstElementChild)spinRoulette(layer,pool,won[0],0);const track=layer.firstElementChild;if(track){const stop=Number(track.dataset.stop)||34;const card=track.children[stop];if(card){card.classList.add('center');}}}
   if(qtyControls)qtyControls.style.display='none';
   if(qtyHint)qtyHint.style.display='none';
   if(actions)actions.style.display='none';
