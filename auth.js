@@ -132,13 +132,14 @@
     body.addEventListener("submit",async e=>{
       const f=e.target.closest("[data-form]");if(!f)return;e.preventDefault();
       const action=f.dataset.form, payload=Object.fromEntries(new FormData(f).entries());payload.action=action;
-      if(action==="maintenance_set"){payload.enabled=e.submitter?.value==="true";}
+      if(action==="maintenance_set"){payload.enabled=e.submitter?.value==="true";} if(action==="popup"){payload.action="popup_set";payload.enabled=payload.enabled==="on";}
       if(action==="delete"&&!confirm("Точно удалить аккаунт "+payload.username+"?"))return;
       if(action==="ban"&&!confirm("Забанить "+payload.username+" на "+payload.days+" дней?"))return;
       const btn=f.querySelector("button[type=submit]"),msg=f.querySelector(".cb-admin-msg");btn.disabled=true;btn.textContent="Выполняю…";
       try{
         const r=await call(payload);
-        if(action==="inspect"){const a=r.account;msg.innerHTML='<b>'+esc(a.username)+'</b><br>Баланс: '+Number(a.balance).toLocaleString("ru-RU")+' VC<br>Регистрация: '+esc(new Date(a.registered_at).toLocaleString("ru-RU"))+'<br>Статус: '+(a.online?'Сейчас онлайн':'Сейчас оффлайн')+(a.banned_until?'<br>Бан до: '+esc(new Date(a.banned_until).toLocaleString("ru-RU"))+'<br>Причина: '+esc(a.ban_reason):'');}
+        if(action==="history"||action==="ban_history"){const rows=r.events||[];msg.innerHTML=rows.length?rows.map(x=>esc(new Date(x.created_at).toLocaleString("ru-RU"))+" — "+esc(x.action)+" — "+esc(JSON.stringify(x.details||{}))).join("<br>"):"Записей пока нет.";}
+        else if(action==="inspect"){const a=r.account;msg.innerHTML='<b>'+esc(a.username)+'</b><br>Баланс: '+Number(a.balance).toLocaleString("ru-RU")+' VC<br>Регистрация: '+esc(new Date(a.registered_at).toLocaleString("ru-RU"))+'<br>Статус: '+(a.online?'Сейчас онлайн':'Сейчас оффлайн')+(a.banned_until?'<br>Бан до: '+esc(new Date(a.banned_until).toLocaleString("ru-RU"))+'<br>Причина: '+esc(a.ban_reason):'');}
         else if(action==="give"||action==="give_admin"||action==="take"||action==="set_balance")msg.textContent="Готово. Новый баланс: "+Number(r.balance).toLocaleString("ru-RU")+" VC.";
         else if(action==="create_promo")msg.textContent="Промокод "+r.promo.code+" создан. Пока он ничего не активирует.";
         else if(action==="popup")msg.textContent="Настройки уведомления сохранены.";
@@ -150,6 +151,32 @@
       finally{btn.disabled=false;btn.textContent="Выполнить";}
     });
     menu();
+  }
+
+  async function applySiteControl(session) {
+    try {
+      const { data, error } = await client.from("site_control").select("*").eq("id",1).maybeSingle();
+      if(error || !data) return;
+      const username = String(session?.user?.user_metadata?.username || session?.user?.email?.split("@")[0] || "").toLowerCase();
+      const isAdmin = username === "casebattle";
+      let maintenance = document.getElementById("caseBattleMaintenanceScreen");
+      if(data.maintenance_mode && !isAdmin) {
+        if(!maintenance) {
+          maintenance=document.createElement("div"); maintenance.id="caseBattleMaintenanceScreen";
+          maintenance.style.cssText="position:fixed;inset:0;z-index:200000;background:#10131b;color:#fff;display:grid;place-items:center;padding:24px;text-align:center;font:16px Arial";
+          document.body.appendChild(maintenance);
+        }
+        maintenance.innerHTML='<div><h1>ТЕХНИЧЕСКИЕ РАБОТЫ</h1><p>'+String(data.maintenance_message||"Сайт временно закрыт.").replace(/[&<>]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]))+'</p></div>';
+      } else maintenance?.remove();
+      if(data.popup_enabled && data.popup_title && !sessionStorage.getItem("cbPopupSeen_"+data.updated_at)) {
+        const wrap=document.createElement("div"); wrap.style.cssText="position:fixed;inset:0;z-index:199999;background:#000b;display:grid;place-items:center;padding:20px";
+        const box=document.createElement("div"); box.style.cssText="max-width:480px;width:100%;padding:24px;background:#1b202b;border:1px solid #e66b48;border-radius:10px;color:#fff;text-align:center";
+        const h=document.createElement("h2");h.textContent=data.popup_title;
+        const p=document.createElement("p");p.textContent=data.popup_message;
+        const b=document.createElement("button");b.textContent="Понятно";b.onclick=()=>{sessionStorage.setItem("cbPopupSeen_"+data.updated_at,"1");wrap.remove()};
+        box.append(h,p,b);wrap.append(box);document.body.append(wrap);
+      }
+    } catch(e){console.warn("Site control load failed",e);}
   }
 
   function setMode(next) {
@@ -165,6 +192,7 @@
     const loggedIn = !!session;
     const username = session ? String(session.user.user_metadata?.username || session.user.email?.split("@")[0] || "").toLowerCase() : "";
     setupAdminPanel(loggedIn && username === "casebattle");
+    applySiteControl(session);
     if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
     if (loggedIn) {
       const touch = async () => {
