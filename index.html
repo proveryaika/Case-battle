@@ -791,6 +791,26 @@ button:active{transform:translateY(1px)}
 .cb-case-heading h1{font-size:clamp(24px,5vw,34px);font-weight:900;margin:8px 0 0}
 .cb-detail-fav{position:absolute;right:8px;top:20px;background:transparent!important;color:#ff4e70!important;font-size:34px;padding:0 6px;line-height:1}
 @media(max-width:600px){.detail-head.cb-case-heading{padding-top:12px}.cb-case-heading h1{font-size:25px}.cb-detail-fav{top:18px;font-size:30px}}
+
+/* Circular CS2-style case opening animation */
+.cb-roulette-layer{inset:0;z-index:3;display:none;align-items:initial;overflow:hidden;perspective:none;mask-image:none;border-radius:50%}
+.cb-roulette-layer.active{display:block}
+.cb-roulette-track{position:absolute;inset:0;width:100%;height:100%;display:block;gap:0;padding:0;will-change:contents}
+.cb-roulette-card{position:absolute;left:50%;top:50%;width:30%;height:31%;min-width:0;padding:4px 3px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border:0;background:transparent;box-shadow:none;filter:drop-shadow(0 3px 7px #000b);opacity:.95;transform:translate(-50%,-50%) scale(.88);transition:opacity .45s,transform .55s,left .55s,top .55s}
+.cb-roulette-card .cb-roulette-image{width:100%;height:72%;display:grid;place-items:center;font-size:clamp(22px,6vw,42px)}
+.cb-roulette-card img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px #000c)}
+.cb-roulette-card b{max-width:100%;font-size:clamp(9px,2.4vw,13px);line-height:1.05;color:#e5a15e;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-roulette-card small{max-width:100%;font-size:clamp(8px,2vw,11px);color:#c3ccd9;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-roulette-layer:after{display:none}
+.cb-orbit.is-spinning .cb-roulette-card{opacity:1}
+.cb-orbit.is-result .cb-roulette-card:not(.center){opacity:0;transform:translate(-50%,-50%) scale(.35)}
+.cb-orbit.is-result .cb-roulette-card.center{left:50%!important;top:50%!important;width:62%;height:64%;opacity:1;z-index:7;transform:translate(-50%,-50%) scale(1.12);border:0;background:transparent;filter:drop-shadow(0 0 18px #00dfff88);transition:left .55s cubic-bezier(.2,.8,.2,1),top .55s cubic-bezier(.2,.8,.2,1),width .55s,height .55s,transform .55s,opacity .35s}
+.cb-orbit.is-result .cb-roulette-card.center .cb-roulette-image{height:76%;font-size:clamp(52px,13vw,90px)}
+.cb-orbit.is-result .cb-roulette-card.center b{font-size:clamp(15px,4vw,22px);color:#ff9c43}
+.cb-orbit.is-result .cb-roulette-card.center small{font-size:clamp(12px,3vw,16px);color:#f5bf7a}
+.cb-orbit.is-result:after{content:'';position:absolute;z-index:6;left:9%;top:28%;width:18%;height:18%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0 2%,#25eaff 5%,#00cfff55 24%,transparent 70%);animation:cbWinSpark .9s ease-out both}
+@keyframes cbWinSpark{0%{opacity:0;transform:scale(.15)}35%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(2.4)}}
+@media(max-width:600px){.cb-roulette-card{width:34%;height:29%;padding:2px}.cb-roulette-card .cb-roulette-image{height:70%}.cb-orbit.is-result .cb-roulette-card.center{width:68%;height:66%}}
 </style></head><body class="auth-required"><div id="authGate" class="auth-gate">
   <div class="auth-card">
     <div class="auth-brand">CASE <span>BATTLE</span></div>
@@ -838,7 +858,7 @@ function closePlayerMenu(){document.getElementById('playerMenu')?.classList.remo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerMenu()});
 document.querySelectorAll('[data-menu-page]').forEach(b=>b.addEventListener('click',()=>{closePlayerMenu();const target=document.querySelector('[data-page="'+b.dataset.menuPage+'"]');if(target)target.click()}));
 </script>
-<script src="catalog.js?v=5a4ec36"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=7"></script>
+<script src="catalog.js?v=23c05a4"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=7"></script>
 <script>
 (async function bootCaseBattle(){
 const cases=await window.caseBattleCatalogReady;
@@ -942,35 +962,42 @@ function rouletteCard(item,position){
 }
 function setRouletteItems(layer,pool,center){
  if(!layer||!center)return;
- const count=43, stop=34, cards=[];
+ const count=7, stop=3, cards=[];
  for(let i=0;i<count;i++){
   const item=i===stop?center:(pool[Math.floor(Math.random()*pool.length)]||center);
-  cards.push(rouletteCard(item,i===stop?'center':''));
+  cards.push(rouletteCard(item,i===stop?'winner':''));
  }
  layer.innerHTML='<div class="cb-roulette-track">'+cards.join('')+'</div>';
  layer.classList.add('active');
  layer.dataset.stop=String(stop);
  const track=layer.firstElementChild;
- if(track){
-  track.style.transition='none';
-  track.style.transform='translateX(0)';
-  track.dataset.stop=String(stop);
- }
+ if(track){track.dataset.stop=String(stop);positionCircularCards(track,0);}
+}
+function positionCircularCards(track,rotation){
+ if(!track)return;
+ const cards=Array.from(track.children);
+ const rect=track.getBoundingClientRect();
+ const cx=rect.width/2, cy=rect.height/2;
+ const radius=Math.min(rect.width,rect.height)*.365;
+ cards.forEach((card,index)=>{
+  const angle=(Math.PI*2*index/cards.length)+rotation-Math.PI/2;
+  card.style.left=(cx+Math.cos(angle)*radius)+'px';
+  card.style.top=(cy+Math.sin(angle)*radius)+'px';
+ });
 }
 function spinRoulette(layer,pool,winner,duration){
  if(!layer)return;
  setRouletteItems(layer,pool,winner);
  const track=layer.firstElementChild;
  if(!track)return;
- const stop=Number(track.dataset.stop)||34;
- const card=track.children[stop];
- const layerRect=layer.getBoundingClientRect();
- const cardWidth=card.getBoundingClientRect().width;
- const target=card.offsetLeft+cardWidth/2-layerRect.width/2;
- track.style.transform='translateX(0)';
- void track.offsetWidth;
- track.style.transition='transform '+duration+'ms cubic-bezier(.08,.72,.08,1)';
- track.style.transform='translateX('+(-target)+'px)';
+ const start=performance.now(), total=Math.max(0,Number(duration)||0), turns=Math.PI*2*5.5;
+ const frame=(now)=>{
+  const progress=total?Math.min(1,(now-start)/total):1;
+  const eased=1-Math.pow(1-progress,3.2);
+  positionCircularCards(track,turns*eased);
+  if(progress<1)requestAnimationFrame(frame);
+ };
+ requestAnimationFrame(frame);
 }
 function openCaseAgain(){
  const ring=document.querySelector('.cb-orbit');
