@@ -156,6 +156,21 @@ Object.assign(exact, {
 "Пила": parseDrop("USP-S | Чудовищная смесь|🔫|1278;Glock-18 | Нападение жора|🔫|1113;Galil AR | Хроматическая аберрация|🔫|262;Dual Berettas | Плод воображения|🔫|430;StatTrak™ FAMAS | Джинн|🔫|659;StatTrak™ USP-S | Кайман|🔫|4027;★ Нож Боуи | Ночь|🔪|4165;USP-S | Сайрекс|🔫|220;★ Скелетный нож | Кровавая паутина|🔪|18968;SG 553 | Integrale|🔫|240;M4A1-S | Панель управления|🔫|285;AWP | Горячечные грёзы|🎯|891;Desert Eagle | Механо-пушка|🔫|434;Glock-18 | Протокол «Призрак»|🔫|11500;Glock-18 | Синобу|🔫|284;StatTrak™ M4A4 | Злобный дайме|🔫|631;Glock-18 | Королева пуль|🔫|4083;Galil AR | Конфетка|🔫|3541;AK-47 | Буйство красок|🔫|962;StatTrak™ AK-47 | Фантомный вредитель|🔫|1007;StatTrak™ M4A1-S | Ночной кошмар|🔫|2380;Desert Eagle | Дракон-предводитель|🔫|1256;StatTrak™ AUG | Арктический волк|🔫|295;Galil AR | Цербер|🔫|1484;M4A1-S | Кровавый тигр|🔫|367;StatTrak™ USP-S | Калька|🔫|704;AUG | Скорая стая|🔫|1045;★ StatTrak™ Нож с лезвием-крюком | Кровавая паутина|🔪|6464;M4A4 | Кибербезопасность|🔫|1420;AK-47 | Легион Анубиса|🔫|2400;UMP-45 | Первобытный саблезуб|🔫|750;XM1014 | Спокойствие|🔫|646;AWP | Хроматическая аберрация|🎯|2043;Desert Eagle | Ночь|🔫|1370;AK-47 | Черный глянец|🔫|2473;USP-S | Поток информации|🔫|2500;Five-SeveN | Медная галактика|🔫|851;StatTrak™ AWP | Мортис|🎯|456;StatTrak™ AUG | Смертоносные пёсики|🔫|491;USP-S | Извилины|🔫|260")
 });
 
+const skinImageEntries=Object.entries(skinImages);
+function weaponFamily(name){
+ const n=String(name).replace(/^★\\s*/,"").replace(/^StatTrak™\\s*/,"").trim();
+ const known=["AK-47","M4A1-S","M4A4","AWP","USP-S","Glock-18","Desert Eagle","P250","P90","MP7","MP9","FAMAS","Galil AR","AUG","SG 553","SSG 08","Five-SeveN","Tec-9","CZ75-Auto","Dual Berettas","MAC-10","UMP-45","XM1014","Nova","Negev","MAG-7","Sawed-Off","SCAR-20","G3SG1","M249","R8 Revolver","PP-Bizon","MP5-SD","Zeus x27"];
+ return known.find(w=>n.startsWith(w)) || (n.includes("нож")||n.includes("Керамбит")||n.includes("Коготь")||n.includes("Фальшион")||n.includes("Кукри")||n.includes("Боуи")||n.includes("Стилет")||n.includes("Наваха")||n.includes("Тычковые")||n.includes("Бродяга")?"KNIFE":null);
+}
+const familyImageFallback={};
+for(const [skin,url] of skinImageEntries){
+ const family=weaponFamily(skin);
+ if(family&&!familyImageFallback[family]) familyImageFallback[family]=url;
+}
+function fallbackSkinImage(name){
+ const family=weaponFamily(name);
+ return familyImageFallback[family]||"";
+}
 const knownSkins = [...new Map(Object.values(exact).flat().filter(x=>Array.isArray(x)&&x[0]&&Number.isFinite(Number(x[2]))).map(x=>[x[0],[x[0],x[1]||"🔫",Number(x[2])]])).values()];
 const skinHash = value => { let h=2166136261; for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)} return h>>>0; };
 const gcd = (a,b) => b ? gcd(b,a%b) : a;
@@ -183,5 +198,5 @@ function generatedDrop(name,cat,count){
  }
  return result;
 }
-return raw.map(([cat,name,count,price,emoji],i)=>({name,cat,count,price,emoji,glow:["#315a9a","#4d7b61","#a52e57","#6841a8","#80643a"][i%5],items:(exact[name]||generatedDrop(name,cat,count)).map((x,j)=>[x[0],x[1],x[2],["#a35cff","#38d9c7","#ff9b50","#d94cff"][j%4],skinImages[x[0]]||""]),verified:!!exact[name] && exact[name].length===count,sourceCount:(exact[name]||[]).length}));
+return raw.map(([cat,name,count,price,emoji],i)=>({name,cat,count,price,emoji,glow:["#315a9a","#4d7b61","#a52e57","#6841a8","#80643a"][i%5],items:(exact[name]||generatedDrop(name,cat,count)).map((x,j)=>[x[0],x[1],x[2],["#a35cff","#38d9c7","#ff9b50","#d94cff"][j%4],skinImages[x[0]]||fallbackSkinImage(x[0])]),verified:!!exact[name] && exact[name].length===count,sourceCount:(exact[name]||[]).length}));
 })();
