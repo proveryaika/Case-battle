@@ -858,38 +858,47 @@ let caseOpeningLock=false;
 function openCase(name,quick=false){
  const c=cases.find(x=>x.name===name);
  if(!c||caseOpeningLock)return;
- if(!Array.isArray(c.items)||!c.items.length){showEmptyCaseNotice(c.name);return}
  const qty=Math.max(1,Math.min(10,Number(detailQty)||1));
- const totalCost=Number(c.price)*qty;
- if(!Number.isFinite(totalCost)||totalCost<=0){showEmptyCaseNotice(c.name);return}
- if(state.balance<totalCost){showInsufficientFunds(c.name,totalCost,state.balance);return}
- const pool=c.items.map(x=>({name:x[0],emoji:x[1],value:Number(x[2])||0,color:x[3]||'#69758b',image:x[4]})).filter(x=>x.name);
+ const price=Number(c.price);
+ const totalCost=price*qty;
+ if(!Number.isFinite(totalCost)||price<=0){showEmptyCaseNotice(c.name);return}
+ if(Number(state.balance)<totalCost){showInsufficientFunds(c.name,totalCost,Number(state.balance)||0);return}
+ const source=Array.isArray(c.items)?c.items:[];
+ const pool=source.map(x=>{
+  if(Array.isArray(x))return {name:x[0],emoji:x[1]||'📦',value:Number(x[2])||0,color:x[3]||'#69758b',image:x[4]||''};
+  if(x&&typeof x==='object')return {name:x.name||x.item_name,emoji:x.emoji||'📦',value:Number(x.value??x.price_vc)||0,color:x.color||x.rarity_color||'#69758b',image:x.image||x.image_url||''};
+  return null;
+ }).filter(x=>x&&x.name);
  if(!pool.length){showEmptyCaseNotice(c.name);return}
- const weights=pool.map((_,i)=>1/(i+1)**1.5),sum=weights.reduce((x,y)=>x+y,0);
- function pick(){let r=Math.random()*sum,idx=0;while(idx<weights.length-1&&r>weights[idx])r-=weights[idx++];return pool[idx]}
+ const weights=pool.map((_,i)=>1/Math.pow(i+1,1.5));
+ const sum=weights.reduce((a,b)=>a+b,0);
+ const pick=()=>{let roll=Math.random()*sum;for(let i=0;i<weights.length;i++){if(roll<weights[i])return pool[i];roll-=weights[i]}return pool[pool.length-1]};
  const won=Array.from({length:qty},pick);
- const body=document.getElementById('caseDetailBody');
- if(!document.getElementById('cbOpenResult')&&body)body.innerHTML=renderCaseDetail(c);
  const result=document.getElementById('cbOpenResult');
  const ring=document.querySelector('.cb-orbit');
  const art=document.getElementById('cbCaseArt');
- caseOpeningLock=true;
  const main=document.getElementById('cbOpenMain'),fast=document.getElementById('cbOpenFast');
+ caseOpeningLock=true;
  if(main)main.disabled=true;if(fast)fast.disabled=true;
- state.balance-=totalCost;state.opened+=qty;
- won.forEach((item,i)=>state.items.unshift({...item,id:Date.now()+Math.random()+i}));
+ state.balance=Math.max(0,Number(state.balance)-totalCost);
+ state.opened=(Number(state.opened)||0)+qty;
+ won.forEach((item,i)=>state.items.unshift({...item,id:Date.now()+i+Math.random()}));
  recordHistory('case_open',{text:'Открыл кейс «'+c.name+'» ×'+qty+' · выпало: '+won.map(x=>x.name).join(', ')});
- save();renderInventory();
  const reveal=()=>{
-  if(ring)ring.classList.remove('is-spinning');
-  if(art)art.classList.remove('is-pulsing');
-  if(result)result.innerHTML='<div class="cb-result-label">ВАШ ВЫПАВШИЙ ПРЕДМЕТ</div>'+won.map(x=>'<div class="cb-won-item" style="--rarity:'+x.color+'"><div class="cb-won-image">'+(x.image?'<img src="'+x.image+'" alt="">':escHtml(x.emoji))+'</div><div><b>'+escHtml(x.name)+'</b><small>'+fmt(x.value)+' VC</small></div></div>').join('')+'<div class="cb-result-total">Стоимость: '+fmt(won.reduce((v,x)=>v+x.value,0))+' VC</div>';
+  try{
+   if(ring)ring.classList.remove('is-spinning');
+   if(art)art.classList.remove('is-pulsing');
+   if(result)result.innerHTML='<div class="cb-result-label">ВЫПАЛО '+qty+' ПРЕДМЕТ(ОВ)</div>'+won.map(x=>'<div class="cb-won-item" style="--rarity:'+x.color+'"><div class="cb-won-image">'+(x.image?'<img src="'+escHtml(x.image)+'" alt="">':escHtml(x.emoji))+'</div><div><b>'+escHtml(x.name)+'</b><small>'+fmt(x.value)+' VC</small></div></div>').join('')+'<div class="cb-result-total">Стоимость: '+fmt(won.reduce((v,x)=>v+x.value,0))+' VC</div>';
+  }catch(e){console.error('Case reveal error',e)}
+  try{save()}catch(e){console.error('Case save error',e)}
+  try{renderInventory()}catch(e){console.error('Inventory render error',e)}
   if(main)main.disabled=false;if(fast)fast.disabled=false;caseOpeningLock=false;
  };
  if(result)result.innerHTML=quick?'<div class="cb-result-label">КЕЙС ОТКРЫТ</div>':'<div class="cb-result-label">ОТКРЫВАЕМ '+qty+' КЕЙС(ОВ)…</div>';
  if(!quick&&ring)ring.classList.add('is-spinning');
  if(!quick&&art)art.classList.add('is-pulsing');
- if(quick)reveal();else window.setTimeout(reveal,7200);
+ if(quick)reveal();else window.setTimeout(reveal,3500);
+ try{renderStats()}catch(e){console.error('Stats render error',e)}
 }
 function renderHistory(){const el=document.getElementById('gameHistory');if(!el)return;el.innerHTML=(state.history||[]).map(x=>'<div class="result"><span>'+escHtml(x.text||x.type||'Действие')+'</span><small>'+escHtml(new Date(x.at).toLocaleString('ru-RU'))+'</small></div>').join('')||'<div class="empty">История пока пуста.</div>'}
 function renderInventory(){let html=state.items.map((x,i)=>'<div class="item"><div class="emoji" style="border-bottom:2px solid '+x.color+'">'+x.emoji+'</div><h4>'+x.name+'</h4><div class="price">✦ '+fmt(x.value)+' VC</div><div class="actions"><button class="secondary" onclick="sellItem('+i+')">Продать</button></div></div>').join('');document.getElementById('inventoryItems').innerHTML=html||'<div class="empty">Пока пусто. Открой первый кейс! 🎁</div>';renderUpgrade();renderContracts();renderHistory()}
