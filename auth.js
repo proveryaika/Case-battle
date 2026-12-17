@@ -76,7 +76,7 @@
     draggable(panel,head,false);
     const body = panel.querySelector(".cb-admin-body");
     const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const actions = [["give","Выдать деньги"],["give_admin","Выдать деньги главному администратору"],["take","Забрать деньги"],["delete","Удалить аккаунт"],["ban","Забанить пользователя"],["unban","Разбанить пользователя"],["list","Список аккаунтов"],["inspect","Проверка аккаунта"]];
+    const actions = [["give","Выдать деньги"],["give_admin","Выдать деньги главному администратору"],["take","Забрать деньги"],["set_balance","Установить баланс вручную"],["delete","Удалить аккаунт"],["ban","Забанить пользователя"],["unban","Разбанить пользователя"],["list","Список аккаунтов"],["inspect","Проверка аккаунта"],["history","История действий пользователя"],["economy_total","Общее количество VC"],["richest","10 самых богатых"],["create_promo","Создать промокод"],["ban_history","История банов"],["suspicious","Подозрительные действия"],["online","Кто сейчас онлайн"],["maintenance","Технические работы"],["popup","Всплывающее уведомление"]];
     const call = async payload => {
       const {data} = await client.auth.getSession();
       if(!data.session?.access_token) throw new Error("Сессия администратора истекла.");
@@ -90,6 +90,11 @@
       give:["Выдача денег",'<label>Ник<input name="username" required></label><label>Сумма VC<input name="amount" type="number" min="1" step="1" required></label>'],
       give_admin:["Выдать деньги главному администратору",'<label>Получатель: главный администратор (casebattle)</label><label>Сумма VC<input name="amount" type="number" min="1" step="1" required></label>'],
       take:["Забрать деньги",'<label>Ник<input name="username" required></label><label>Сумма VC<input name="amount" type="number" min="1" step="1" required></label>'],
+      set_balance:["Установить баланс вручную",'<label>Ник<input name="username" required></label><label>Новый баланс VC<input name="balance" type="number" min="0" step="1" required></label>'],
+      history:["История действий пользователя",'<label>Ник<input name="username" required></label>'],
+      ban_history:["История банов",'<label>Ник<input name="username" required></label>'],
+      create_promo:["Создать промокод (пока не активен)",'<label>Название промокода<input name="code" maxlength="32" required></label><p>Промокод сохранится, но пока ничего не выдаёт.</p>'],
+      popup:["Создать всплывающее уведомление",'<label>Заголовок<input name="title" maxlength="100" required></label><label>Текст<textarea name="message" maxlength="1000" required></textarea></label><label><input name="enabled" type="checkbox" checked> Показывать уведомление</label>'],
       delete:["Удалить аккаунт",'<label>Ник<input name="username" required></label><label>Причина<textarea name="reason" required maxlength="500"></textarea></label>'],
       ban:["Забанить пользователя",'<label>Ник<input name="username" required></label><label>Срок в днях<input name="days" type="number" min="1" max="36500" step="1" required></label><label>Причина<textarea name="reason" required maxlength="500"></textarea></label>'],
       unban:["Разбанить пользователя",'<label>Ник<input name="username" required></label>'],
