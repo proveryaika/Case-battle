@@ -950,7 +950,7 @@ function removeCaseCoverBackground(img){
 }
 function caseArtwork(c){
  const i=cases.indexOf(c), name=escHtml(c.name), clean=c.name.replace(/[^A-Za-zА-Яа-я0-9]/g,'').slice(0,12).toUpperCase();
- if(c.name==='Джейсон') return '<img src="./IMG_20261216_214535_048.jpg" alt="Обложка кейса Джейсон" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
+ if(c.name==='Джейсон') return '<img src="./IMG_20261217_234817_775.jpg" alt="Обложка кейса Джейсон" onload="removeCaseCoverBackground(this)" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
  if(c.name==='Major 2026') return '<img src="./IMG_20261217_222349_594.jpg" alt="Обложка кейса Major 2026" onload="removeCaseCoverBackground(this)" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">' ;
  if(c.name==='SH1RO') return '<img src="./IMG_20261216_214534_104.jpg" alt="Обложка кейса SH1RO" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
  if(c.name==='Лусия') return '<img src="./IMG_20261216_214534_084.jpg" alt="Обложка кейса Лусия" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 12px #0008)">';
