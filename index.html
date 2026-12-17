@@ -895,10 +895,50 @@ function showContents(name){let c=cases.find(x=>x.name===name);if(!c)return;docu
 function showInsufficientFunds(caseName,need,balance){const short=Math.max(0,need-balance);document.querySelector('#modal .eyebrow').textContent='НЕДОСТАТОЧНО СРЕДСТВ';document.getElementById('modalEmoji').textContent='🪙';document.getElementById('modalName').textContent='Не хватает на кейс';document.getElementById('modalDesc').innerHTML='<p style="color:#c3c8d2;line-height:1.55">Чтобы открыть кейс «'+escHtml(caseName)+'», на балансе должно быть не менее <b style="color:#f2a06b">'+fmt(need)+' ₽</b>.</p><p style="color:#929aaa;font-size:12px">Не хватает '+fmt(short)+' ₽. Пополни баланс и возвращайся к открытию.</p><button type="button" id="insufficientTopup" style="width:100%;margin-top:8px">Пополнить</button>';document.getElementById('modalOk').textContent='Закрыть';document.getElementById('modal').classList.add('show');document.getElementById('insufficientTopup').onclick=()=>{document.getElementById('modal').classList.remove('show');const inv=document.querySelector('#nav [data-page="inventory"]');if(inv)inv.click();};}
 function showEmptyCaseNotice(name){document.querySelector('#modal .eyebrow').textContent='СОСТАВ КЕЙСА';document.getElementById('modalEmoji').textContent='📦';document.getElementById('modalName').textContent='Состав ещё загружается';document.getElementById('modalDesc').textContent='Для кейса «'+name+'» пока нет подтверждённого списка предметов. Мы не будем показывать выдуманный дроп.';document.getElementById('modalOk').textContent='Понятно';document.getElementById('modal').classList.add('show');}
 let caseOpeningLock=false;
+let lastCaseWinIds=[];
+function rouletteCard(item,position){
+ const visual=item.image?'<img src="'+escHtml(item.image)+'" alt="">':escHtml(item.emoji||'📦');
+ const parts=String(item.name||'').split(' | ');
+ const title=parts.length>1?parts[0]:item.name;
+ const subtitle=parts.length>1?parts.slice(1).join(' | '):'CS2 • предмет';
+ return '<div class="cb-roulette-card '+position+'"><div class="cb-roulette-image">'+visual+'</div><b>'+escHtml(title)+'</b><small>'+escHtml(subtitle)+'</small></div>';
+}
+function setRouletteItems(layer,pool,center){
+ if(!layer)return;
+ const left=pool[Math.floor(Math.random()*pool.length)]||center;
+ const right=pool[Math.floor(Math.random()*pool.length)]||center;
+ layer.innerHTML=rouletteCard(left,'left')+rouletteCard(center,'center')+rouletteCard(right,'right');
+ layer.classList.add('active');
+}
+function openCaseAgain(){
+ const ring=document.querySelector('.cb-orbit');
+ const layer=document.getElementById('cbRoulette');
+ const result=document.getElementById('cbOpenResult');
+ if(ring)ring.classList.remove('is-result');
+ if(layer){layer.classList.remove('active');layer.innerHTML='';}
+ if(result)result.innerHTML='';
+ document.querySelectorAll('.cb-qty,.cb-qty-hint,.cb-open-actions').forEach(el=>el.style.display='');
+ openCase(currentDetailCase,false);
+}
+function sellCaseWins(){
+ if(!lastCaseWinIds.length)return;
+ const ids=new Set(lastCaseWinIds);
+ const sold=state.items.filter(x=>ids.has(x.id));
+ if(!sold.length)return;
+ const total=sold.reduce((sum,x)=>sum+(Number(x.value)||0),0);
+ state.items=state.items.filter(x=>!ids.has(x.id));
+ state.balance=(Number(state.balance)||0)+total;
+ lastCaseWinIds=[];
+ recordHistory('case_sell',{text:'Продал выигрыш из кейса «'+currentDetailCase+'» за '+fmt(total)+' VC'});
+ try{save()}catch(e){console.error('Save after case sale failed',e)}
+ try{renderInventory()}catch(e){console.error('Inventory refresh failed',e)}
+ const result=document.getElementById('cbOpenResult');
+ if(result)result.insertAdjacentHTML('afterbegin','<div class="cb-result-label">ПРЕДМЕТЫ ПРОДАНЫ ЗА '+fmt(total)+' VC</div>');
+}
 function openCase(name,quick=false){
  const c=cases.find(x=>x.name===name);
  if(!c||caseOpeningLock)return;
- const qty=Math.max(1,Math.min(10,Number(detailQty)||1));
+ const qty=Math.max(1,Math.min(2,Number(detailQty)||1));
  const price=Number(c.price);
  const totalCost=price*qty;
  if(!Number.isFinite(totalCost)||price<=0){showEmptyCaseNotice(c.name);return}
@@ -910,36 +950,50 @@ function openCase(name,quick=false){
   return null;
  }).filter(x=>x&&x.name);
  if(!pool.length){showEmptyCaseNotice(c.name);return}
- const weights=pool.map((_,i)=>1/Math.pow(i+1,1.5));
- const sum=weights.reduce((a,b)=>a+b,0);
- const pick=()=>{let roll=Math.random()*sum;for(let i=0;i<weights.length;i++){if(roll<weights[i])return pool[i];roll-=weights[i]}return pool[pool.length-1]};
- const won=Array.from({length:qty},pick);
+ const weights=pool.map((item,index)=>1/Math.pow(index+1,1.5));
+ const weightSum=weights.reduce((a,b)=>a+b,0);
+ const pick=()=>{let roll=Math.random()*weightSum;for(let i=0;i<weights.length;i++){if(roll<weights[i])return pool[i];roll-=weights[i]}return pool[pool.length-1]};
+ const won=Array.from({length:qty},pick).map((item,i)=>({...item,id:Date.now()+i+Math.random()}));
  const result=document.getElementById('cbOpenResult');
  const ring=document.querySelector('.cb-orbit');
+ const layer=document.getElementById('cbRoulette');
  const art=document.getElementById('cbCaseArt');
  const main=document.getElementById('cbOpenMain'),fast=document.getElementById('cbOpenFast');
+ const qtyControls=document.querySelector('.cb-qty');
+ const qtyHint=document.querySelector('.cb-qty-hint');
+ const actions=document.querySelector('.cb-open-actions');
+ let rouletteTimer=null;
  caseOpeningLock=true;
+ lastCaseWinIds=won.map(x=>x.id);
  if(main)main.disabled=true;if(fast)fast.disabled=true;
  state.balance=Math.max(0,Number(state.balance)-totalCost);
  state.opened=(Number(state.opened)||0)+qty;
- won.forEach((item,i)=>state.items.unshift({...item,id:Date.now()+i+Math.random()}));
+ won.forEach(item=>state.items.unshift(item));
  recordHistory('case_open',{text:'Открыл кейс «'+c.name+'» ×'+qty+' · выпало: '+won.map(x=>x.name).join(', ')});
  const reveal=()=>{
-  try{
-   if(ring)ring.classList.remove('is-spinning');
-   if(art)art.classList.remove('is-pulsing');
-   if(result)result.innerHTML='<div class="cb-result-label">ВЫПАЛО '+qty+' ПРЕДМЕТ(ОВ)</div>'+won.map(x=>'<div class="cb-won-item" style="--rarity:'+x.color+'"><div class="cb-won-image">'+(x.image?'<img src="'+escHtml(x.image)+'" alt="">':escHtml(x.emoji))+'</div><div><b>'+escHtml(x.name)+'</b><small>'+fmt(x.value)+' VC</small></div></div>').join('')+'<div class="cb-result-total">Стоимость: '+fmt(won.reduce((v,x)=>v+x.value,0))+' VC</div>';
-  }catch(e){console.error('Case reveal error',e)}
+  if(rouletteTimer)window.clearInterval(rouletteTimer);
+  if(ring){ring.classList.remove('is-spinning');ring.classList.add('is-result');}
+  if(art)art.classList.remove('is-pulsing');
+  if(layer)setRouletteItems(layer,pool,won[0]);
+  if(qtyControls)qtyControls.style.display='none';
+  if(qtyHint)qtyHint.style.display='none';
+  if(actions)actions.style.display='none';
+  const saleTotal=won.reduce((sum,item)=>sum+(Number(item.value)||0),0);
+  if(result)result.innerHTML='<div class="cb-result-label">ВЫПАЛО '+qty+' ПРЕДМЕТ(ОВ)</div>'+won.map(x=>'<div class="cb-won-item" style="--rarity:'+x.color+'"><div class="cb-won-image">'+(x.image?'<img src="'+escHtml(x.image)+'" alt="">':escHtml(x.emoji))+'</div><div><b>'+escHtml(x.name)+'</b><small>'+fmt(x.value)+' VC</small></div></div>').join('')+'<div class="cb-result-actions"><button type="button" class="sell-win" onclick="sellCaseWins()">▤ ПРОДАТЬ ЗА '+fmt(saleTotal)+' VC</button><button type="button" onclick="openCaseAgain()">↻ ЕЩЁ РАЗ</button></div>';
   try{save()}catch(e){console.error('Case save error',e)}
   try{renderInventory()}catch(e){console.error('Inventory render error',e)}
   if(main)main.disabled=false;if(fast)fast.disabled=false;caseOpeningLock=false;
  };
- if(result)result.innerHTML=quick?'<div class="cb-result-label">КЕЙС ОТКРЫТ</div>':'<div class="cb-result-label">ОТКРЫВАЕМ '+qty+' КЕЙС(ОВ)…</div>';
- if(!quick&&ring)ring.classList.add('is-spinning');
- if(!quick&&art)art.classList.add('is-pulsing');
- if(quick)reveal();else window.setTimeout(reveal,3500);
+ if(result)result.innerHTML='<div class="cb-result-label">'+(quick?'БЫСТРОЕ ОТКРЫТИЕ':'ОТКРЫВАЕМ '+qty+' КЕЙС(ОВ)…')+'</div>';
+ if(!quick){
+  if(ring)ring.classList.add('is-spinning');
+  if(art)art.classList.add('is-pulsing');
+  if(layer){setRouletteItems(layer,pool,pick());rouletteTimer=window.setInterval(()=>setRouletteItems(layer,pool,pick()),190);}
+  window.setTimeout(reveal,3600);
+ }else reveal();
  try{renderStats()}catch(e){console.error('Stats render error',e)}
 }
+
 function renderHistory(){const el=document.getElementById('gameHistory');if(!el)return;el.innerHTML=(state.history||[]).map(x=>'<div class="result"><span>'+escHtml(x.text||x.type||'Действие')+'</span><small>'+escHtml(new Date(x.at).toLocaleString('ru-RU'))+'</small></div>').join('')||'<div class="empty">История пока пуста.</div>'}
 function renderInventory(){let html=state.items.map((x,i)=>'<div class="item"><div class="emoji" style="border-bottom:2px solid '+x.color+'">'+x.emoji+'</div><h4>'+x.name+'</h4><div class="price">✦ '+fmt(x.value)+' VC</div><div class="actions"><button class="secondary" onclick="sellItem('+i+')">Продать</button></div></div>').join('');document.getElementById('inventoryItems').innerHTML=html||'<div class="empty">Пока пусто. Открой первый кейс! 🎁</div>';renderUpgrade();renderContracts();renderHistory()}
 function sellItem(i){let x=state.items.splice(i,1)[0];if(!x)return;state.balance+=x.value;recordHistory('sell',{text:'Продал «'+x.name+'» за '+fmt(x.value)+' VC'});save();renderInventory()}
@@ -958,6 +1012,6 @@ document.getElementById('startBattle').onclick=()=>{let c=cases.find(x=>x.name==
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));document.getElementById('nav').classList.remove('mobile-open');if(b.dataset.page==='inventory')renderInventory()});
 function renderFilters(){let cats=['Все',...new Set(cases.map(c=>c.cat))];document.getElementById('filters').innerHTML=cats.map(c=>'<button data-filter="'+c+'" class="'+(c===filter?'active':'')+'">'+c+'</button>').join('');document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderFilters();renderCases()})}renderFilters();if(!hasCloudSave&&(legacyState.items?.length||legacyState.opened||legacyState.lastDaily||legacyState.history?.length))save();document.getElementById('search').oninput=renderCases;document.getElementById('onlyFav').onchange=renderCases;document.getElementById('closeModal').onclick=document.getElementById('modalOk').onclick=()=>{document.getElementById('modal').classList.remove('show');document.querySelector('#modal .eyebrow').textContent='КЕЙС ОТКРЫТ';document.getElementById('modalOk').textContent='Круто!'};
 document.getElementById('battleCase').innerHTML=cases.map(c=>'<option>'+c.name+'</option>').join('');renderCases();renderStats();renderInventory();
-Object.assign(window,{backToCatalog,openCasePage,toggleFav,setDetailQty,openCase,refreshCaseDetail,sellItem,toggleContract,renderInventory,updateUpgradePreview});
+Object.assign(window,{backToCatalog,openCasePage,toggleFav,setDetailQty,openCase,openCaseAgain,sellCaseWins,refreshCaseDetail,sellItem,toggleContract,renderInventory,updateUpgradePreview});
 })();
 </script></body></html>
