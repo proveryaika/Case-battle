@@ -962,7 +962,7 @@ function rouletteCard(item,position){
 }
 function setRouletteItems(layer,pool,center){
  if(!layer||!center)return;
- const count=7, stop=3, cards=[];
+ const count=3, stop=1, cards=[];
  for(let i=0;i<count;i++){
   const item=i===stop?center:(pool[Math.floor(Math.random()*pool.length)]||center);
   cards.push(rouletteCard(item,i===stop?'winner':''));
@@ -980,7 +980,8 @@ function positionCircularCards(track,rotation){
  const cx=rect.width/2, cy=rect.height/2;
  const radius=Math.min(rect.width,rect.height)*.365;
  cards.forEach((card,index)=>{
-  const angle=(Math.PI*2*index/cards.length)+rotation-Math.PI/2;
+  const baseAngles=[Math.PI,Math.PI*1.5,0];
+  const angle=(baseAngles[index]??(Math.PI*2*index/cards.length))+rotation;
   card.style.left=(cx+Math.cos(angle)*radius)+'px';
   card.style.top=(cy+Math.sin(angle)*radius)+'px';
  });
