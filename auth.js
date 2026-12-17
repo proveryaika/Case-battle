@@ -193,6 +193,7 @@
     const username = session ? String(session.user.user_metadata?.username || session.user.email?.split("@")[0] || "").toLowerCase() : "";
     setupAdminPanel(loggedIn && username === "casebattle");
     applySiteControl(session);
+    if(!window.caseBattleSiteControlTimer){window.caseBattleSiteControlTimer=window.setInterval(async()=>{const {data}=await client.auth.getSession();applySiteControl(data?.session||null);},15000);}
     if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
     if (loggedIn) {
       const touch = async () => {
