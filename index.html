@@ -923,6 +923,11 @@ button:active{transform:translateY(1px)}
  .upgrade-balance{padding:12px;margin-top:12px}
  .upgrade-bottom-meta{font-size:10px}
 }
+</style><style>
+.upgrade-stage{grid-template-areas:"own center target" "shortcuts shortcuts shortcuts"}
+.upgrade-stage>.upgrade-side:nth-of-type(3){grid-area:own}
+.upgrade-stage>.upgrade-side:nth-of-type(4){grid-area:target}
+@media(max-width:700px){.upgrade-stage{grid-template-areas:"center center" "shortcuts shortcuts" "own target"}}
 </style></head><body class="auth-required"><div id="authGate" class="auth-gate">
   <div class="auth-card">
     <div class="auth-brand">CASE <span>BATTLE</span></div>
