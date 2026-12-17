@@ -158,7 +158,7 @@ Object.assign(exact, {
 
 const skinImageEntries=Object.entries(skinImages);
 function weaponFamily(name){
- const n=String(name).replace(/^★\\s*/,"").replace(/^StatTrak™\\s*/,"").trim();
+ const n=String(name).replace(/^★\s*/,"").replace(/^StatTrak™\s*/,"").trim();
  const known=["AK-47","M4A1-S","M4A4","AWP","USP-S","Glock-18","Desert Eagle","P250","P90","MP7","MP9","FAMAS","Galil AR","AUG","SG 553","SSG 08","Five-SeveN","Tec-9","CZ75-Auto","Dual Berettas","MAC-10","UMP-45","XM1014","Nova","Negev","MAG-7","Sawed-Off","SCAR-20","G3SG1","M249","R8 Revolver","PP-Bizon","MP5-SD","Zeus x27"];
  return known.find(w=>n.startsWith(w)) || (n.includes("нож")||n.includes("Керамбит")||n.includes("Коготь")||n.includes("Фальшион")||n.includes("Кукри")||n.includes("Боуи")||n.includes("Стилет")||n.includes("Наваха")||n.includes("Тычковые")||n.includes("Бродяга")?"KNIFE":null);
 }
