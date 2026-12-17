@@ -100,6 +100,51 @@
     showSession(data?.session || null);
   });
   window.caseBattleSupabase = client;
+
+  // Global online counter: each open tab announces itself through Supabase Realtime Presence.
+  // Presence automatically removes disconnected clients; no database table or fake values needed.
+  (() => {
+    const counter = document.getElementById("onlineCount");
+    if (!counter) return;
+    const channel = client.channel("case-battle:global-online:v1");
+    let subscribed = false;
+
+    function renderOnlineCount() {
+      if (!subscribed) return;
+      const state = channel.presenceState();
+      const count = Object.values(state).reduce((total, presences) => {
+        return total + (Array.isArray(presences) ? presences.length : 0);
+      }, 0);
+      counter.textContent = count.toLocaleString("ru-RU");
+      counter.title = "Сейчас на сайте";
+    }
+
+    channel
+      .on("presence", { event: "sync" }, renderOnlineCount)
+      .on("presence", { event: "join" }, renderOnlineCount)
+      .on("presence", { event: "leave" }, renderOnlineCount)
+      .subscribe(async (status) => {
+        if (status === "SUBSCRIBED") {
+          subscribed = true;
+          try {
+            await channel.track({ online_at: new Date().toISOString() });
+            renderOnlineCount();
+          } catch (error) {
+            console.error("Could not publish online presence", error);
+            counter.textContent = "—";
+          }
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          subscribed = false;
+          counter.textContent = "—";
+        }
+      });
+
+    // Refresh the displayed total every 10 seconds, as requested.
+    window.setInterval(renderOnlineCount, 10000);
+    window.addEventListener("pagehide", () => {
+      channel.untrack().catch(() => {});
+    }, { once: true });
+  })();
   window.caseBattleCatalogReady = (async () => {
     try {
       const { data: caseRows, error: caseError } = await client
