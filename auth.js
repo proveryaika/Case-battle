@@ -15,47 +15,55 @@
 
   function setMode(next) {
     mode = next;
-    loginTab.classList.toggle("active", mode === "login");
-    registerTab.classList.toggle("active", mode === "register");
-    submit.textContent = mode === "login" ? "Войти" : "Создать аккаунт";
-    passwordInput.autocomplete = mode === "login" ? "current-password" : "new-password";
-    errorBox.textContent = "";
+    if (loginTab) loginTab.classList.toggle("active", mode === "login");
+    if (registerTab) registerTab.classList.toggle("active", mode === "register");
+    if (submit) submit.textContent = mode === "login" ? "Войти" : "Создать аккаунт";
+    if (passwordInput) passwordInput.autocomplete = mode === "login" ? "current-password" : "new-password";
+    if (errorBox) errorBox.textContent = "";
   }
 
   function showSession(session) {
     const loggedIn = !!session;
-    document.body.classList.toggle("auth-required", !loggedIn);
-    gate.hidden = loggedIn;
-    accountButton.hidden = !loggedIn;
-    if (loggedIn) {
-      const username = session.user.user_metadata?.username || session.user.email?.split("@")[0] || "Аккаунт";
-      accountButton.textContent = username;
-      accountButton.setAttribute("aria-label", "Вы вошли как " + username);
-    } else {
-      accountButton.textContent = "";
+    // Older storefront builds may not include the optional auth gate markup.
+    // Never hide the whole game when that markup is absent.
+    if (gate) {
+      document.body.classList.toggle("auth-required", !loggedIn);
+      gate.hidden = loggedIn;
+    }
+    if (accountButton) {
+      accountButton.hidden = !loggedIn;
+      if (loggedIn) {
+        const username = session.user.user_metadata?.username || session.user.email?.split("@")[0] || "Аккаунт";
+        accountButton.textContent = username;
+        accountButton.setAttribute("aria-label", "Вы вошли как " + username);
+      } else {
+        accountButton.textContent = "";
+      }
     }
   }
 
-  loginTab.addEventListener("click", () => setMode("login"));
-  registerTab.addEventListener("click", () => setMode("register"));
+  loginTab?.addEventListener("click", () => setMode("login"));
+  registerTab?.addEventListener("click", () => setMode("register"));
   // The account stays signed in; there is deliberately no sign-out action in the UI.
 
-  form.addEventListener("submit", async (event) => {
+  form?.addEventListener("submit", async (event) => {
     event.preventDefault();
-    errorBox.textContent = "";
+    if (errorBox) errorBox.textContent = "";
     const username = usernameInput.value.trim().toLowerCase();
     const password = passwordInput.value;
     if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-      errorBox.textContent = "Логин: 3–20 символов, латинские буквы, цифры и _.";
+      if (errorBox) errorBox.textContent = "Логин: 3–20 символов, латинские буквы, цифры и _.";
       return;
     }
     if (password.length < 8) {
-      errorBox.textContent = "Пароль должен содержать минимум 8 символов.";
+      if (errorBox) errorBox.textContent = "Пароль должен содержать минимум 8 символов.";
       return;
     }
 
-    submit.disabled = true;
-    submit.textContent = mode === "login" ? "Входим…" : "Создаём аккаунт…";
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = mode === "login" ? "Входим…" : "Создаём аккаунт…";
+    }
     try {
       const emailAlias = username + "@users.casebattle.invalid";
       if (mode === "register") {
@@ -74,13 +82,15 @@
     } catch (error) {
       const message = String(error?.message || "");
       if (/invalid login credentials/i.test(message)) {
-        errorBox.textContent = "Неверный логин или пароль.";
+        if (errorBox) errorBox.textContent = "Неверный логин или пароль.";
       } else {
-        errorBox.textContent = message || "Что-то пошло не так. Попробуй ещё раз.";
+        if (errorBox) errorBox.textContent = message || "Что-то пошло не так. Попробуй ещё раз.";
       }
     } finally {
-      submit.disabled = false;
-      submit.textContent = mode === "login" ? "Войти" : "Создать аккаунт";
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = mode === "login" ? "Войти" : "Создать аккаунт";
+      }
     }
   });
 
