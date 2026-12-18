@@ -1,0 +1,15 @@
+<svg xmlns="http://w3.org" width="360" height="34" viewBox="0 0 360 34">
+      <defs>
+        <radialGradient id="gR"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="100%" stop-color="#dc2626" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gY"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#eab308" stop-opacity="0"/></radialGradient>
+      </defs>
+      <path d="M0 4 Q45 18 90 6 T180 7 T270 6 T360 5" stroke="#0f3d20" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <path d="M0 3 Q45 16 90 5 T180 6 T270 5 T360 4" stroke="#166534" stroke-width="9" stroke-dasharray="4 3" fill="none"/>
+      <path d="M0 2 Q45 14 90 4 T180 5 T270 4 T360 3" stroke="#22c55e" stroke-width="4" stroke-dasharray="3 5" fill="none"/>
+      <circle cx="32" cy="11" r="9" fill="url(#gR)"/><circle cx="32" cy="11" r="3" fill="#ff4d4d"/>
+      <circle cx="88" cy="14" r="9" fill="url(#gY)"/><circle cx="88" cy="14" r="3" fill="#fde047"/>
+      <circle cx="145" cy="9" r="9" fill="url(#gR)"/><circle cx="145" cy="9" r="3" fill="#ff4d4d"/>
+      <circle cx="205" cy="14" r="9" fill="url(#gY)"/><circle cx="205" cy="14" r="3" fill="#fde047"/>
+      <circle cx="268" cy="10" r="9" fill="url(#gR)"/><circle cx="268" cy="10" r="3" fill="#ff4d4d"/>
+      <circle cx="328" cy="13" r="9" fill="url(#gY)"/><circle cx="328" cy="13" r="3" fill="#fde047"/>
+    </svg>
