@@ -32,9 +32,14 @@
   async function sbReq(path, opts) {
     const url = "https://" + "iwykzelkwmeyodfhqcwa" + ".supabase.co";
     const key = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS";
-    const res = await fetch(url + '/rest/v1/' + path, {
-      ...opts,
-      headers: {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    let res;
+    try {
+      res = await fetch(url + '/rest/v1/' + path, {
+        ...opts,
+        signal: ctrl.signal,
+        headers: {
         'apikey': key,
         'Authorization': 'Bearer ' + key,
         'Content-Type': 'application/json',
@@ -42,7 +47,8 @@
         ...(opts && opts.headers ? opts.headers : {})
       }
     });
-    if (!res.ok) return null;
+    } catch (e) { return null; } finally { clearTimeout(timer); }
+    if (!res || !res.ok) return null;
     return res.json();
   }
 

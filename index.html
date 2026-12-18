@@ -956,7 +956,7 @@ button:active{transform:translateY(1px)}
 </style><link rel="stylesheet" href="real-covers.css?v=2"><link rel="stylesheet" href="case-open-1to1.css?v=11"><link rel="stylesheet" href="upgrade-2.css?v=1">
 <style>.player-wallet,.player-wallet *{pointer-events:auto!important;cursor:pointer!important;position:relative;z-index:10}</style>
 
-<link rel="stylesheet" href="https://googleapis.com">
+<link rel="stylesheet" href="https://googleapis.com" media="print" onload="this.media='all'">
 <style id="cbNewYearHeader">
 .logo span { color: #ffffff !important; }
 header.top { position: relative !important; }
@@ -983,6 +983,27 @@ document.addEventListener('click', function(e) {
     if (b) b.classList.remove('open');
   }
 }, true);
+</script>
+<script>
+(function(){
+  try {
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+  } catch (e) {}
+  function unlockUI() {
+    const gate = document.getElementById('authGate');
+    if (gate) gate.style.setProperty('display', 'none', 'important');
+    document.body.classList.remove('loading', 'auth-locked');
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', unlockUI);
+  } else {
+    unlockUI();
+  }
+  setTimeout(unlockUI, 300);
+})();
 </script>
 </head><body class="auth-required"><div id="authGate" style="display:none!important" class="auth-gate">
   <div class="auth-card">
