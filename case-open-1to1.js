@@ -5,11 +5,11 @@
   let audioCtx = null;
 
   const ICONS = {
-    box: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
-    bolt: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
-    retry: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
-    coin: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M15 9.5a2.5 2.5 0 0 0-5 0c0 2.5 5 2.5 5 5a2.5 2.5 0 0 1-5 0"/></svg>',
-    back: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>'
+    box: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" fill="rgba(255,255,255,0.18)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 7l9 5 9-5M12 12v10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><rect x="10.2" y="10.5" width="3.6" height="3" rx="0.8" fill="#ffd27d"/></svg>',
+    bolt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13.5 2L4 14h7.5l-1 8L20 10h-7.5l1-8z" fill="#f59e0b" stroke="#fde68a" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    retry: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.34-5.66L4 8.7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 4v5h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    coin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="1.8"/><path d="M9.5 8.5L12 15.5L14.5 8.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
   function getCtx() {
@@ -21,38 +21,39 @@
   function playTick() {
     try {
       const ctx = getCtx(), t = ctx.currentTime;
-      const o1 = ctx.createOscillator(), g1 = ctx.createGain();
-      o1.type = 'triangle';
-      o1.frequency.setValueAtTime(185, t);
-      o1.frequency.exponentialRampToValueAtTime(52, t + 0.038);
-      g1.gain.setValueAtTime(0.24, t);
-      g1.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
-      o1.connect(g1); g1.connect(ctx.destination);
-      o1.start(t); o1.stop(t + 0.042);
-
-      const o2 = ctx.createOscillator(), g2 = ctx.createGain();
-      o2.type = 'sine';
-      o2.frequency.setValueAtTime(1350, t);
-      o2.frequency.exponentialRampToValueAtTime(420, t + 0.018);
-      g2.gain.setValueAtTime(0.11, t);
-      g2.gain.exponentialRampToValueAtTime(0.001, t + 0.02);
-      o2.connect(g2); g2.connect(ctx.destination);
-      o2.start(t); o2.stop(t + 0.022);
+      const len = Math.floor(ctx.sampleRate * 0.016);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.setValueAtTime(1450, t);
+      filt.Q.setValueAtTime(2.8, t);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.45, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.016);
+      src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+      src.start(t);
     } catch (e) {}
   }
 
   function playWin() {
     try {
       const ctx = getCtx(), t = ctx.currentTime;
-      [392.00, 493.88, 587.33, 783.99].forEach((freq, idx) => {
+      const sub = ctx.createOscillator(), subG = ctx.createGain();
+      sub.type = 'sine'; sub.frequency.setValueAtTime(130, t); sub.frequency.exponentialRampToValueAtTime(45, t + 0.25);
+      subG.gain.setValueAtTime(0.28, t); subG.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      sub.connect(subG); subG.connect(ctx.destination); sub.start(t); sub.stop(t + 0.27);
+      [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(freq, t + idx * 0.065);
-        g.gain.setValueAtTime(0.001, t + idx * 0.065);
-        g.gain.linearRampToValueAtTime(0.16, t + idx * 0.065 + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.065 + 0.45);
+        o.type = 'triangle'; o.frequency.setValueAtTime(freq, t + i * 0.06);
+        g.gain.setValueAtTime(0.001, t + i * 0.06);
+        g.gain.linearRampToValueAtTime(0.15, t + i * 0.06 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.42);
         o.connect(g); g.connect(ctx.destination);
-        o.start(t + idx * 0.065); o.stop(t + idx * 0.065 + 0.48);
+        o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.45);
       });
     } catch (e) {}
   }
@@ -101,14 +102,15 @@
         <div class="cb-orbit" id="cbOrbitBox"><div class="cb-pointer"></div><div class="cb-case-stage-preview">${window.caseArtwork ? window.caseArtwork(c) : ''}</div><div class="cb-multi-roulette" id="cbRoulette"></div></div>
         <div class="cb-qty" id="cbQtyBar">${[1,2,3,4,5].map(n => `<button type="button" class="${qty === n ? 'active' : ''}" onclick="window.cbSetQty(${n})">${n}</button>`).join('')}</div>
         <div class="cb-open-actions" id="cbActionBar">
-          <button type="button" id="cbOpenMain" onclick="window.cbRunOpen(false)">${ICONS.box} ОТКРЫТЬ ЗА ${costStr} VC</button>
-          <button type="button" id="cbOpenFast" onclick="window.cbRunOpen(true)">${ICONS.bolt} БЫСТРО ЗА ${costStr} VC</button>
+          <button type="button" id="cbOpenMain" onclick="window.cbRunOpen(false)">${ICONS.box}<span>ОТКРЫТЬ ЗА ${costStr} VC</span></button>
+          <button type="button" id="cbOpenFast" onclick="window.cbRunOpen(true)">${ICONS.bolt}<span>БЫСТРО ЗА ${costStr} VC</span></button>
         </div>
         <div id="cbOpenResult" class="cb-open-result"></div>
       </div>
       <div class="contents-head"><h2>СОДЕРЖИМОЕ КЕЙСА</h2><select id="detailSort" onchange="window.cbRefreshDetail()"><option value="default" ${order==='default'?'selected':''}>По умолчанию</option><option value="cheap" ${order==='cheap'?'selected':''}>Сначала дешёвые</option><option value="expensive" ${order==='expensive'?'selected':''}>Сначала дорогие</option></select></div>
       <div class="detail-items">${items.map(x => `<div class="detail-item" style="--rarity:${x[3] || '#69758b'}"><span class="item-price">${(Number(x[2]) || 0).toLocaleString('ru-RU')} VC</span><div class="detail-art">${x[4] ? `<img src="${x[4]}" alt="" loading="lazy">` : ''}</div><b>${x[0]}</b></div>`).join('')}</div>`;
   };
+
   window.cbRefreshDetail = function () {
     const c = getCasesList().find(x => x.name === window.currentDetailCase);
     const body = document.getElementById('caseDetailBody');
@@ -224,7 +226,7 @@
       const saleSum = won.reduce((s, x) => s + (Number(x.value) || 0), 0);
       if (actionBar) actionBar.style.display = 'none';
       const qtyBar = document.getElementById('cbQtyBar'); if (qtyBar) qtyBar.style.display = 'none';
-      if (result) result.innerHTML = `<div class="cb-result-actions"><button type="button" class="retry-win" onclick="window.cbResetStage(); window.cbRunOpen(false);">${ICONS.retry} ПОПРОБОВАТЬ ЕЩЁ РАЗ</button><button type="button" class="sell-win" onclick="window.cbSellLastWins()">${ICONS.coin} ПРОДАТЬ ЗА ${saleSum.toLocaleString('ru-RU')} VC</button><button type="button" class="back-win" onclick="window.cbResetStage()">${ICONS.back} К КЕЙСУ</button></div>`;
+      if (result) result.innerHTML = `<div class="cb-result-actions"><button type="button" class="retry-win" onclick="window.cbResetStage(); window.cbRunOpen(false);">${ICONS.retry}<span>ПОПРОБОВАТЬ ЕЩЁ РАЗ</span></button><button type="button" class="sell-win" onclick="window.cbSellLastWins()">${ICONS.coin}<span>ПРОДАТЬ ЗА ${saleSum.toLocaleString('ru-RU')} VC</span></button><button type="button" class="back-win" onclick="window.cbResetStage()">${ICONS.back}<span>К КЕЙСУ</span></button></div>`;
     }, dur + 80);
   };
 })();
