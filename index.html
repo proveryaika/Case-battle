@@ -1025,7 +1025,7 @@ function closePlayerMenu(){document.getElementById('playerMenu')?.classList.remo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerMenu()});
 document.querySelectorAll('[data-menu-page]').forEach(b=>b.addEventListener('click',()=>{closePlayerMenu();const target=document.querySelector('[data-page="'+b.dataset.menuPage+'"]');if(target)target.click()}));
 </script>
-<script src="case-open-1to1.js?v=1"></script><script src="real-covers.js?v=4"></script><script src="catalog.js?v=23c05b2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=12"></script>
+<script src="case-open-1to1.js?v=2"></script><script src="real-covers.js?v=4"></script><script src="catalog.js?v=23c05b2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=12"></script>
 <script>
 (async function bootCaseBattle(){
 const cases=await window.caseBattleCatalogReady;
@@ -1242,6 +1242,10 @@ document.getElementById('startBattle').onclick=()=>{let c=cases.find(x=>x.name==
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));document.getElementById('nav').classList.remove('mobile-open');if(b.dataset.page==='inventory')renderInventory()});
 function renderFilters(){let cats=['Все',...new Set(cases.map(c=>c.cat))];document.getElementById('filters').innerHTML=cats.map(c=>'<button data-filter="'+c+'" class="'+(c===filter?'active':'')+'">'+c+'</button>').join('');document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderFilters();renderCases()})}renderFilters();if(!hasCloudSave&&(legacyState.items?.length||legacyState.opened||legacyState.lastDaily||legacyState.history?.length))save();document.getElementById('search').oninput=renderCases;document.getElementById('onlyFav').onchange=renderCases;document.getElementById('closeModal').onclick=document.getElementById('modalOk').onclick=()=>{document.getElementById('modal').classList.remove('show');document.querySelector('#modal .eyebrow').textContent='КЕЙС ОТКРЫТ';document.getElementById('modalOk').textContent='Круто!'};
 document.getElementById('battleCase').innerHTML=cases.filter(c=>caseHasCover(c)).map(c=>'<option>'+c.name+'</option>').join('');renderCases();renderStats();renderInventory();
-Object.assign(window,{backToCatalog,openCasePage,toggleFav,setDetailQty,openCase,openCaseAgain,sellCaseWins,refreshCaseDetail,sellItem,toggleContract,renderInventory,updateUpgradePreview});
+document.getElementById('caseGrid')?.addEventListener('click', e => {
+  const card = e.target.closest('article.case[data-case]');
+  if (card && card.dataset.case) openCasePage(card.dataset.case);
+});
+Object.assign(window,{handleCaseClick,backToCatalog,openCasePage,toggleFav,setDetailQty,openCase,openCaseAgain,sellCaseWins,refreshCaseDetail,sellItem,toggleContract,renderInventory,updateUpgradePreview});
 })();
 </script></body></html>
