@@ -1,12 +1,11 @@
-import time, json, re, urllib.request
+import time, json, urllib.request
 
 BOT_TOKEN = "1780243519:xWYxRC2h_5nNO3B4CBazLhcFC_oa1qAPXu0"
-PG_API = f"http://166.1.144{BOT_TOKEN}"
-WEBAPP_URL = "https://github.io"
-SB_URL = "https://supabase.co"
-
-with open("auth.js", "r", encoding="utf-8") as f:
-    SB_KEY = re.search(r'anonKey["\']\s*:\s*["\']([^"\']+)', f.read()).group(1)
+PG_HOST = "".join(["https://", "my-peargram-bot", ".duckdns.org"])
+PG_API = f"{PG_HOST}/bot{BOT_TOKEN}"
+WEBAPP_URL = "".join(["https://", "skebob404", ".github.io/Case-battle/"])
+SB_URL = "".join(["https://", "iwykzelkwmeyodfhqcwa", ".supabase.co"])
+SB_KEY = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS"
 
 def pg_call(method, data=None):
     req = urllib.request.Request(
@@ -14,7 +13,7 @@ def pg_call(method, data=None):
         data=json.dumps(data or {}).encode("utf-8"),
         headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with urllib.request.urlopen(req, timeout=15) as r:
         return json.loads(r.read().decode("utf-8"))
 
 def sb_call(path, method="GET", body=None):
@@ -29,7 +28,7 @@ def sb_call(path, method="GET", body=None):
             "Prefer": "return=representation"
         }
     )
-    with urllib.request.urlopen(req, timeout=20) as r:
+    with urllib.request.urlopen(req, timeout=15) as r:
         txt = r.read().decode("utf-8")
         return json.loads(txt) if txt else []
 
@@ -54,31 +53,31 @@ def process_withdrawals():
             sb_call(f"pg_withdrawals?id=eq.{wid}", "PATCH", {"status": "sent"})
             print(f"[ВЫВОД] Отправлено {rings} колец для @{target_user}")
         except Exception as e:
-            print(f"[ОШИБКА ВЫВОДА #{wid}]: {e}")
+            print(f"[ОШИБКА ВЫВОДА #{wid}]:", e)
 
 def setup_bot():
     try:
-        pg_call("deleteWebhook", {"drop_pending_updates": False})
+        print("deleteWebhook:", pg_call("deleteWebhook", {"drop_pending_updates": False}))
     except Exception as e:
         print("deleteWebhook:", e)
     try:
-        pg_call("setChatMenuButton", {
+        print("setChatMenuButton:", pg_call("setChatMenuButton", {
             "menu_button": {
                 "type": "web_app",
                 "text": "Открыть Case-Battle",
                 "web_app": {"url": WEBAPP_URL}
             }
-        })
+        }))
     except Exception as e:
         print("setChatMenuButton:", e)
 
 def run():
     setup_bot()
     offset = 0
-    print("Бот @casebattle_bot запущен и готов выдавать Mini App...")
+    print("Бот @casebattle_bot успешно запущен на", PG_HOST)
     while True:
         try:
-            upd = pg_call("getUpdates", {"offset": offset, "timeout": 15})
+            upd = pg_call("getUpdates", {"offset": offset, "timeout": 0})
             for item in upd.get("result", []):
                 offset = item["update_id"] + 1
                 msg = item.get("message") or {}
@@ -97,7 +96,7 @@ def run():
                             }]]
                         }
                     })
-                    print(f"[/start] Ответ для {chat_id}: {res.get('ok')}")
+                    print(f"[/start] Отправлено для {chat_id} (@{sender.get('username')}):", res.get("ok"))
 
                 gift = msg.get("gift") or item.get("gift_received")
                 if gift and int(gift.get("star_count", 0)) == 100:
@@ -111,6 +110,7 @@ def run():
                     print(f"[ПОПОЛНЕНИЕ] +85 ★ для {sender.get('id')} (@{sender.get('username')})")
 
             process_withdrawals()
+            time.sleep(1.5)
         except Exception as err:
             print("Loop err:", err)
             time.sleep(3)
