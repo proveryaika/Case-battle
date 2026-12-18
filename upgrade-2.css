@@ -22,7 +22,7 @@
 #upgrade .cb-upg-wheel-box { position: relative; width: 236px; height: 236px; display: flex; align-items: center; justify-content: center; }
 #upgrade .cb-upg-ring {
   width: 224px; height: 224px; border-radius: 50%; position: relative;
-  background: conic-gradient(from 0deg, #16a34a 0deg, #22c55e var(--deg, 0deg), #1e2534 var(--deg, 0deg), #1e2534 360deg);
+  background: conic-gradient(from 0deg, #22c55e 0deg, #eab308 calc(var(--deg, 0deg) * 0.55), #ef4444 var(--deg, 0deg), #262d3d var(--deg, 0deg), #262d3d 360deg);
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 0 36px rgba(241, 90, 53, 0.22), inset 0 0 18px rgba(0,0,0,0.6);
   transition: box-shadow 0.25s ease;

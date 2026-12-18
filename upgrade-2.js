@@ -274,4 +274,10 @@
       setTimeout(() => window.renderUpgrade(), 1600);
     }, 4350);
   };
+
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('[data-page="upgrade"], [data-menu-page="upgrade"]')) {
+      setTimeout(function() { if (typeof window.renderUpgrade === 'function') window.renderUpgrade(); }, 30);
+    }
+  });
 })();

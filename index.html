@@ -953,7 +953,7 @@ button:active{transform:translateY(1px)}
 </style><style>.case-unavailable{cursor:not-allowed!important;filter:saturate(.72)}.case-unavailable:hover{transform:none!important}.case-lock{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;font-size:15px;vertical-align:2px;filter:grayscale(1);opacity:.8}.case-unavailable .case-meta:after{content:" • ВРЕМЕННО НЕДОСТУПЕН";color:#aab2bf;font-size:9px}.case-unavailable .case-foot{opacity:.68}</style><style>
 #appToast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,18px);z-index:9999;max-width:min(92vw,440px);width:max-content;padding:13px 18px;border:1px solid #485366;border-radius:12px;background:linear-gradient(145deg,#292f3d,#171c27);box-shadow:0 12px 40px #0009;color:#f2f4f8;font-size:14px;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #appToast.visible{opacity:1;transform:translate(-50%,0)}
-</style><link rel="stylesheet" href="real-covers.css?v=2"><link rel="stylesheet" href="case-open-1to1.css?v=11"><link rel="stylesheet" href="upgrade-2.css?v=2">
+</style><link rel="stylesheet" href="real-covers.css?v=2"><link rel="stylesheet" href="case-open-1to1.css?v=11"><link rel="stylesheet" href="upgrade-2.css?v=5">
 <style>.player-wallet,.player-wallet *{pointer-events:auto!important;cursor:pointer!important;position:relative;z-index:10}</style>
 
 <link rel="stylesheet" href="https://googleapis.com" media="print" onload="this.media='all'">
@@ -1108,28 +1108,7 @@ document.addEventListener('click', function(e) {
   </div>
 </section>
 <section class="page" id="battle"><div class="hero"><div><div class="eyebrow">ЛОКАЛЬНАЯ СИМУЛЯЦИЯ</div><h1>Case Battle</h1><div class="muted">Сразись с виртуальным соперником. Победитель забирает виртуальный банк.</div></div></div><div class="battlebox"><h3>Создать битву</h3><div class="formrow"><select id="battleCase" class="search"></select><select id="rounds" class="search"><option value="1">1 раунд</option><option value="3" selected>3 раунда</option><option value="5">5 раундов</option></select><button id="startBattle">Начать битву</button></div><div class="muted small">Стоимость участия списывается только в виртуальных монетах.</div><div id="battleResult"></div></div></section>
-<section class="page" id="upgrade">
-<div class="hero"><div><div class="eyebrow">UPGRADE • МОДЕРНИЗАЦИЯ</div><h1>МОДЕРНИЗАЦИЯ ОРУЖИЯ 2.0</h1><div class="muted">Выберите предметы и оружие, которое хотите получить.</div></div></div>
-<div class="upgrade-studio upgrade-real">
- <div class="upgrade-heading"><span>ⓘ</span><span>⚙</span><span class="upgrade-sound">◖))</span><button type="button" id="upgradeSpeedToggle" class="upgrade-speed-toggle" aria-pressed="false" aria-label="Медленная прокрутка" title="Медленная прокрутка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 1.8 4.8 13h5.7l-.7 9.2L19.2 10h-5.8l-.2-8.2Z"/></svg></button></div>
- <div class="upgrade-stage">
-  <div class="upgrade-center">
-   <div class="upgrade-dial" id="upgradeDial"><div class="upgrade-pointer-orbit" id="upgradePointer"><span class="upgrade-pointer-arrow">◆</span></div><div class="upgrade-dial-inner"><svg class="upgrade-soldier" viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="82" fill="none" stroke="#64758a" stroke-width="2" opacity=".18"/><path d="M75 35c-11 0-17 9-17 21 0 8 4 14 9 18l-3 15-17 13-9 35 13 7 12-29 9-8-4 35-9 22h19l13-30 8-29 10 18 2 34h18l-6-44-13-36-16-9-5-17c8-5 12-14 10-25-2-12-10-20-24-20z" fill="#8492a5" opacity=".17"/><path d="m99 66 27-9 28 8-2 10-30-4-20 8z" fill="#8996a8" opacity=".15"/></svg><strong id="upgradeDialValue">0%</strong><span id="upgradeDialCaption">СРЕДНИЙ ШАНС</span><b id="upgradeDialOutcome" class="upgrade-dial-outcome"></b></div><i class="dial-label dial-top">100%</i><i class="dial-label dial-left">50%</i><i class="dial-label dial-right">50%</i><i class="dial-label dial-bottom">0%</i></div>
-   <div class="upgrade-multiplier" id="upgradeMultiplier">Выбери предметы и цель</div>
-   <div class="upgrade-stake-line"><span>Ставка</span><b id="upgradeStake">0 ★</b></div>
-   <div class="upgrade-stake-line"><span>Шанс</span><b id="upgradeChance">—</b></div>
-   <div class="upgrade-stake-line"><span>BCN за неудачу</span><b id="upgradeBcn">0</b></div>
-   <button id="doUpgrade" class="upgrade-main-button"><span>⌃</span> ПРОКАЧАТЬ</button>
-   <label class="upgrade-test" hidden><input type="checkbox" id="upgradeFastTest"> Тестовый режим</label>
-   <div id="upgradeResult" class="upgrade-result">Выберите предметы и оружие, которое хотите получить.</div>
-  </div>
-  <div class="upgrade-shortcuts"><div class="upgrade-shortcut-head"><b>БЫСТРЫЙ ВЫБОР</b><button type="button" id="upgradeRandom" aria-label="Случайная цель">⤨</button></div><div class="upgrade-preset-row"><button type="button" data-upgrade-preset="2">X2</button><button type="button" data-upgrade-preset="5">X5</button><button type="button" data-upgrade-preset="10">X10</button><button type="button" data-upgrade-preset="30">30%</button><button type="button" data-upgrade-preset="50">50%</button><button type="button" data-upgrade-preset="75">75%</button></div></div>
-  <div class="upgrade-side"><div class="upgrade-side-title"><b>ВЫБЕРИТЕ ДО 6 ПРЕДМЕТОВ НА АПГРЕЙД</b><span id="upgradeSelectedCount">0 / 6</span></div><div id="upgradeItems" class="upgrade-card-grid"></div></div>
-  <div class="upgrade-side"><div class="upgrade-side-title"><b>ВЫБЕРИТЕ ОРУЖИЕ, КОТОРОЕ ХОТИТЕ ПОЛУЧИТЬ</b><span>ЦЕЛЬ</span></div><div id="upgradeDesired" class="upgrade-card-grid"></div><select id="upgradeTarget" class="search" aria-label="Желаемый предмет" style="display:none"></select></div>
- </div>
- <div class="upgrade-balance"><div><b>ДОБАВИТЬ БАЛАНС</b><span>Доступно: <strong id="upgradeBalanceAvailable">0 ★</strong></span></div><input id="upgradeBalance" type="range" min="0" max="0" step="1" value="0"><div class="upgrade-balance-foot"><span>0 ★</span><strong id="upgradeBalanceValue">0 ★</strong></div></div>
- <div class="upgrade-bottom-meta"><span>Баланс BCN: <b id="upgradeBcnBalance">0</b></span><span>Предметы списываются при запуске попытки.</span></div>
-</div></section>
+<section class="page" id="upgrade"></section>
 <section class="page" id="contracts"><div class="hero"><div><div class="eyebrow">ОБМЕН КОЛЛЕКЦИИ</div><h1>Контракты</h1><div class="muted">Объедини 3–5 предметов в один случайный предмет.</div></div></div><div class="battlebox"><div id="contractItems" class="itemgrid"></div><div class="formrow"><button id="makeContract">Создать контракт (3–5)</button><span id="contractCount" class="muted">Выбрано: 0</span></div><div id="contractResult"></div></div></section>
 <section class="page" id="inventory"><div class="cb-inventory-head"><h1>ВАШИ ПРЕДМЕТЫ</h1><div class="cb-inventory-filters"><button type="button" class="active" data-inv-filter="all"><span>Весь дроп</span></button><button type="button" data-inv-filter="new"><span>Новые (<b id="invNewCount">0</b>)</span></button><button type="button" data-inv-filter="error"><span>Ошибка (<b id="invErrorCount">0</b>)</span></button><button type="button" data-inv-filter="processing"><span>В процессе (<b id="invProcessingCount">0</b>)</span></button></div><div class="cb-inventory-sell" id="inventorySellState"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="16" cy="12" rx="10" ry="4"/><path d="M6 12v5c0 2 4 4 10 4s10-2 10-4v-5M6 20v5c0 2 4 4 10 4 2 0 4-.3 5.5-1M6 28v5c0 2 4 4 10 4 2 0 4-.3 5.5-1"/><ellipse cx="33" cy="25" rx="9" ry="4"/><path d="M24 25v13c0 2 4 4 9 4s9-2 9-4V25M24 31c0 2 4 4 9 4s9-2 9-4"/></svg><span>НЕТ ПРЕДМЕТОВ ДЛЯ ПРОДАЖИ</span></div></div><div id="inventoryItems" class="cb-inventory-grid"></div><div class="cb-inventory-extra"><div class="statrow"><div class="stat"><span class="muted small">БАЛАНС</span><strong id="invBalance">1 000 ★</strong></div><div class="stat"><span class="muted small">ПРЕДМЕТОВ</span><strong id="invCount">0</strong></div><div class="stat"><span class="muted small">ЦЕННОСТЬ</span><strong id="invValue">0 ★</strong></div></div><h3 class="section-title">История действий</h3><div id="gameHistory" class="battlebox"></div><button class="secondary" id="daily">🎁 Забрать +250 ★</button></div></section>
 
@@ -1435,7 +1414,7 @@ document.getElementById('caseGrid')?.addEventListener('click', e => {
 });
 Object.assign(window,{handleCaseClick,backToCatalog,openCasePage,toggleFav,setDetailQty,openCase,openCaseAgain,sellCaseWins,refreshCaseDetail,sellItem,toggleContract,renderInventory,updateUpgradePreview});
 })();
-</script><script src="upgrade-2.js?v=9"></script>
+</script><script src="upgrade-2.js?v=11"></script>
 
 <script>
 window.openPgWalletDirect = function(tab) {
