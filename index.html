@@ -956,17 +956,18 @@ button:active{transform:translateY(1px)}
 </style><link rel="stylesheet" href="real-covers.css?v=2"><link rel="stylesheet" href="case-open-1to1.css?v=11"><link rel="stylesheet" href="upgrade-2.css?v=1">
 <style>.player-wallet,.player-wallet *{pointer-events:auto!important;cursor:pointer!important;position:relative;z-index:10}</style>
 
+<link rel="stylesheet" href="https://googleapis.com">
 <style id="cbNewYearHeader">
-header.top { position: relative !important; overflow: visible !important; }
+.logo span { color: #ffffff !important; }
+header.top { position: relative !important; }
 header.top::before {
   content: "";
   position: absolute;
-  top: -2px; left: -16px; right: -16px; height: 32px;
+  top: 0; left: -14px; right: -14px; height: 22px;
   pointer-events: none; z-index: 8;
-  background: url("./cb-garland.svg?v=3") repeat-x top center / auto 30px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='320' height='22' viewBox='0 0 320 22'%3E%3Cpath d='M0 3 Q80 14 160 4 T320 5' stroke='%230f3d20' stroke-width='11' fill='none' stroke-linecap='round'/%3E%3Cpath d='M0 2 Q80 13 160 3 T320 4' stroke='%2316a34a' stroke-width='5' stroke-dasharray='4 3' fill='none'/%3E%3Ccircle cx='34' cy='9' r='2.8' fill='%23ff4d4d'/%3E%3Ccircle cx='96' cy='11' r='2.8' fill='%23fde047'/%3E%3Ccircle cx='160' cy='6' r='2.8' fill='%2338bdf8'/%3E%3Ccircle cx='224' cy='11' r='2.8' fill='%23ff4d4d'/%3E%3Ccircle cx='286' cy='8' r='2.8' fill='%23fde047'/%3E%3C/svg%3E") repeat-x top center / 320px 22px;
 }
 </style>
-<link rel="stylesheet" href="https://googleapis.com">
 </head><body class="auth-required"><div id="authGate" style="display:none!important" class="auth-gate">
   <div class="auth-card">
     <div class="auth-brand">CASE <span>BATTLE</span></div>
@@ -982,10 +983,10 @@ header.top::before {
     <p class="auth-foot">Нужны только логин и пароль. Почта и соцсети не требуются.</p>
   </div>
 </div><div class="app">
-<header class="top"><div class="logo" role="button" tabindex="0" aria-label="Перейти к кейсам" title="На главную — к кейсам" onclick="goToCases()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToCases()}"><div style="display:inline-flex;flex-direction:column;align-items:center;line-height:0.9;user-select:none">
-  <div style="display:flex;align-items:center;gap:4px;font-family:'Oswald','Arial Narrow',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.6px;color:#ffffff;text-shadow:0 2px 6px rgba(0,0,0,0.85)">
-    <span>CASE</span>
-    <svg width="24" height="30" viewBox="0 0 44 54" fill="none" style="flex-shrink:0;margin-top:-2px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.8))">
+<header class="top"><div class="logo" role="button" tabindex="0" aria-label="Перейти к кейсам" title="На главную — к кейсам" onclick="goToCases()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToCases()}"><div style="display:inline-flex;flex-direction:column;align-items:center;line-height:0.9;margin-left:10px;user-select:none">
+  <div style="display:flex;align-items:center;gap:3px;font-family:'Oswald','Arial Narrow',sans-serif;font-weight:700;font-size:21px;letter-spacing:0.4px;color:#ffffff !important;text-shadow:0 2px 5px rgba(0,0,0,0.85)">
+    <span style="color:#ffffff !important">CASE</span>
+    <svg width="19" height="24" viewBox="0 0 44 54" fill="none" style="flex-shrink:0;margin-top:-1px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.8))">
       <defs>
         <linearGradient id="cbGrenadeBody" x1="12" y1="16" x2="36" y2="48" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#ff5338"/>
@@ -993,22 +994,17 @@ header.top::before {
           <stop offset="100%" stop-color="#f59e0b"/>
         </linearGradient>
       </defs>
-      <!-- Верхний запал с белым бликом -->
       <path d="M18 4h11l2 5H17l1-5z" fill="#e8432e"/>
       <path d="M20 5h7v2h-7z" fill="#ffffff" opacity="0.85"/>
       <rect x="20" y="9" width="8" height="3.5" fill="#9ca3af"/>
-      <!-- Рычаг-скоба слева как на логотипе -->
       <path d="M18 7C10 7 6 12 6 20v17h4.2V20c0-5 2.5-8 7.8-8V7z" fill="#ff5338"/>
-      <!-- Корпус лимонки -->
       <rect x="13" y="13" width="23" height="35" rx="11.5" fill="url(#cbGrenadeBody)"/>
-      <!-- Сетка сегментов (3 колонки, 3 ряда) -->
       <path d="M13 24h23M13 36h23M20.5 13v35M28.5 13v35" stroke="#181b24" stroke-width="2.4"/>
-      <!-- Светлый блик снизу корпуса -->
       <path d="M17 44c2.5 2.5 6.5 3 10 2" stroke="#fde047" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
     </svg>
-    <span>BATTLE</span>
+    <span style="color:#ffffff !important">BATTLE</span>
   </div>
-  <span style="font-family:'Montserrat',sans-serif;font-size:8px;font-weight:800;letter-spacing:2.4px;color:#ffffff;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,0.9)">У НАС ВЫИГРЫВАЮТ</span>
+  <span style="font-family:'Montserrat',sans-serif;font-size:6.8px;font-weight:800;letter-spacing:1.8px;color:#ffffff !important;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,0.9)">У НАС ВЫИГРЫВАЮТ</span>
 </div></div><nav id="nav"><button data-page="cases" class="active">Кейсы</button><button data-page="battle">Битвы</button><button data-page="inventory">Инвентарь</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button></nav><button id="authAccount" class="auth-account" type="button" hidden></button><button class="menu-btn" onclick="togglePlayerMenu()">☰</button><div class="online online-header" aria-label="Сейчас на сайте"><span class="online-people" aria-hidden="true"><i></i><i></i><i></i></span><span class="online-sparkle" aria-hidden="true">✦</span><span class="online-count" id="onlineCount" aria-live="polite">—</span><span class="balance-state" id="balance" hidden>1 000</span></div></header>
 <div id="playerMenuBackdrop" class="player-menu-backdrop" onclick="closePlayerMenu()"></div>
 <aside id="playerMenu" class="player-menu" aria-hidden="true"><div class="player-card"><div class="player-avatar" id="playerAvatar" onclick="openPlayerInventory()" style="cursor:pointer">森</div><div class="player-greeting" onclick="openPlayerInventory()" style="cursor:pointer"><div>Привет, <strong id="playerMenuName">Игрок</strong></div><div class="player-money">На счёте: <b id="playerMenuBalance">0 ★</b></div></div><span class="player-wallet" onclick="event.stopPropagation();if(typeof closePlayerMenu==='function')closePlayerMenu();if(window.openPgWallet)window.openPgWalletDirect('deposit');" title="Пополнить / Вывести звёзды"><svg viewBox="0 0 64 64"><path d="M8 19 43 8l12 10v35H8zM8 19h35v34H8zM43 26h15v18H43a8 8 0 0 1 0-18Z" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="47" cy="35" r="2.5" fill="currentColor"/></svg></span></div><div class="player-menu-links">
