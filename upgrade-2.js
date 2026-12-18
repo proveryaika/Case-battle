@@ -210,36 +210,37 @@
     const btn = document.getElementById('cbUpgBtn');
     if (btn) btn.disabled = true;
 
-    // Списываем ставку
     if (invItem) window.state.items = window.state.items.filter(x => x.id !== invItem.id);
     if (addBalance > 0) window.state.balance = Math.max(0, (Number(window.state.balance) || 0) - addBalance);
     const fmtBal = Math.floor(Number(window.state.balance) || 0).toLocaleString('ru-RU') + ' ★';
-    const b1 = document.getElementById('balance'), b2 = document.getElementById('invBalance');
-    if (b1) b1.textContent = fmtBal; if (b2) b2.textContent = fmtBal;
+    ['balance', 'invBalance', 'playerMenuBalance'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = fmtBal;
+    });
 
     const winDeg = (chance / 100) * 360;
-    const isWin = (Math.random() * 100) < chance;
+    const wantWin = (Math.random() * 100) < chance;
 
-    let stopDeg;
-    if (isWin) {
-      const pad = Math.min(3, winDeg * 0.15);
-      stopDeg = pad + Math.random() * Math.max(0.5, winDeg - pad * 2);
+    let targetDeg;
+    if (wantWin) {
+      const margin = Math.min(4, winDeg * 0.18);
+      targetDeg = margin + Math.random() * Math.max(0.5, winDeg - margin * 2);
     } else {
       const loseSpan = Math.max(1, 360 - winDeg);
-      const pad = Math.min(4, loseSpan * 0.1);
-      stopDeg = winDeg + pad + Math.random() * Math.max(1, loseSpan - pad * 2);
+      const margin = Math.min(5, loseSpan * 0.12);
+      targetDeg = winDeg + margin + Math.random() * Math.max(1, loseSpan - margin * 2);
     }
-    stopDeg = ((stopDeg % 360) + 360) % 360;
-    const finalAngle = 360 * 6 + stopDeg;
+    targetDeg = ((targetDeg % 360) + 360) % 360;
+    const totalRotate = 360 * 6 + targetDeg;
 
     const needle = document.getElementById('cbUpgNeedle');
     const ring = document.getElementById('cbUpgRing');
     if (needle) {
       needle.style.transition = 'none';
       needle.style.transform = 'rotate(0deg)';
-      needle.getBoundingClientRect();
-      needle.style.transition = 'transform 4.4s cubic-bezier(0.08, 0.82, 0.14, 1)';
-      needle.style.transform = `rotate(${finalAngle}deg)`;
+      void needle.offsetWidth;
+      needle.style.transition = 'transform 4.2s cubic-bezier(0.08, 0.82, 0.14, 1)';
+      needle.style.transform = 'rotate(' + totalRotate + 'deg)';
     }
 
     let ticks = 0;
@@ -252,21 +253,35 @@
 
     setTimeout(() => {
       upgSpinning = false;
+      let actualDeg = targetDeg;
+      if (needle) {
+        const tr = getComputedStyle(needle).transform;
+        if (tr && tr !== 'none') {
+          const vals = tr.split('(')[1].split(')')[0].split(',');
+          const a = parseFloat(vals[0]), b = parseFloat(vals[1]);
+          actualDeg = ((Math.atan2(b, a) * (180 / Math.PI)) % 360 + 360) % 360;
+        }
+      }
+      const isWin = actualDeg > 0 && actualDeg <= winDeg;
+
       playResult(isWin);
-      if (ring) ring.classList.add(isWin ? 'is-win' : 'is-lose');
+      if (ring) {
+        ring.classList.remove('is-win', 'is-lose');
+        ring.classList.add(isWin ? 'is-win' : 'is-lose');
+      }
       if (isWin) {
         const wonObj = { ...selTarget, id: Date.now() + Math.random() };
         window.state.items.unshift(wonObj);
         selInvId = wonObj.id;
-        if (typeof window.showToast === 'function') window.showToast('УСПЕХ! Вы получили ' + selTarget.name);
+        if (typeof window.showToast === 'function') window.showToast('ПОБЕДА! Вы получили ' + selTarget.name);
       } else {
         selInvId = null;
-        if (typeof window.showToast === 'function') window.showToast('Не повезло! Попробуйте ещё раз.');
+        if (typeof window.showToast === 'function') window.showToast('ПРОИГРЫШ! Стрелка остановилась на сером.');
       }
       addBalance = 0;
       try { if (typeof window.save === 'function') window.save(); } catch (e) {}
       try { if (typeof window.renderInventory === 'function') window.renderInventory(); } catch (e) {}
-      setTimeout(() => window.renderUpgrade(), 1100);
-    }, 4500);
+      setTimeout(() => window.renderUpgrade(), 1600);
+    }, 4350);
   };
 })();
