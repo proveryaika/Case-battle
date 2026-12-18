@@ -961,12 +961,9 @@ header.top { position: relative !important; }
 header.top::before {
   content: "";
   position: absolute;
-  top: 0; left: -16px; right: -16px; height: 26px;
-  pointer-events: none; z-index: 5;
-  background-repeat: repeat-x;
-  background-position: top center;
-  background-size: auto 24px;
-  background-image: url("./cb-garland.svg?v=1");
+  top: 0; left: -14px; right: -14px; height: 22px;
+  pointer-events: none; z-index: 6;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='320' height='22' viewBox='0 0 320 22'%3E%3Cpath d='M0 3 Q80 15 160 4 T320 5' stroke='%2314532d' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3Cpath d='M0 3 Q80 14 160 4 T320 5' stroke='%2316a34a' stroke-width='4' stroke-dasharray='5 4' fill='none'/%3E%3Ccircle cx='35' cy='9' r='2.8' fill='%23ef4444'/%3E%3Ccircle cx='95' cy='12' r='2.8' fill='%23facc15'/%3E%3Ccircle cx='160' cy='7' r='2.8' fill='%2338bdf8'/%3E%3Ccircle cx='225' cy='12' r='2.8' fill='%23f97316'/%3E%3Ccircle cx='285' cy='8' r='2.8' fill='%23a855f7'/%3E%3C/svg%3E") repeat-x top center / 320px 22px;
 }
 </style>
 </head><body class="auth-required"><div id="authGate" style="display:none!important" class="auth-gate">
@@ -985,7 +982,7 @@ header.top::before {
   </div>
 </div><div class="app">
 <header class="top"><div class="logo" role="button" tabindex="0" aria-label="Перейти к кейсам" title="На главную — к кейсам" onclick="goToCases()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToCases()}"><div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1">
-      <div style="display:flex;align-items:center;gap:4px;font-weight:900;font-size:21px;letter-spacing:.4px;color:#fff">
+      <div style="display:flex;align-items:center;gap:4px;font-weight:900;font-size:21px;color:#fff">
         <span>CASE</span>
         <svg width="24" height="28" viewBox="0 0 36 42" fill="none"><path d="M14 2h8v4h-8zM16 6h4v3h-4z" fill="#e54b35"/><path d="M22 4c4 0 7 2 8 6l-3 1c-.6-2.5-2.4-4-5-4V4z" fill="#e54b35"/><circle cx="28" cy="11" r="2.3" stroke="#e54b35" stroke-width="1.8"/><rect x="8" y="10" width="20" height="28" rx="9" fill="#e54b35"/><path d="M8 19h20M8 28h20M18 10v28" stroke="#181c24" stroke-width="2.2"/></svg>
         <span>BATTLE</span>
