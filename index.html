@@ -1025,7 +1025,7 @@ function closePlayerMenu(){document.getElementById('playerMenu')?.classList.remo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerMenu()});
 document.querySelectorAll('[data-menu-page]').forEach(b=>b.addEventListener('click',()=>{closePlayerMenu();const target=document.querySelector('[data-page="'+b.dataset.menuPage+'"]');if(target)target.click()}));
 </script>
-<script src="case-open-1to1.js?v=2"></script><script src="real-covers.js?v=4"></script><script src="catalog.js?v=23c05b2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=12"></script>
+<script src="case-open-1to1.js?v=3"></script><script src="real-covers.js?v=4"></script><script src="catalog.js?v=23c05b2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=12"></script>
 <script>
 (async function bootCaseBattle(){
 const cases=await window.caseBattleCatalogReady;
@@ -1123,7 +1123,7 @@ function sellCaseWins(){
   try{save()}catch(e){}
   try{renderInventory()}catch(e){}
   const result = document.getElementById('cbOpenResult');
-  if(result) result.innerHTML = '<div class="cb-result-label">✅ ПРОДАНО ЗА '+fmt(total)+' ₽</div><div class="cb-result-actions"><button type="button" onclick="openCaseAgain()">↻ ОТКРЫТЬ ЕЩЁ РАЗ</button></div>';
+  if(result) result.innerHTML = '<div class="cb-result-label">✅ ПРОДАНО ЗА '+fmt(total)+' ₽</div><div class="cb-result-actions"><button type="button" data-open-again="1">↻ ОТКРЫТЬ ЕЩЁ РАЗ</button></div>';
 }
 function openCase(name, quick=false){
   const c = cases.find(x=>x.name===name);
@@ -1196,7 +1196,7 @@ function openCase(name, quick=false){
     });
     const saleSum = won.reduce((s,x)=>s+(Number(x.value)||0),0);
     if(result){
-      result.innerHTML = '<div class="cb-won-grid">'+won.map(x=>'<div class="cb-won-card" style="--rarity:'+x.color+'">'+(x.image?'<img src="'+x.image+'" alt="">':'')+'<b>'+escHtml(x.name)+'</b><div style="color:#f3b16a;font-weight:900;margin-top:4px">'+fmt(x.value)+' ₽</div></div>').join('')+'</div><div class="cb-result-actions"><button type="button" class="sell-win" onclick="sellCaseWins()">ПРОДАТЬ ЗА '+fmt(saleSum)+' ₽</button><button type="button" onclick="openCaseAgain()">↻ ЕЩЁ РАЗ</button></div>';
+      result.innerHTML = '<div class="cb-won-grid">'+won.map(x=>'<div class="cb-won-card" style="--rarity:'+x.color+'">'+(x.image?'<img src="'+x.image+'" alt="">':'')+'<b>'+escHtml(x.name)+'</b><div style="color:#f3b16a;font-weight:900;margin-top:4px">'+fmt(x.value)+' ₽</div></div>').join('')+'</div><div class="cb-result-actions"><button type="button" class="sell-win" onclick="sellCaseWins()">ПРОДАТЬ ЗА '+fmt(saleSum)+' ₽</button><button type="button" data-open-again="1">↻ ЕЩЁ РАЗ</button></div>';
     }
     try{save()}catch(e){}
     try{renderInventory()}catch(e){}

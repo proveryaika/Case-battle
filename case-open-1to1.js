@@ -52,3 +52,54 @@ window.renderCaseDetail = function(c) {
     </div>
   `;
 };
+
+// Глобальный перехватчик кликов для страницы открытия кейса (работает независимо от замыканий)
+document.addEventListener('click', function(e) {
+  // 1. Кнопка "Назад к кейсам"
+  if (e.target.closest('.detail-back')) {
+    e.preventDefault();
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'cases'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  // 2. Выбор количества (×1 - ×5)
+  const qtyBtn = e.target.closest('.cb-qty button');
+  if (qtyBtn) {
+    e.preventDefault();
+    const num = parseInt(qtyBtn.textContent.replace(/\D/g, ''), 10) || 1;
+    window.detailQty = Math.max(1, Math.min(5, num));
+    const caseName = window.currentDetailCase;
+    const c = (window.CASE_CATALOG || []).find(x => x.name === caseName);
+    const body = document.getElementById('caseDetailBody');
+    if (c && body && window.renderCaseDetail) {
+      body.innerHTML = window.renderCaseDetail(c);
+    }
+    return;
+  }
+
+  // 3. Кнопки "ОТКРЫТЬ" и "БЫСТРО"
+  const openMain = e.target.closest('#cbOpenMain');
+  const openFast = e.target.closest('#cbOpenFast');
+  if (openMain || openFast) {
+    e.preventDefault();
+    if (typeof window.openCase === 'function' && window.currentDetailCase) {
+      window.openCase(window.currentDetailCase, !!openFast);
+    }
+    return;
+  }
+
+  // 4. Кнопка "Продать выигрыш"
+  if (e.target.closest('.sell-win')) {
+    e.preventDefault();
+    if (typeof window.sellCaseWins === 'function') window.sellCaseWins();
+    return;
+  }
+
+  // 5. Кнопка "Ещё раз"
+  if (e.target.closest('[data-open-again]')) {
+    e.preventDefault();
+    if (typeof window.openCaseAgain === 'function') window.openCaseAgain();
+    return;
+  }
+});
