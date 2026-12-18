@@ -65,9 +65,10 @@
   }
 
   function calcChance(stake, targetVal) {
-    if (stake <= 0 || targetVal <= 0 || stake >= targetVal) return 0;
-    const raw = (stake / targetVal) * 92;
-    return Math.min(80, Math.max(1, Number(raw.toFixed(2))));
+    if (stake <= 0 || targetVal <= 0 || stake >= targetVal * 0.8333) return 0;
+    const raw = (stake / targetVal) * 90;
+    if (raw < 1) return 0;
+    return Math.min(75, Number(raw.toFixed(2)));
   }
   window.renderUpgrade = function () {
     const root = document.getElementById('upgrade');
@@ -88,7 +89,7 @@
     const filteredInv = inv.filter(x => String(x.name || '').toLowerCase().includes(invQuery));
     let allSkins = getAllUniqueSkins();
     if (stake > 0) {
-      allSkins = allSkins.filter(s => s.value > stake * 1.08);
+      allSkins = allSkins.filter(s => s.value >= stake * 1.2);
       if (multFilter > 0) {
         const aim = stake * multFilter;
         allSkins = allSkins.filter(s => s.value >= aim * 0.75 && s.value <= aim * 1.35);
@@ -190,7 +191,7 @@
     const stake = (invItem ? Number(invItem.value) || 0 : 0) + addBalance;
     if (stake > 0) {
       const aim = stake * m;
-      const list = getAllUniqueSkins().filter(s => s.value > stake * 1.08);
+      const list = getAllUniqueSkins().filter(s => s.value >= stake * 1.2);
       if (list.length) {
         selTarget = list.reduce((best, cur) => Math.abs(cur.value - aim) < Math.abs(best.value - aim) ? cur : best, list[0]);
       }

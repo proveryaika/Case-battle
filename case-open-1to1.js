@@ -166,7 +166,19 @@
     })).filter(x => x.name);
     if (!pool.length) return;
     const sorted = pool.slice().sort((a, b) => a.value - b.value);
-    const weights = sorted.map((_, i) => 1 / Math.pow(i + 1, 1.55));
+    const targetEV = Math.max(1, Number(c.price) || 1) * 0.88;
+    let lo = 0.2, hi = 6.0, alpha = 1.6;
+    for (let step = 0; step < 26; step++) {
+      alpha = (lo + hi) / 2;
+      let wTotal = 0, evTotal = 0;
+      for (let i = 0; i < sorted.length; i++) {
+        const w = 1 / Math.pow(Math.max(1, sorted[i].value), alpha);
+        wTotal += w;
+        evTotal += w * sorted[i].value;
+      }
+      if ((evTotal / wTotal) > targetEV) lo = alpha; else hi = alpha;
+    }
+    const weights = sorted.map(it => 1 / Math.pow(Math.max(1, it.value), alpha));
     const wSum = weights.reduce((a, b) => a + b, 0);
     const pick = () => { let r = Math.random() * wSum; for (let i = 0; i < weights.length; i++) { if (r < weights[i]) return sorted[i]; r -= weights[i]; } return sorted[0]; };
     const won = Array.from({ length: qty }, pick).map((it, i) => ({ ...it, id: Date.now() + i + Math.random() }));
