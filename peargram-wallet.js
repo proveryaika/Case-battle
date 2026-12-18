@@ -209,4 +209,32 @@
   }
   document.addEventListener('DOMContentLoaded', enforceAdminAccess);
   setInterval(enforceAdminAccess, 1000);
+
+  document.addEventListener('click', function(e) {
+    const wIcon = e.target.closest('.player-wallet, #playerMenuBalance, .player-money');
+    if (wIcon) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof window.closePlayerMenu === 'function') window.closePlayerMenu();
+      window.openPgWallet('deposit');
+    }
+  }, true);
+
+  function syncPlayerMenuProfile() {
+    const u = window.PG_USER;
+    const nameEl = document.getElementById('playerMenuName');
+    if (nameEl && u) nameEl.textContent = u.username || u.first_name || 'Игрок';
+    const balEl = document.getElementById('playerMenuBalance');
+    if (balEl && window.state) {
+      balEl.textContent = Math.floor(Number(window.state.balance) || 0).toLocaleString('ru-RU') + ' ★';
+    }
+    const isOwner = Boolean(window.PG_IS_OWNER);
+    document.querySelectorAll('.player-social a, .player-social button, [data-page="admin"], #navAdmin, #dockAdmin, .admin-btn, [href="#admin"]').forEach(el => {
+      if (el.textContent && el.textContent.toUpperCase().includes('ADMIN')) {
+        el.style.display = isOwner ? '' : 'none';
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', syncPlayerMenuProfile);
+  setInterval(syncPlayerMenuProfile, 800);
 })();

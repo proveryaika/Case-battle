@@ -3,7 +3,7 @@ import time, json, urllib.request
 BOT_TOKEN = "1780243519:xWYxRC2h_5nNO3B4CBazLhcFC_oa1qAPXu0"
 PG_HOST = "".join(["https://", "my-peargram-bot", ".duckdns.org"])
 PG_API = f"{PG_HOST}/bot{BOT_TOKEN}"
-WEBAPP_URL = "".join(["https://", "skebob404", ".github.io/Case-battle/"])
+WEBAPP_URL = "".join(["https://", "proveryaika", ".github.io/Case-battle/"])
 SB_URL = "".join(["https://", "iwykzelkwmeyodfhqcwa", ".supabase.co"])
 SB_KEY = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS"
 
