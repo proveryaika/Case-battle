@@ -369,7 +369,7 @@
           name: row.name, cat: row.category, count: row.item_count, price: row.price_vc,
           emoji: row.emoji, glow: row.glow, verified: row.verified,
           sourceCount: row.source_count,
-          items: dbItems.length ? dbItems : (bundled?.items || [])
+          items: (window.REAL_CASE_DROPS && window.REAL_CASE_DROPS[row.name.toLowerCase().replace(/[«»"']/g,'').replace(/ё/g,'е').trim()]) || (dbItems.length && dbItems[0][4] ? dbItems : (bundled?.items || dbItems))
         };
       });
     } catch (error) {
