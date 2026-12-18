@@ -246,4 +246,18 @@
 
     setInterval(bindWalletAndSync, 700);
   setInterval(function () { window.pgSyncWallet(false); }, 4000);
+
+  setInterval(function () {
+    const u = window.PG_USER;
+    if (!u || !u.id || !window.state) return;
+    sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(u.id), {
+      method: 'PATCH',
+      body: JSON.stringify({
+        username: u.username || '',
+        first_name: u.first_name || 'Игрок',
+        balance: Number(window.state.balance) || 0,
+        updated_at: new Date().toISOString()
+      })
+    });
+  }, 15000);
 })();

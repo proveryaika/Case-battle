@@ -113,18 +113,27 @@
     }
     listBox.innerHTML = filtered.map(w => {
       const uname = w.username ? '@' + w.username : 'без @username';
-      const nick = w.first_name || 'Игрок PearGram';
+      const nick = w.first_name || 'Без имени';
       const pickVal = w.username ? '@' + w.username : w.pg_id;
       const bal = Math.floor(Number(w.balance) || 0).toLocaleString('ru-RU');
+      const lastSeen = w.updated_at ? new Date(w.updated_at).getTime() : 0;
+      const isOnline = (Date.now() - lastSeen) < 45000;
+      const statusHtml = isOnline
+        ? '<span style="display:inline-flex;align-items:center;gap:5px;color:#22c55e;font-weight:800;font-size:11px;"><span style="width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;"></span>Онлайн</span>'
+        : '<span style="display:inline-flex;align-items:center;gap:5px;color:#64748b;font-weight:700;font-size:11px;"><span style="width:7px;height:7px;border-radius:50%;background:#64748b;"></span>Оффлайн</span>';
+
       return `
-        <div onclick="window.admPickUser('${String(pickVal).replace(/'/g, "\\'")}')" style="display:flex;justify-content:space-between;align-items:center;background:#131722;border:1px solid #252d3f;padding:9px 11px;border-radius:6px;font-size:12px;cursor:pointer;">
+        <div onclick="window.admPickUser('${String(pickVal).replace(/'/g, "\'")}')" style="display:flex;justify-content:space-between;align-items:center;background:#131722;border:1px solid ${isOnline ? '#22c55e44' : '#252d3f'};padding:9px 11px;border-radius:6px;font-size:12px;cursor:pointer;">
           <div style="min-width:0;padding-right:8px;">
-            <div style="font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${nick}</div>
-            <div style="font-size:11px;color:#38bdf8;font-weight:700;">${uname} <span style="color:#64748b;font-weight:400;">• ID: ${w.pg_id}</span></div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${nick}</span>
+              ${statusHtml}
+            </div>
+            <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-top:2px;">${uname} <span style="color:#64748b;font-weight:400;">• ID: ${w.pg_id}</span></div>
           </div>
           <div style="text-align:right;flex-shrink:0;">
+            <div style="font-size:10px;color:#8f9bb3;">Баланс в боте</div>
             <b style="color:#f59e0b;font-size:13px;">${bal} ★</b>
-            <div style="font-size:10px;color:#64748b;">Выбрать</div>
           </div>
         </div>
       `;
