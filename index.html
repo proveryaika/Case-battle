@@ -1023,7 +1023,7 @@ document.addEventListener('click', function(e) {
   <span style="font-family:'Montserrat',sans-serif;font-size:6.8px;font-weight:800;letter-spacing:1.8px;color:#ffffff !important;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,0.9)">У НАС ВЫИГРЫВАЮТ</span>
 </div></div><nav id="nav"><button data-page="cases" class="active">Кейсы</button><button data-page="battle">Битвы</button><button data-page="inventory">Инвентарь</button><button data-page="upgrade">Апгрейд</button><button data-page="contracts">Контракты</button></nav><button id="authAccount" class="auth-account" type="button" hidden></button><button class="menu-btn" onclick="togglePlayerMenu()">☰</button><div class="online online-header" aria-label="Сейчас на сайте"><span class="online-people" aria-hidden="true"><i></i><i></i><i></i></span><span class="online-sparkle" aria-hidden="true">✦</span><span class="online-count" id="onlineCount" aria-live="polite">—</span><span class="balance-state" id="balance" hidden>1 000</span></div></header>
 <div id="playerMenuBackdrop" class="player-menu-backdrop" onclick="closePlayerMenu()"></div>
-<aside id="playerMenu" class="player-menu" aria-hidden="true"><div class="player-card"><div class="player-avatar" id="playerAvatar" onclick="openPlayerInventory()" style="cursor:pointer">森</div><div class="player-greeting" onclick="openPlayerInventory()" style="cursor:pointer"><div>Привет, <strong id="playerMenuName">Игрок</strong></div><div class="player-money">На счёте: <b id="playerMenuBalance">0 ★</b></div></div><button type="button" id="pgWalletTrigger" class="player-wallet" style="background:transparent;border:0;padding:0;cursor:pointer;position:relative;z-index:20;" onpointerdown="event.stopPropagation();" onclick="event.preventDefault();event.stopPropagation();if(typeof closePlayerMenu===\'function\')closePlayerMenu();if(window.openPgWallet)window.openPgWallet(\'deposit\');"><svg viewBox="0 0 64 64"><path d="M8 19 43 8l12 10v35H8zM8 19h35v34H8zM43 26h15v18H43a8 8 0 0 1 0-18Z" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="47" cy="35" r="2.5" fill="currentColor"/></svg></button></div><div class="player-menu-links">
+<aside id="playerMenu" class="player-menu" aria-hidden="true"><div class="player-card"><div class="player-avatar" id="playerAvatar" onclick="openPlayerInventory()" style="cursor:pointer">森</div><div class="player-greeting" onclick="openPlayerInventory()" style="cursor:pointer"><div>Привет, <strong id="playerMenuName">Игрок</strong></div><div class="player-money">На счёте: <b id="playerMenuBalance">0 ★</b></div></div></div><button type="button" id="pgDepWithBtn" onclick="window.openStarsModal('deposit')" style="width:100%;margin-top:10px;height:40px;border-radius:6px;border:1px solid #ff7d59;background:linear-gradient(180deg,#eb643f 0%,#d44d28 100%);color:#fff;font-size:12px;font-weight:900;letter-spacing:0.5px;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 14px rgba(235,100,63,0.35);">Пополнение / Вывод</button><div class="player-menu-links">
 <button type="button" data-menu-page="upgrade"><span><svg viewBox="0 0 44 44"><path d="m8 16 14-12 14 12-5 5-9-8-9 8z" fill="#77718d"/><path d="m8 27 14-12 14 12-5 5-9-8-9 8z" fill="#ef8c55"/><path d="m8 38 14-12 14 12-5 5-9-8-9 8z" fill="#77718d"/></svg></span> Апгрейд</button>
 <button type="button" data-menu-page="contracts"><span><svg viewBox="0 0 44 44"><path d="M8 4h22l7 7v25H8zM29 4v8h8" fill="none" stroke="#8981a7" stroke-width="3"/><path d="M14 17h15M14 23h12M14 29h9" stroke="#ed8b58" stroke-width="3"/><path d="m27 30 9-9 4 4-9 9-6 2z" fill="none" stroke="#8981a7" stroke-width="3"/></svg></span> Контракты</button>
 <button type="button" data-menu-page="cases"><span><svg viewBox="0 0 44 44"><path d="M4 17h36v22H4zM2 13h40v7H2zM22 13v26" fill="none" stroke="#8981a7" stroke-width="3"/><path d="M22 13C8 13 9 2 16 4c4 1 6 6 6 9Zm0 0c14 0 13-11 6-9-4 1-6 6-6 9Z" fill="none" stroke="#ed8b58" stroke-width="3"/></svg></span> Розыгрыши</button>
@@ -1446,6 +1446,54 @@ window.handleWalletClick = function(e) {
   if (typeof window.openPgWallet === 'function') {
     window.openPgWallet('deposit');
   }
+};
+</script>
+
+<div id="starsModalBack" style="display:none;position:fixed;inset:0;z-index:9999999;background:rgba(8,11,18,0.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:14px;" onclick="if(event.target===this)this.style.display='none'">
+  <div id="starsModalBox" style="width:100%;max-width:430px;background:#161b26;border:1px solid #2b3447;border-radius:10px;padding:18px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.8);"></div>
+</div>
+<script>
+window.openStarsModal = function(tab) {
+  if (typeof closePlayerMenu === 'function') closePlayerMenu();
+  const back = document.getElementById('starsModalBack');
+  const box = document.getElementById('starsModalBox');
+  if (!back || !box) return;
+
+  const u = window.PG_USER || { id: 'local', username: '' };
+  const bal = Math.floor(Number((window.state && window.state.balance) || document.getElementById('balance')?.textContent?.replace(/\D/g,'')) || 0);
+  const maxRings = Math.floor(bal / 85);
+  const isDep = (tab !== 'withdraw');
+
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <h2 style="margin:0;font-size:17px;font-weight:900;text-transform:uppercase;">Пополнение / Вывод ★</h2>
+      <button type="button" onclick="document.getElementById('starsModalBack').style.display='none'" style="background:#222938;border:1px solid #343f56;color:#cbd5e1;width:30px;height:30px;border-radius:6px;cursor:pointer;font-weight:800;">✕</button>
+    </div>
+    <div style="font-size:12px;color:#f59e0b;font-weight:700;margin-bottom:12px;">Баланс: ${bal.toLocaleString('ru-RU')} ★</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+      <button type="button" onclick="window.openStarsModal('deposit')" style="height:38px;border-radius:6px;border:1px solid ${isDep?'#ff7d59':'#2c3548'};background:${isDep?'#e85d38':'#1b212e'};color:${isDep?'#fff':'#8f9bb3'};font-size:12px;font-weight:800;cursor:pointer;text-transform:uppercase;">Пополнить ★</button>
+      <button type="button" onclick="window.openStarsModal('withdraw')" style="height:38px;border-radius:6px;border:1px solid ${!isDep?'#ff7d59':'#2c3548'};background:${!isDep?'#e85d38':'#1b212e'};color:${!isDep?'#fff':'#8f9bb3'};font-size:12px;font-weight:800;cursor:pointer;text-transform:uppercase;">Вывести ★</button>
+    </div>
+    ${isDep ? `
+      <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:14px;margin-bottom:12px;">
+        <div style="font-size:12px;color:#cbd5e1;line-height:1.45;">1. Отправьте подарок <b>Кольцо (100 ★)</b> на официальный аккаунт владельца в PearGram:</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#131722;border:1px solid #2e384d;border-radius:6px;padding:10px 12px;margin:10px 0;">
+          <b style="font-size:15px;color:#f59e0b;">@anonim</b>
+          <button type="button" onclick="navigator.clipboard?.writeText('@anonim');window.showToast&&window.showToast('Скопировано: @anonim')" style="background:#263044;border:1px solid #3a4763;color:#fff;padding:6px 12px;border-radius:5px;font-size:12px;font-weight:800;cursor:pointer;">Копировать</button>
+        </div>
+        <div style="font-size:12px;color:#94a3b8;line-height:1.45;">2. После автоматической продажи подарка ботом на ваш баланс поступит <b>85 ★</b> за каждое кольцо.</div>
+      </div>
+      <button type="button" onclick="if(window.pgCheckDeposit)window.pgCheckDeposit();else window.openStarsModal('deposit');" style="width:100%;height:42px;border-radius:6px;border:1px solid #ff7d59;background:linear-gradient(180deg,#eb643f 0%,#d44d28 100%);color:#fff;font-size:13px;font-weight:900;text-transform:uppercase;cursor:pointer;">Проверить пополнение</button>
+    ` : `
+      <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:14px;margin-bottom:12px;">
+        <div style="font-size:12px;color:#94a3b8;line-height:1.45;">Курс: <b>1 кольцо = 85 ★</b> • Комиссия: <b>20%</b> (удерживается в кольцах).<br>Доступно по балансу: <b>${maxRings} колец</b> • Лимит: <b>30.000 ★ / 24 ч</b>.</div>
+        <input type="number" id="pgWithdrawRings" min="2" max="300" placeholder="Количество колец (от 2 до 300)" oninput="const r=Math.floor(Number(this.value)||0);const n=Math.floor(r*0.8);document.getElementById('pgCalcOut').innerHTML=r<2?'Минимум 2 кольца':'Списание: <b>'+(r*85)+' ★</b> • Комиссия 20%: <b>-'+(r-n)+' кол.</b><br>Придёт на аккаунт: <b style=color:#22c55e>'+n+' колец ('+(n*100)+' ★)</b>'" style="width:100%;height:42px;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:0 12px;font-size:14px;font-weight:800;margin:10px 0 8px;box-sizing:border-box;">
+        <div id="pgCalcOut" style="font-size:12px;color:#cbd5e1;">Минимум 2 кольца (с учётом комиссии 20%)</div>
+      </div>
+      <button type="button" onclick="if(window.pgSubmitWithdraw)window.pgSubmitWithdraw();" style="width:100%;height:42px;border-radius:6px;border:1px solid #ff7d59;background:linear-gradient(180deg,#eb643f 0%,#d44d28 100%);color:#fff;font-size:13px;font-weight:900;text-transform:uppercase;cursor:pointer;">Вывести кольца</button>
+    `}
+  `;
+  back.style.display = 'flex';
 };
 </script>
 </body></html>
