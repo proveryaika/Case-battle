@@ -1438,4 +1438,14 @@ window.addEventListener('pointerdown', function(e) {
   }
 }, true);
 </script>
+
+<script>
+window.handleWalletClick = function(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  if (typeof closePlayerMenu === 'function') closePlayerMenu();
+  if (typeof window.openPgWallet === 'function') {
+    window.openPgWallet('deposit');
+  }
+};
+</script>
 </body></html>
