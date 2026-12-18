@@ -23,15 +23,21 @@
 
   function checkIsOwner() {
     const u = extractPgUser();
-    if (!u) return false;
-    window.PG_USER = {
-      id: String(u.id || ''),
-      username: String(u.username || '').replace(/^@/, ''),
-      first_name: u.first_name || 'Владелец'
-    };
-    const uname = window.PG_USER.username.toLowerCase();
-    const uid = window.PG_USER.id;
-    const ok = (uname === OWNER_USER) || (uid === OWNER_ID);
+    if (u && (u.id || u.username)) {
+      window.PG_USER = {
+        id: String(u.id || ''),
+        username: String(u.username || '').replace(/^@/, ''),
+        first_name: u.first_name || 'Владелец'
+      };
+      const uname = window.PG_USER.username.toLowerCase();
+      const uid = window.PG_USER.id;
+      if (uname === OWNER_USER || uid === OWNER_ID) {
+        try { localStorage.setItem('pg_owner_verified', '1'); } catch (e) {}
+      }
+    }
+    const cached = (function(){ try { return localStorage.getItem('pg_owner_verified') === '1'; } catch(e) { return false; } })();
+    const curU = window.PG_USER || {};
+    const ok = cached || (String(curU.username || '').toLowerCase() === OWNER_USER) || (String(curU.id || '') === OWNER_ID);
     window.PG_IS_OWNER = ok;
     return ok;
   }

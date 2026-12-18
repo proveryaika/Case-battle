@@ -1538,53 +1538,6 @@ setInterval(async function() {
 </script>
 
 <script>
-(function() {
-  function isOwnerAccount() {
-    const u = window.PG_USER || {};
-    const uname = String(u.username || '').replace(/^@/, '').toLowerCase();
-    const uid = String(u.id || '');
-    return uname === 'anonim' || uid === '1780243353';
-  }
-
-  function lockAdminStrictly() {
-    const allowed = isOwnerAccount();
-    document.querySelectorAll('button, a, div, span').forEach(el => {
-      if (el.children.length === 0 && el.textContent.trim().toUpperCase() === 'ADMIN') {
-        const target = el.closest('button, a, .admin-fab, .admin-btn') || el;
-        if (!allowed) {
-          target.style.setProperty('display', 'none', 'important');
-          target.setAttribute('hidden', 'true');
-        } else {
-          target.style.removeProperty('display');
-          target.removeAttribute('hidden');
-        }
-      }
-    });
-    const adminSec = document.getElementById('admin');
-    if (adminSec && !allowed) {
-      adminSec.style.setProperty('display', 'none', 'important');
-    }
-  }
-
-  document.addEventListener('change', function(e) {
-    if (e.target && e.target.id === 'caseSort') {
-      if (typeof window.renderCases === 'function') window.renderCases();
-    }
-  });
-
-  document.addEventListener('DOMContentLoaded', function() {
-    const sortEl = document.getElementById('caseSort');
-    if (sortEl) {
-      sortEl.onchange = function() {
-        if (typeof window.renderCases === 'function') window.renderCases();
-      };
-    }
-    lockAdminStrictly();
-  });
-  setInterval(lockAdminStrictly, 500);
-})();
-</script>
-<script>
 window.addEventListener('load', function() {
   if (!document.querySelector('.page.active')) {
     const c = document.getElementById('cases');
@@ -1593,5 +1546,5 @@ window.addEventListener('load', function() {
   if (typeof window.renderCases === 'function') window.renderCases();
 });
 </script>
-<script src="owner-admin.js?v=1"></script>
+<script src="owner-admin.js?v=2"></script>
 </body></html>

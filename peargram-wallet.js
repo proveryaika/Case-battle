@@ -238,18 +238,6 @@
       }, true);
     }
 
-    const isOwner = Boolean(window.PG_IS_OWNER);
-    document.querySelectorAll('.player-social a, .player-social button, [data-page="admin"], #navAdmin, #dockAdmin, .admin-btn, [href="#admin"]').forEach(el => {
-      if ((el.textContent && el.textContent.toUpperCase().includes('ADMIN')) || el.id === 'navAdmin' || el.id === 'dockAdmin' || el.dataset.page === 'admin') {
-        el.style.display = isOwner ? '' : 'none';
-      }
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', function () {
-    bindWalletAndSync();
-    window.pgSyncWallet(false);
-  });
-  setInterval(bindWalletAndSync, 700);
+    setInterval(bindWalletAndSync, 700);
   setInterval(function () { window.pgSyncWallet(false); }, 4000);
 })();
