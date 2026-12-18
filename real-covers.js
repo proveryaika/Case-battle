@@ -13,3 +13,4 @@ window.caseArtwork = function(c) {
   }
   return '';
 };
+if (typeof renderCases === 'function') renderCases();
