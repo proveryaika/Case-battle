@@ -1,0 +1,73 @@
+#upgrade .cb-upg-wrap { max-width: 1180px; margin: 0 auto; padding: 12px 0 32px; }
+#upgrade .cb-upg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+#upgrade .cb-upg-head h1 { margin: 0; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px; color: #fff; }
+#upgrade .cb-upg-rules { background: #1b202c; border: 1px solid #2d3548; color: #9aa6bf; padding: 7px 14px; border-radius: 5px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+#upgrade .cb-upg-stage {
+  display: grid; grid-template-columns: 1fr 310px 1fr; gap: 16px; align-items: center;
+  background: radial-gradient(circle at 50% 50%, rgba(24, 118, 185, 0.16) 0%, #151922 72%);
+  border: 1px solid #262d3d; border-radius: 8px; padding: 20px 18px; margin-bottom: 18px;
+}
+#upgrade .cb-upg-slot {
+  background: rgba(20, 24, 34, 0.85); border: 1px solid #2a3142; border-radius: 8px;
+  min-height: 250px; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; position: relative;
+}
+#upgrade .cb-upg-slot-lbl { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #7e8aa3; }
+#upgrade .cb-upg-slot-img { width: 170px; height: 115px; display: flex; align-items: center; justify-content: center; margin: 6px 0; }
+#upgrade .cb-upg-slot-img img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.65)); }
+#upgrade .cb-upg-slot-name { font-size: 13px; font-weight: 800; color: #fff; min-height: 32px; display: flex; align-items: center; justify-content: center; }
+#upgrade .cb-upg-slot-price { font-size: 14px; font-weight: 900; color: #f59e0b; }
+#upgrade .cb-upg-clear { position: absolute; top: 10px; right: 10px; background: #232938; border: 1px solid #353f54; color: #cbd5e1; width: 26px; height: 26px; border-radius: 4px; cursor: pointer; font-weight: 800; }
+#upgrade .cb-upg-center { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#upgrade .cb-upg-wheel-box { position: relative; width: 236px; height: 236px; display: flex; align-items: center; justify-content: center; }
+#upgrade .cb-upg-ring {
+  width: 224px; height: 224px; border-radius: 50%; position: relative;
+  background: conic-gradient(from 0deg, #f15a35 0deg, #f59e0b var(--deg, 0deg), #1e2534 var(--deg, 0deg), #1e2534 360deg);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 36px rgba(241, 90, 53, 0.22), inset 0 0 18px rgba(0,0,0,0.6);
+  transition: box-shadow 0.25s ease;
+}
+#upgrade .cb-upg-ring.is-win { box-shadow: 0 0 48px rgba(34, 197, 94, 0.65); }
+#upgrade .cb-upg-ring.is-lose { box-shadow: 0 0 48px rgba(239, 68, 68, 0.65); }
+#upgrade .cb-upg-inner {
+  width: 174px; height: 174px; border-radius: 50%; background: #141821; border: 2px solid #283042;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2;
+}
+#upgrade .cb-upg-pct { font-size: 30px; font-weight: 900; color: #fff; line-height: 1; }
+#upgrade .cb-upg-sub { font-size: 11px; font-weight: 700; color: #8592ad; text-transform: uppercase; margin-top: 5px; }
+#upgrade .cb-upg-needle-wrap { position: absolute; inset: 0; z-index: 5; pointer-events: none; will-change: transform; }
+#upgrade .cb-upg-needle {
+  position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 15px solid #fff;
+  filter: drop-shadow(0 0 8px #fff);
+}
+#upgrade .cb-upg-mults { display: flex; gap: 6px; }
+#upgrade .cb-upg-mults button { background: #1c2230; border: 1px solid #2f384c; color: #cbd5e1; padding: 6px 10px; border-radius: 4px; font-size: 12px; font-weight: 800; cursor: pointer; }
+#upgrade .cb-upg-mults button:hover { border-color: #f15a35; color: #fff; }
+#upgrade .cb-upg-go {
+  width: 220px; height: 44px; border-radius: 5px; border: 1px solid #ff7d59;
+  background: linear-gradient(180deg, #eb643f 0%, #d44d28 100%); color: #fff;
+  font-size: 14px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; cursor: pointer;
+}
+#upgrade .cb-upg-go:disabled { background: #232836; border-color: #32394a; color: #67728a; cursor: not-allowed; }
+#upgrade .cb-upg-bal-bar { width: 100%; background: #191e29; border: 1px solid #293142; border-radius: 6px; padding: 8px 12px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+#upgrade .cb-upg-bal-bar input[type=range] { flex: 1; min-width: 140px; accent-color: #f15a35; }
+#upgrade .cb-upg-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#upgrade .cb-upg-panel { background: #161a24; border: 1px solid #262d3d; border-radius: 8px; padding: 14px; }
+#upgrade .cb-upg-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+#upgrade .cb-upg-panel-head h3 { margin: 0; font-size: 14px; font-weight: 900; text-transform: uppercase; color: #fff; }
+#upgrade .cb-upg-search { background: #1d2230; border: 1px solid #2e3648; color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 12px; width: 150px; }
+#upgrade .cb-upg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
+#upgrade .cb-upg-card {
+  background: #1b202c; border: 1px solid #2a3244; border-bottom: 3px solid var(--rarity, #4b69ff);
+  border-radius: 6px; padding: 8px; text-align: center; cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease;
+}
+#upgrade .cb-upg-card:hover { transform: translateY(-2px); border-color: #4b5875; }
+#upgrade .cb-upg-card.is-selected { border-color: #f15a35; background: #26212c; box-shadow: 0 0 14px rgba(241, 90, 53, 0.3); }
+#upgrade .cb-upg-card img { width: 84px; height: 58px; object-fit: contain; margin: 4px auto; display: block; }
+#upgrade .cb-upg-card b { display: block; font-size: 11px; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#upgrade .cb-upg-card span { display: block; font-size: 11px; font-weight: 800; color: #f59e0b; margin-top: 2px; }
+@media (max-width: 860px) {
+  #upgrade .cb-upg-stage { grid-template-columns: 1fr; }
+  #upgrade .cb-upg-lists { grid-template-columns: 1fr; }
+}
