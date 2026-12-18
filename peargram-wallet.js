@@ -78,6 +78,12 @@
         if (Array.isArray(w.items) && !window.state.items?.length && w.items.length) {
           window.state.items = w.items;
         }
+        if ((u.username && w.username !== u.username) || (u.first_name && w.first_name !== u.first_name)) {
+          sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(w.pg_id), {
+            method: 'PATCH',
+            body: JSON.stringify({ username: u.username || w.username, first_name: u.first_name || w.first_name })
+          });
+        }
       } else {
         await sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(u.id), {
           method: 'PATCH',

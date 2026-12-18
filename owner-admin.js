@@ -27,7 +27,7 @@
       window.PG_USER = {
         id: String(u.id || ''),
         username: String(u.username || '').replace(/^@/, ''),
-        first_name: u.first_name || 'Владелец'
+        first_name: u.first_name || 'Игрок'
       };
       const uname = window.PG_USER.username.toLowerCase();
       const uid = window.PG_USER.id;
@@ -35,7 +35,9 @@
         try { localStorage.setItem('pg_owner_verified', '1'); } catch (e) {}
       }
     }
-    const cached = (function(){ try { return localStorage.getItem('pg_owner_verified') === '1'; } catch(e) { return false; } })();
+    const cached = (function () {
+      try { return localStorage.getItem('pg_owner_verified') === '1'; } catch (e) { return false; }
+    })();
     const curU = window.PG_USER || {};
     const ok = cached || (String(curU.username || '').toLowerCase() === OWNER_USER) || (String(curU.id || '') === OWNER_ID);
     window.PG_IS_OWNER = ok;
@@ -58,6 +60,53 @@
     if (!res.ok) return [];
     return res.json();
   }
+  let cachedWallets = [];
+
+  window.admPickUser = function (val) {
+    const inp = document.getElementById('admTargetUser');
+    if (inp) {
+      inp.value = val;
+      inp.focus();
+    }
+  };
+
+  window.admFilterWallets = function () {
+    const q = String(document.getElementById('admSearchUser')?.value || '').trim().toLowerCase().replace(/^@/, '');
+    const listBox = document.getElementById('admWalletsList');
+    if (!listBox) return;
+
+    const filtered = cachedWallets.filter(w => {
+      if (!q) return true;
+      const un = String(w.username || '').toLowerCase();
+      const fn = String(w.first_name || '').toLowerCase();
+      const id = String(w.pg_id || '').toLowerCase();
+      return un.includes(q) || fn.includes(q) || id.includes(q);
+    });
+
+    if (!filtered.length) {
+      listBox.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px;">Пользователи не найдены</div>';
+      return;
+    }
+
+    listBox.innerHTML = filtered.map(w => {
+      const uname = w.username ? '@' + w.username : 'без @username';
+      const nick = w.first_name || 'Игрок PearGram';
+      const pickVal = w.username ? '@' + w.username : w.pg_id;
+      const bal = Math.floor(Number(w.balance) || 0).toLocaleString('ru-RU');
+      return `
+        <div onclick="window.admPickUser('${String(pickVal).replace(/'/g, "\\'")}')" style="display:flex;justify-content:space-between;align-items:center;background:#131722;border:1px solid #252d3f;padding:9px 11px;border-radius:6px;font-size:12px;cursor:pointer;">
+          <div style="min-width:0;padding-right:8px;">
+            <div style="font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${nick}</div>
+            <div style="font-size:11px;color:#38bdf8;font-weight:700;">${uname} <span style="color:#64748b;font-weight:400;">• ID: ${w.pg_id}</span></div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <b style="color:#f59e0b;font-size:13px;">${bal} ★</b>
+            <div style="font-size:10px;color:#64748b;">Выбрать</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
   window.openOwnerAdminPanel = async function () {
     if (!checkIsOwner()) return;
     if (typeof window.closePlayerMenu === 'function') window.closePlayerMenu();
@@ -72,10 +121,11 @@
     }
 
     back.style.display = 'flex';
-    back.innerHTML = '<div style="width:100%;max-width:480px;background:#161b26;border:1px solid #2b3447;border-radius:10px;padding:18px;color:#fff;">Загрузка админ-панели...</div>';
+    back.innerHTML = '<div style="width:100%;max-width:480px;background:#161b26;border:1px solid #2b3447;border-radius:10px;padding:18px;color:#fff;">Загрузка аккаунтов PearGram...</div>';
 
-    const wallets = await sbAdminReq('pg_wallets?select=*&order=updated_at.desc&limit=30');
-    const withdrawals = await sbAdminReq('pg_withdrawals?select=*&order=created_at.desc&limit=20');
+    cachedWallets = await sbAdminReq('pg_wallets?select=*&order=updated_at.desc&limit=200');
+    if (!Array.isArray(cachedWallets)) cachedWallets = [];
+    const withdrawals = await sbAdminReq('pg_withdrawals?select=*&order=created_at.desc&limit=25');
 
     back.innerHTML = `
       <div style="width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:#161b26;border:1px solid #2b3447;border-radius:10px;padding:18px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
@@ -83,29 +133,22 @@
           <h2 style="margin:0;font-size:17px;font-weight:900;text-transform:uppercase;color:#f59e0b;">Админ-панель (@anonim)</h2>
           <button type="button" onclick="document.getElementById('ownerAdminModal').style.display='none'" style="background:#222938;border:1px solid #343f56;color:#cbd5e1;width:30px;height:30px;border-radius:6px;cursor:pointer;font-weight:800;">✕</button>
         </div>
-
         <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;margin-bottom:14px;">
-          <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:8px;text-transform:uppercase;">Управление балансом игрока ★</div>
-          <input type="text" id="admTargetUser" placeholder="PearGram ID или @username" style="width:100%;height:38px;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:0 10px;font-size:13px;margin-bottom:8px;box-sizing:border-box;">
+          <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:8px;text-transform:uppercase;">Выдача / списание звёзд по @username ★</div>
+          <input type="text" id="admTargetUser" placeholder="Введите @username (или ID)" style="width:100%;height:38px;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:0 10px;font-size:13px;margin-bottom:8px;box-sizing:border-box;">
           <input type="number" id="admStarsVal" placeholder="Сумма звёзд ★ (например: 500 или -500)" style="width:100%;height:38px;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:0 10px;font-size:13px;margin-bottom:8px;box-sizing:border-box;">
-          <button type="button" onclick="window.admApplyBalance()" style="width:100%;height:40px;border-radius:6px;border:1px solid #ff7d59;background:linear-gradient(180deg,#eb643f 0%,#d44d28 100%);color:#fff;font-size:12px;font-weight:900;text-transform:uppercase;cursor:pointer;">Применить к балансу</button>
+          <button type="button" onclick="window.admApplyBalance()" style="width:100%;height:40px;border-radius:6px;border:1px solid #ff7d59;background:linear-gradient(180deg,#eb643f 0%,#d44d28 100%);color:#fff;font-size:12px;font-weight:900;text-transform:uppercase;cursor:pointer;">Выдать / Изменить баланс</button>
         </div>
-
         <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;margin-bottom:14px;">
-          <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:8px;text-transform:uppercase;">Игроки в базе (${Array.isArray(wallets) ? wallets.length : 0})</div>
-          <div style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
-            ${(Array.isArray(wallets) && wallets.length) ? wallets.map(w => `
-              <div style="display:flex;justify-content:space-between;align-items:center;background:#131722;padding:7px 10px;border-radius:5px;font-size:12px;">
-                <span><b>${w.username ? '@' + w.username : w.first_name}</b> <small style="color:#64748b">(${w.pg_id})</small></span>
-                <b style="color:#f59e0b">${Math.floor(Number(w.balance) || 0).toLocaleString('ru-RU')} ★</b>
-              </div>
-            `).join('') : '<div style="font-size:12px;color:#64748b;">Пока нет игроков</div>'}
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Все аккаунты (${cachedWallets.length})</span>
+            <input type="text" id="admSearchUser" placeholder="Поиск ника / @user..." oninput="window.admFilterWallets()" style="height:30px;width:155px;background:#131722;border:1px solid #2e384d;border-radius:5px;color:#fff;padding:0 8px;font-size:12px;">
           </div>
+          <div id="admWalletsList" style="max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
         </div>
-
         <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;">
           <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:8px;text-transform:uppercase;">Заявки на вывод колец (${Array.isArray(withdrawals) ? withdrawals.length : 0})</div>
-          <div style="max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+          <div style="max-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
             ${(Array.isArray(withdrawals) && withdrawals.length) ? withdrawals.map(w => `
               <div style="display:flex;justify-content:space-between;align-items:center;background:#131722;padding:7px 10px;border-radius:5px;font-size:12px;">
                 <span>@${w.username || w.pg_id} • <b>${w.rings_count} кол.</b> (${w.stars_amount} ★)</span>
@@ -116,21 +159,23 @@
         </div>
       </div>
     `;
+    window.admFilterWallets();
   };
   window.admApplyBalance = async function () {
     if (!checkIsOwner()) return;
     const rawTarget = String(document.getElementById('admTargetUser')?.value || '').trim().replace(/^@/, '');
     const delta = Math.floor(Number(document.getElementById('admStarsVal')?.value) || 0);
     if (!rawTarget || !delta) {
-      if (typeof window.showToast === 'function') window.showToast('Укажите ID/@username и сумму звёзд');
+      if (typeof window.showToast === 'function') window.showToast('Введите @username и количество звёзд ★');
       return;
     }
-    let rows = await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(rawTarget) + '&select=*');
-    if (!rows.length) {
-      rows = await sbAdminReq('pg_wallets?username=ilike.' + encodeURIComponent(rawTarget) + '&select=*');
+    let rows = await sbAdminReq('pg_wallets?username=ilike.' + encodeURIComponent(rawTarget) + '&select=*');
+    if (!Array.isArray(rows) || !rows.length) {
+      rows = await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(rawTarget) + '&select=*');
     }
-    if (rows.length) {
+    if (Array.isArray(rows) && rows.length) {
       const targetId = rows[0].pg_id;
+      const dispName = rows[0].username ? '@' + rows[0].username : (rows[0].first_name || targetId);
       const newBal = Math.max(0, (Number(rows[0].balance) || 0) + delta);
       await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(targetId), {
         method: 'PATCH',
@@ -139,14 +184,14 @@
       if (window.PG_USER && String(window.PG_USER.id) === String(targetId) && window.state) {
         window.state.balance = newBal;
       }
-      if (typeof window.showToast === 'function') window.showToast('Новый баланс ' + rawTarget + ': ' + newBal.toLocaleString('ru-RU') + ' ★');
+      if (typeof window.showToast === 'function') window.showToast('Баланс ' + dispName + ': ' + newBal.toLocaleString('ru-RU') + ' ★');
     } else {
       const startBal = Math.max(0, delta);
       await sbAdminReq('pg_wallets', {
         method: 'POST',
-        body: JSON.stringify({ pg_id: rawTarget, username: rawTarget, first_name: rawTarget, balance: startBal })
+        body: JSON.stringify({ pg_id: rawTarget.toLowerCase(), username: rawTarget, first_name: rawTarget, balance: startBal })
       });
-      if (typeof window.showToast === 'function') window.showToast('Создан кошелёк ' + rawTarget + ' с балансом ' + startBal + ' ★');
+      if (typeof window.showToast === 'function') window.showToast('Создан аккаунт @' + rawTarget + ' с балансом ' + startBal.toLocaleString('ru-RU') + ' ★');
     }
     window.openOwnerAdminPanel();
   };
@@ -155,7 +200,6 @@
     const isOwner = checkIsOwner();
     const depBtn = document.getElementById('pgDepWithBtn');
     let admBtn = document.getElementById('ownerAdminMenuBtn');
-
     if (isOwner) {
       if (depBtn && !admBtn) {
         admBtn = document.createElement('button');
