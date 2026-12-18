@@ -5,9 +5,7 @@
   function extractPgUser() {
     try {
       const wa = window.Telegram && window.Telegram.WebApp;
-      if (wa && wa.initDataUnsafe && wa.initDataUnsafe.user) {
-        return wa.initDataUnsafe.user;
-      }
+      if (wa && wa.initDataUnsafe && wa.initDataUnsafe.user) return wa.initDataUnsafe.user;
       const rawHash = (window.location.hash || '').replace(/^#/, '');
       const rawSearch = (window.location.search || '').replace(/^\?/, '');
       const params = new URLSearchParams(rawHash || rawSearch);
@@ -29,15 +27,12 @@
         username: String(u.username || '').replace(/^@/, ''),
         first_name: u.first_name || 'Игрок'
       };
-      const uname = window.PG_USER.username.toLowerCase();
-      const uid = window.PG_USER.id;
-      if (uname === OWNER_USER || uid === OWNER_ID) {
+      if (window.PG_USER.username.toLowerCase() === OWNER_USER || window.PG_USER.id === OWNER_ID) {
         try { localStorage.setItem('pg_owner_verified', '1'); } catch (e) {}
       }
     }
-    const cached = (function () {
-      try { return localStorage.getItem('pg_owner_verified') === '1'; } catch (e) { return false; }
-    })();
+    let cached = false;
+    try { cached = localStorage.getItem('pg_owner_verified') === '1'; } catch (e) {}
     const curU = window.PG_USER || {};
     const ok = cached || (String(curU.username || '').toLowerCase() === OWNER_USER) || (String(curU.id || '') === OWNER_ID);
     window.PG_IS_OWNER = ok;
@@ -64,30 +59,58 @@
 
   window.admPickUser = function (val) {
     const inp = document.getElementById('admTargetUser');
-    if (inp) {
-      inp.value = val;
-      inp.focus();
+    if (inp) { inp.value = val; inp.focus(); }
+  };
+
+  window.admApproveDeposit = async function (depId, pgId, uname, fname, starsAdd) {
+    if (!checkIsOwner()) return;
+    let rows = await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(pgId) + '&select=*');
+    if ((!Array.isArray(rows) || !rows.length) && uname) {
+      rows = await sbAdminReq('pg_wallets?username=ilike.' + encodeURIComponent(uname) + '&select=*');
     }
+    if (Array.isArray(rows) && rows.length) {
+      const targetId = rows[0].pg_id;
+      const newBal = (Number(rows[0].balance) || 0) + Number(starsAdd);
+      await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(targetId), {
+        method: 'PATCH',
+        body: JSON.stringify({ balance: newBal, updated_at: new Date().toISOString() })
+      });
+    } else {
+      await sbAdminReq('pg_wallets', {
+        method: 'POST',
+        body: JSON.stringify({ pg_id: String(pgId), username: uname || '', first_name: fname || 'Игрок', balance: Number(starsAdd) })
+      });
+    }
+    await sbAdminReq('pg_deposits?id=eq.' + depId, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
+    if (typeof window.showToast === 'function') window.showToast('Зачислено +' + starsAdd + ' ★!');
+    window.openOwnerAdminPanel();
+  };
+
+  window.admRejectDeposit = async function (depId) {
+    if (!checkIsOwner()) return;
+    await sbAdminReq('pg_deposits?id=eq.' + depId, { method: 'PATCH', body: JSON.stringify({ status: 'rejected' }) });
+    window.openOwnerAdminPanel();
+  };
+
+  window.admMarkWithdrawSent = async function (wId) {
+    if (!checkIsOwner()) return;
+    await sbAdminReq('pg_withdrawals?id=eq.' + wId, { method: 'PATCH', body: JSON.stringify({ status: 'sent' }) });
+    if (typeof window.showToast === 'function') window.showToast('Вывод #' + wId + ' отмечен отправленным!');
+    window.openOwnerAdminPanel();
   };
 
   window.admFilterWallets = function () {
     const q = String(document.getElementById('admSearchUser')?.value || '').trim().toLowerCase().replace(/^@/, '');
     const listBox = document.getElementById('admWalletsList');
     if (!listBox) return;
-
     const filtered = cachedWallets.filter(w => {
       if (!q) return true;
-      const un = String(w.username || '').toLowerCase();
-      const fn = String(w.first_name || '').toLowerCase();
-      const id = String(w.pg_id || '').toLowerCase();
-      return un.includes(q) || fn.includes(q) || id.includes(q);
+      return String(w.username || '').toLowerCase().includes(q) || String(w.first_name || '').toLowerCase().includes(q) || String(w.pg_id || '').toLowerCase().includes(q);
     });
-
     if (!filtered.length) {
       listBox.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px;">Пользователи не найдены</div>';
       return;
     }
-
     listBox.innerHTML = filtered.map(w => {
       const uname = w.username ? '@' + w.username : 'без @username';
       const nick = w.first_name || 'Игрок PearGram';
@@ -110,7 +133,6 @@
   window.openOwnerAdminPanel = async function () {
     if (!checkIsOwner()) return;
     if (typeof window.closePlayerMenu === 'function') window.closePlayerMenu();
-
     let back = document.getElementById('ownerAdminModal');
     if (!back) {
       back = document.createElement('div');
@@ -119,10 +141,10 @@
       back.onclick = function (e) { if (e.target === back) back.style.display = 'none'; };
       document.body.appendChild(back);
     }
-
     back.style.display = 'flex';
-    back.innerHTML = '<div style="width:100%;max-width:480px;background:#161b26;border:1px solid #2b3447;border-radius:10px;padding:18px;color:#fff;">Загрузка аккаунтов PearGram...</div>';
+    back.innerHTML = '<div style="width:100%;max-width:480px;background:#161b26;border:1px solid #2b3447;border-radius:10px;padding:18px;color:#fff;">Загрузка данных...</div>';
 
+    const deposits = await sbAdminReq('pg_deposits?status=eq.pending&select=*&order=created_at.desc&limit=30');
     cachedWallets = await sbAdminReq('pg_wallets?select=*&order=updated_at.desc&limit=200');
     if (!Array.isArray(cachedWallets)) cachedWallets = [];
     const withdrawals = await sbAdminReq('pg_withdrawals?select=*&order=created_at.desc&limit=25');
@@ -133,26 +155,46 @@
           <h2 style="margin:0;font-size:17px;font-weight:900;text-transform:uppercase;color:#f59e0b;">Админ-панель (@anonim)</h2>
           <button type="button" onclick="document.getElementById('ownerAdminModal').style.display='none'" style="background:#222938;border:1px solid #343f56;color:#cbd5e1;width:30px;height:30px;border-radius:6px;cursor:pointer;font-weight:800;">✕</button>
         </div>
+
+        <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;margin-bottom:14px;">
+          <div style="font-size:12px;font-weight:800;color:#22c55e;margin-bottom:8px;text-transform:uppercase;">Ожидающие пополнения кольцами (${Array.isArray(deposits) ? deposits.length : 0})</div>
+          <div style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+            ${(Array.isArray(deposits) && deposits.length) ? deposits.map(d => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#131722;padding:8px 10px;border-radius:5px;font-size:12px;">
+                <div><b>${d.username ? '@' + d.username : d.first_name}</b> • ${d.rings_count} кол. (+${d.stars_to_credit} ★)</div>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" onclick="window.admApproveDeposit(${d.id}, '${d.pg_id}', '${d.username || ''}', '${(d.first_name || '').replace(/'/g, '')}', ${d.stars_to_credit})" style="background:#16a34a;border:0;color:#fff;padding:5px 8px;border-radius:4px;font-size:11px;font-weight:800;cursor:pointer;">+★</button>
+                  <button type="button" onclick="window.admRejectDeposit(${d.id})" style="background:#dc2626;border:0;color:#fff;padding:5px 8px;border-radius:4px;font-size:11px;font-weight:800;cursor:pointer;">✕</button>
+                </div>
+              </div>
+            `).join('') : '<div style="font-size:12px;color:#64748b;">Новых пополнений нет</div>'}
+          </div>
+        </div>
+
         <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;margin-bottom:14px;">
           <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:8px;text-transform:uppercase;">Выдача / списание звёзд по @username ★</div>
           <input type="text" id="admTargetUser" placeholder="Введите @username (или ID)" style="width:100%;height:38px;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:0 10px;font-size:13px;margin-bottom:8px;box-sizing:border-box;">
           <input type="number" id="admStarsVal" placeholder="Сумма звёзд ★ (например: 500 или -500)" style="width:100%;height:38px;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:0 10px;font-size:13px;margin-bottom:8px;box-sizing:border-box;">
           <button type="button" onclick="window.admApplyBalance()" style="width:100%;height:40px;border-radius:6px;border:1px solid #ff7d59;background:linear-gradient(180deg,#eb643f 0%,#d44d28 100%);color:#fff;font-size:12px;font-weight:900;text-transform:uppercase;cursor:pointer;">Выдать / Изменить баланс</button>
         </div>
+
         <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;margin-bottom:14px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
             <span style="font-size:12px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Все аккаунты (${cachedWallets.length})</span>
             <input type="text" id="admSearchUser" placeholder="Поиск ника / @user..." oninput="window.admFilterWallets()" style="height:30px;width:155px;background:#131722;border:1px solid #2e384d;border-radius:5px;color:#fff;padding:0 8px;font-size:12px;">
           </div>
-          <div id="admWalletsList" style="max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+          <div id="admWalletsList" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
         </div>
+
         <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;">
           <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:8px;text-transform:uppercase;">Заявки на вывод колец (${Array.isArray(withdrawals) ? withdrawals.length : 0})</div>
           <div style="max-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
             ${(Array.isArray(withdrawals) && withdrawals.length) ? withdrawals.map(w => `
-              <div style="display:flex;justify-content:space-between;align-items:center;background:#131722;padding:7px 10px;border-radius:5px;font-size:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#131722;padding:7px 10px;border-radius:5px;font-size:12px;">
                 <span>@${w.username || w.pg_id} • <b>${w.rings_count} кол.</b> (${w.stars_amount} ★)</span>
-                <span style="color:${w.status === 'sent' ? '#22c55e' : '#f59e0b'};font-weight:800;">${w.status === 'sent' ? 'ОТПРАВЛЕНО' : 'ОЖИДАЕТ'}</span>
+                ${w.status === 'sent'
+                  ? '<span style="color:#22c55e;font-weight:800;">ОТПРАВЛЕНО</span>'
+                  : `<button type="button" onclick="window.admMarkWithdrawSent(${w.id})" style="background:#2563eb;border:0;color:#fff;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:800;cursor:pointer;">Отправлено</button>`}
               </div>
             `).join('') : '<div style="font-size:12px;color:#64748b;">Заявок на вывод пока нет</div>'}
           </div>
@@ -181,9 +223,7 @@
         method: 'PATCH',
         body: JSON.stringify({ balance: newBal, updated_at: new Date().toISOString() })
       });
-      if (window.PG_USER && String(window.PG_USER.id) === String(targetId) && window.state) {
-        window.state.balance = newBal;
-      }
+      if (window.PG_USER && String(window.PG_USER.id) === String(targetId) && window.state) window.state.balance = newBal;
       if (typeof window.showToast === 'function') window.showToast('Баланс ' + dispName + ': ' + newBal.toLocaleString('ru-RU') + ' ★');
     } else {
       const startBal = Math.max(0, delta);
