@@ -1,4 +1,4 @@
-window.renderCaseDetail = function(c) {
+window.__cbRenderCaseDetail = window.renderCaseDetail = function(c) {
   if (!c) return '';
   const sorted = [...(c.items || [])];
   const order = document.getElementById('detailSort')?.value || 'default';
@@ -70,7 +70,7 @@ document.addEventListener('click', function(e) {
     const num = parseInt(qtyBtn.textContent.replace(/\D/g, ''), 10) || 1;
     window.detailQty = Math.max(1, Math.min(5, num));
     const caseName = window.currentDetailCase;
-    const c = (window.__getLiveCases ? window.__getLiveCases() : (window.CASE_CATALOG || [])).find(x => x.name === caseName);
+    const c = (window.__getLiveCases ? window.__getLiveCases() : (window.__getLiveCases ? window.__getLiveCases() : (window.CASE_CATALOG || []))).find(x => x.name === caseName);
     const body = document.getElementById('caseDetailBody');
     if (c && body && window.renderCaseDetail) {
       body.innerHTML = window.renderCaseDetail(c);
