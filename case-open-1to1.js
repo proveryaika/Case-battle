@@ -180,31 +180,34 @@
     if (!pool.length) return;
     const sorted = pool.slice().sort((a, b) => a.value - b.value);
     const casePrice = Math.max(1, Number(c.price) || 1);
-    const targetEV = casePrice * 0.82;
-    let lo = 0.2, hi = 6.5, alpha = 1.75;
-    for (let step = 0; step < 26; step++) {
-      alpha = (lo + hi) / 2;
-      let wTotal = 0, evTotal = 0;
-      for (let i = 0; i < sorted.length; i++) {
-        const w = 1 / Math.pow(Math.max(1, sorted[i].value), alpha);
-        wTotal += w;
-        evTotal += w * sorted[i].value;
+
+    const losePool = sorted.filter(it => it.value < casePrice);
+    const midPool = sorted.filter(it => it.value >= casePrice && it.value < casePrice * 2.1);
+    const highPool = sorted.filter(it => it.value >= casePrice * 2.1);
+
+    function weightedPick(arr, power) {
+      if (!arr.length) return sorted[0];
+      const w = arr.map(it => 1 / Math.pow(Math.max(1, it.value), power));
+      const sum = w.reduce((a, b) => a + b, 0);
+      let r = Math.random() * sum;
+      for (let i = 0; i < arr.length; i++) {
+        if (r < w[i]) return arr[i];
+        r -= w[i];
       }
-      if ((evTotal / wTotal) > targetEV) lo = alpha; else hi = alpha;
+      return arr[0];
     }
-    const weights = sorted.map(it => 1 / Math.pow(Math.max(1, it.value), alpha));
-    const wSum = weights.reduce((a, b) => a + b, 0);
-    const bigDrops = sorted.filter(it => it.value >= casePrice * 2.2 && it.value <= casePrice * 14);
+
     const pick = () => {
-      if (bigDrops.length && Math.random() < 0.045) {
-        return bigDrops[Math.floor(Math.random() * bigDrops.length)];
+      const roll = Math.random();
+      if (roll < 0.72) {
+        return losePool.length ? weightedPick(losePool, 0.8) : sorted[0];
       }
-      let r = Math.random() * wSum;
-      for (let i = 0; i < weights.length; i++) {
-        if (r < weights[i]) return sorted[i];
-        r -= weights[i];
+      if (roll < 0.96) {
+        if (midPool.length) return weightedPick(midPool, 1.4);
+        return losePool.length ? losePool[losePool.length - 1] : sorted[0];
       }
-      return sorted[0];
+      if (highPool.length) return weightedPick(highPool, 2.3);
+      return midPool.length ? midPool[midPool.length - 1] : sorted[sorted.length - 1];
     };
     const won = Array.from({ length: qty }, pick).map((it, i) => ({ ...it, id: Date.now() + i + Math.random() }));
     spinLock = true; lastWinIds = won.map(x => x.id);

@@ -66,7 +66,7 @@
 
   function calcChance(stake, targetVal) {
     if (stake <= 0 || targetVal <= 0 || stake >= targetVal * 0.8333) return 0;
-    const raw = (stake / targetVal) * 84;
+    const raw = (stake / targetVal) * 78;
     if (raw < 1) return 0;
     return Math.min(75, Number(raw.toFixed(2)));
   }
