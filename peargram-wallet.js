@@ -2,6 +2,7 @@
   const OWNER_USERNAME = 'anonim';
   const RING_STARS = 100;
   const RING_CREDIT = 85;
+  const WITHDRAW_FEE_PCT = 20;
   const MAX_STARS_24H = 30000;
 
   function getPgUser() {
@@ -48,12 +49,11 @@
   function refreshStarsText() {
     if (!window.state) return;
     const fmtVal = Math.floor(Number(window.state.balance) || 0).toLocaleString('ru-RU') + ' ★';
-    const b1 = document.getElementById('balance'), b2 = document.getElementById('invBalance'), b3 = document.getElementById('playerMenuBalance');
-    if (b1) b1.textContent = fmtVal;
-    if (b2) b2.textContent = fmtVal;
-    if (b3) b3.textContent = fmtVal;
+    ['balance', 'invBalance', 'playerMenuBalance'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = fmtVal;
+    });
   }
-
   window.pgSyncWallet = async function (pushLocal) {
     const u = window.PG_USER;
     if (!u || !window.state) return;
@@ -61,8 +61,14 @@
     if (Array.isArray(rows) && rows.length) {
       const w = rows[0];
       if (!pushLocal) {
-        window.state.balance = Number(w.balance) || 0;
-        if (Array.isArray(w.items)) window.state.items = w.items;
+        const dbBal = Number(w.balance) || 0;
+        if (dbBal !== Number(window.state.balance)) {
+          window.state.balance = dbBal;
+          refreshStarsText();
+        }
+        if (Array.isArray(w.items) && !window.state.items?.length && w.items.length) {
+          window.state.items = w.items;
+        }
       } else {
         await sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(u.id), {
           method: 'PATCH',
@@ -92,6 +98,19 @@
 
   let activeTab = 'deposit';
 
+  window.updatePgWithdrawCalc = function () {
+    const rings = Math.floor(Number(document.getElementById('pgWithdrawRings')?.value) || 0);
+    const box = document.getElementById('pgWithdrawPreview');
+    if (!box) return;
+    if (rings < 2) {
+      box.innerHTML = 'Минимум для вывода: <b>2 кольца</b> (с учётом комиссии 20%)';
+      return;
+    }
+    const netRings = Math.floor(rings * (100 - WITHDRAW_FEE_PCT) / 100);
+    const feeRings = rings - netRings;
+    const cost = rings * RING_CREDIT;
+    box.innerHTML = `Списание: <b>${cost.toLocaleString('ru-RU')} ★</b> • Комиссия 20%: <b>-${feeRings} кол.</b><br>Вы получите в PearGram: <b style="color:#22c55e">${netRings} колец (${(netRings * RING_STARS).toLocaleString('ru-RU')} ★)</b>`;
+  };
   window.openPgWallet = function (tab) {
     if (tab) activeTab = tab;
     let back = document.getElementById('pgWalletModal');
@@ -112,27 +131,28 @@
           <h2>Баланс звёзд ★</h2>
           <button type="button" class="pg-wallet-close" onclick="document.getElementById('pgWalletModal').classList.remove('open')">✕</button>
         </div>
-        <div class="pg-user-pill">ID: ${u.id}${u.username ? ' (@' + u.username + ')' : ''} • Баланс: ${bal.toLocaleString('ru-RU')} ★</div>
+        <div class="pg-user-pill">ID: ${u.id}${u.username ? ' (@' + u.username + ')' : ''} • На счёте: ${bal.toLocaleString('ru-RU')} ★</div>
         <div class="pg-wallet-tabs">
           <button type="button" class="${activeTab === 'deposit' ? 'active' : ''}" onclick="window.openPgWallet('deposit')">Пополнить ★</button>
           <button type="button" class="${activeTab === 'withdraw' ? 'active' : ''}" onclick="window.openPgWallet('withdraw')">Вывести ★</button>
         </div>
         ${activeTab === 'deposit' ? `
           <div class="pg-wallet-card">
-            <div class="pg-wallet-note">1. Отправьте подарок <b>Кольцо (${RING_STARS} ★)</b> на аккаунт владельца в PearGram:</div>
+            <div class="pg-wallet-note">1. Отправьте подарок <b>Кольцо (${RING_STARS} ★)</b> на официальный аккаунт владельца в PearGram:</div>
             <div class="pg-owner-row">
               <b>@${OWNER_USERNAME}</b>
               <button type="button" class="pg-copy-btn" onclick="navigator.clipboard?.writeText('@${OWNER_USERNAME}'); window.showToast && window.showToast('Скопировано: @${OWNER_USERNAME}')">Копировать</button>
             </div>
-            <div class="pg-wallet-note">2. После автоматической продажи кольца на ваш игровой баланс зачислится <b>${RING_CREDIT} ★</b> за каждое кольцо.</div>
+            <div class="pg-wallet-note">2. Бот автоматически принимает подарок и зачисляет <b>${RING_CREDIT} ★</b> за каждое кольцо на ваш баланс.</div>
           </div>
-          <button type="button" class="pg-wallet-submit" onclick="window.pgCheckDeposit()">Проверить пополнение</button>
+          <button type="button" class="pg-wallet-submit" onclick="window.pgCheckDeposit()">Обновить баланс</button>
         ` : `
           <div class="pg-wallet-card">
-            <div class="pg-wallet-note">Вывод подарками <b>Кольцо (${RING_STARS} ★)</b>.<br>Стоимость 1 кольца: <b>${RING_CREDIT} ★</b> (доступно: <b>${maxRingsByBal} колец</b>).<br>Суточный лимит: <b>макс. ${MAX_STARS_24H.toLocaleString('ru-RU')} ★ (300 колец) раз в 24 часа</b>.</div>
-            <input type="number" id="pgWithdrawRings" class="pg-wallet-input" min="1" max="300" placeholder="Количество колец (1 – 300)">
+            <div class="pg-wallet-note">Курс: <b>1 кольцо = ${RING_CREDIT} ★</b> • Комиссия вывода: <b>${WITHDRAW_FEE_PCT}%</b> (удерживается в кольцах).<br>Доступно: <b>${maxRingsByBal} колец</b> • Лимит: <b>30 000 ★ / 24 ч</b>.</div>
+            <input type="number" id="pgWithdrawRings" class="pg-wallet-input" min="2" max="300" placeholder="Количество колец (от 2 до 300)" oninput="window.updatePgWithdrawCalc()">
+            <div class="pg-wallet-note" id="pgWithdrawPreview">Минимум для вывода: <b>2 кольца</b> (с учётом комиссии 20%)</div>
           </div>
-          <button type="button" class="pg-wallet-submit" onclick="window.pgSubmitWithdraw()">Вывести кольца в PearGram</button>
+          <button type="button" class="pg-wallet-submit" onclick="window.pgSubmitWithdraw()">Вывести кольца</button>
         `}
       </div>
     `;
@@ -141,7 +161,7 @@
 
   window.pgCheckDeposit = async function () {
     await window.pgSyncWallet(false);
-    if (typeof window.showToast === 'function') window.showToast('Баланс обновлён: ' + Math.floor(Number(window.state && window.state.balance) || 0).toLocaleString('ru-RU') + ' ★');
+    if (typeof window.showToast === 'function') window.showToast('Баланс: ' + Math.floor(Number(window.state && window.state.balance) || 0).toLocaleString('ru-RU') + ' ★');
     window.openPgWallet('deposit');
   };
 
@@ -152,11 +172,12 @@
       return;
     }
     const rings = Math.floor(Number(document.getElementById('pgWithdrawRings')?.value) || 0);
-    if (rings < 1 || rings > 300) {
-      if (typeof window.showToast === 'function') window.showToast('Укажите от 1 до 300 колец');
+    if (rings < 2 || rings > 300) {
+      if (typeof window.showToast === 'function') window.showToast('Укажите от 2 до 300 колец');
       return;
     }
-    const starsOut = rings * RING_STARS;
+    const netRings = Math.floor(rings * (100 - WITHDRAW_FEE_PCT) / 100);
+    const starsOut = netRings * RING_STARS;
     const cost = rings * RING_CREDIT;
     const curBal = Number(window.state && window.state.balance) || 0;
     if (curBal < cost) {
@@ -181,20 +202,33 @@
         pg_id: u.id,
         username: u.username,
         stars_amount: starsOut,
-        rings_count: rings,
+        rings_count: netRings,
         rub_spent: cost,
         status: 'pending'
       })
     });
-    if (typeof window.showToast === 'function') window.showToast('Заявка создана! Владелец @' + OWNER_USERNAME + ' отправит ' + rings + ' колец (' + starsOut + ' ★) на @' + u.username);
+    if (typeof window.showToast === 'function') {
+      window.showToast('Заявка создана! С учётом комиссии 20% вам придёт ' + netRings + ' колец (' + starsOut + ' ★) от @' + OWNER_USERNAME);
+    }
     document.getElementById('pgWalletModal')?.classList.remove('open');
   };
-
-  function syncMenuAndAdmin() {
+  function bindWalletAndSync() {
     const u = window.PG_USER;
     const nameEl = document.getElementById('playerMenuName');
     if (nameEl && u) nameEl.textContent = u.username || u.first_name || 'Игрок';
     refreshStarsText();
+
+    const wBtn = document.querySelector('.player-wallet');
+    if (wBtn && !wBtn.dataset.pgBound) {
+      wBtn.dataset.pgBound = '1';
+      wBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof window.closePlayerMenu === 'function') window.closePlayerMenu();
+        window.openPgWallet('deposit');
+      }, true);
+    }
+
     const isOwner = Boolean(window.PG_IS_OWNER);
     document.querySelectorAll('.player-social a, .player-social button, [data-page="admin"], #navAdmin, #dockAdmin, .admin-btn, [href="#admin"]').forEach(el => {
       if ((el.textContent && el.textContent.toUpperCase().includes('ADMIN')) || el.id === 'navAdmin' || el.id === 'dockAdmin' || el.dataset.page === 'admin') {
@@ -204,8 +238,9 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    syncMenuAndAdmin();
-    if (window.pgSyncWallet) window.pgSyncWallet(false);
+    bindWalletAndSync();
+    window.pgSyncWallet(false);
   });
-  setInterval(syncMenuAndAdmin, 800);
+  setInterval(bindWalletAndSync, 700);
+  setInterval(function () { window.pgSyncWallet(false); }, 4000);
 })();
