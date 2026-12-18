@@ -28,21 +28,14 @@
   window.PG_USER = getPgUser();
   window.PG_IS_OWNER = (window.PG_USER.username.toLowerCase() === OWNER_USERNAME.toLowerCase()) || (String(window.PG_USER.id) === '1780243353');
 
-  function sbCfg() {
-    return {
-      url: "https://" + "iwykzelkwmeyodfhqcwa" + ".supabase.co",
-      anonKey: "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS"
-    };
-  }
-
   async function sbReq(path, opts) {
-    const cfg = sbCfg();
-    if (!cfg.url || !cfg.anonKey) return null;
-    const res = await fetch(cfg.url + '/rest/v1/' + path, {
+    const url = "https://" + "iwykzelkwmeyodfhqcwa" + ".supabase.co";
+    const key = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS";
+    const res = await fetch(url + '/rest/v1/' + path, {
       ...opts,
       headers: {
-        'apikey': cfg.anonKey,
-        'Authorization': 'Bearer ' + cfg.anonKey,
+        'apikey': key,
+        'Authorization': 'Bearer ' + key,
         'Content-Type': 'application/json',
         'Prefer': 'return=representation',
         ...(opts && opts.headers ? opts.headers : {})
@@ -55,9 +48,10 @@
   function refreshStarsText() {
     if (!window.state) return;
     const fmtVal = Math.floor(Number(window.state.balance) || 0).toLocaleString('ru-RU') + ' ★';
-    const b1 = document.getElementById('balance'), b2 = document.getElementById('invBalance');
+    const b1 = document.getElementById('balance'), b2 = document.getElementById('invBalance'), b3 = document.getElementById('playerMenuBalance');
     if (b1) b1.textContent = fmtVal;
     if (b2) b2.textContent = fmtVal;
+    if (b3) b3.textContent = fmtVal;
   }
 
   window.pgSyncWallet = async function (pushLocal) {
@@ -105,11 +99,11 @@
       back = document.createElement('div');
       back.id = 'pgWalletModal';
       back.className = 'pg-wallet-back';
-      back.onclick = e => { if (e.target === back) back.classList.remove('open'); };
+      back.onclick = function (e) { if (e.target === back) back.classList.remove('open'); };
       document.body.appendChild(back);
     }
     const u = window.PG_USER;
-    const bal = Math.floor(Number(window.state?.balance) || 0);
+    const bal = Math.floor(Number(window.state && window.state.balance) || 0);
     const maxRingsByBal = Math.floor(bal / RING_CREDIT);
 
     back.innerHTML = `
@@ -147,7 +141,7 @@
 
   window.pgCheckDeposit = async function () {
     await window.pgSyncWallet(false);
-    if (typeof window.showToast === 'function') window.showToast('Баланс обновлён: ' + Math.floor(Number(window.state?.balance) || 0).toLocaleString('ru-RU') + ' ★');
+    if (typeof window.showToast === 'function') window.showToast('Баланс обновлён: ' + Math.floor(Number(window.state && window.state.balance) || 0).toLocaleString('ru-RU') + ' ★');
     window.openPgWallet('deposit');
   };
 
@@ -164,7 +158,7 @@
     }
     const starsOut = rings * RING_STARS;
     const cost = rings * RING_CREDIT;
-    const curBal = Number(window.state?.balance) || 0;
+    const curBal = Number(window.state && window.state.balance) || 0;
     if (curBal < cost) {
       if (typeof window.showToast === 'function') window.showToast('Недостаточно звёзд! Нужно ' + cost.toLocaleString('ru-RU') + ' ★');
       return;
@@ -196,45 +190,22 @@
     document.getElementById('pgWalletModal')?.classList.remove('open');
   };
 
-  function enforceAdminAccess() {
-    const isOwner = Boolean(window.PG_IS_OWNER);
-    document.querySelectorAll('[data-page="admin"], #navAdmin, #dockAdmin, .admin-btn, [href="#admin"]').forEach(el => {
-      el.style.display = isOwner ? '' : 'none';
-    });
-    const adminSec = document.getElementById('admin');
-    if (adminSec && !isOwner) {
-      adminSec.style.display = 'none';
-      if (window.location.hash === '#admin') window.location.hash = '';
-    }
-  }
-  document.addEventListener('DOMContentLoaded', enforceAdminAccess);
-  setInterval(enforceAdminAccess, 1000);
-
-  document.addEventListener('click', function(e) {
-    const wIcon = e.target.closest('.player-wallet, #playerMenuBalance, .player-money');
-    if (wIcon) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof window.closePlayerMenu === 'function') window.closePlayerMenu();
-      window.openPgWallet('deposit');
-    }
-  }, true);
-
-  function syncPlayerMenuProfile() {
+  function syncMenuAndAdmin() {
     const u = window.PG_USER;
     const nameEl = document.getElementById('playerMenuName');
     if (nameEl && u) nameEl.textContent = u.username || u.first_name || 'Игрок';
-    const balEl = document.getElementById('playerMenuBalance');
-    if (balEl && window.state) {
-      balEl.textContent = Math.floor(Number(window.state.balance) || 0).toLocaleString('ru-RU') + ' ★';
-    }
+    refreshStarsText();
     const isOwner = Boolean(window.PG_IS_OWNER);
     document.querySelectorAll('.player-social a, .player-social button, [data-page="admin"], #navAdmin, #dockAdmin, .admin-btn, [href="#admin"]').forEach(el => {
-      if (el.textContent && el.textContent.toUpperCase().includes('ADMIN')) {
+      if ((el.textContent && el.textContent.toUpperCase().includes('ADMIN')) || el.id === 'navAdmin' || el.id === 'dockAdmin' || el.dataset.page === 'admin') {
         el.style.display = isOwner ? '' : 'none';
       }
     });
   }
-  document.addEventListener('DOMContentLoaded', syncPlayerMenuProfile);
-  setInterval(syncPlayerMenuProfile, 800);
+
+  document.addEventListener('DOMContentLoaded', function () {
+    syncMenuAndAdmin();
+    if (window.pgSyncWallet) window.pgSyncWallet(false);
+  });
+  setInterval(syncMenuAndAdmin, 800);
 })();
