@@ -34,12 +34,16 @@ def sb_call(path, method="GET", body=None):
 
 def credit_deposit(pg_id, username, first_name, rings_count=1):
     add_stars = rings_count * 85
-    rows = sb_call(f"pg_wallets?pg_id=eq.{pg_id}&select=*")
+    clean_user = str(username or "").lstrip("@").strip()
+    rows = sb_call(f"pg_wallets?pg_id=eq.{pg_id}&select=*") if pg_id else []
+    if not rows and clean_user:
+        rows = sb_call(f"pg_wallets?username=ilike.{clean_user}&select=*")
     if rows:
+        target_id = rows[0]["pg_id"]
         new_bal = float(rows[0].get("balance", 0)) + add_stars
-        sb_call(f"pg_wallets?pg_id=eq.{pg_id}", "PATCH", {"balance": new_bal, "username": username})
+        sb_call(f"pg_wallets?pg_id=eq.{target_id}", "PATCH", {"balance": new_bal, "username": clean_user or rows[0].get("username", "")})
     else:
-        sb_call("pg_wallets", "POST", {"pg_id": str(pg_id), "username": username, "first_name": first_name, "balance": add_stars})
+        sb_call("pg_wallets", "POST", {"pg_id": str(pg_id or clean_user), "username": clean_user, "first_name": first_name or "Игрок", "balance": add_stars})
 
 def process_withdrawals():
     pending = sb_call("pg_withdrawals?status=eq.pending&select=*")
@@ -57,36 +61,36 @@ def process_withdrawals():
 
 def setup_bot():
     try:
-        print("deleteWebhook:", pg_call("deleteWebhook", {"drop_pending_updates": False}))
-    except Exception as e:
-        print("deleteWebhook:", e)
+        pg_call("deleteWebhook", {"drop_pending_updates": False})
+    except Exception:
+        pass
     try:
-        print("setChatMenuButton:", pg_call("setChatMenuButton", {
+        pg_call("setChatMenuButton", {
             "menu_button": {
                 "type": "web_app",
                 "text": "Открыть Case-Battle",
                 "web_app": {"url": WEBAPP_URL}
             }
-        }))
-    except Exception as e:
-        print("setChatMenuButton:", e)
+        })
+    except Exception:
+        pass
 
 def run():
     setup_bot()
     offset = 0
-    print("Бот @casebattle_bot успешно запущен на", PG_HOST)
+    print("Бот @casebattle_bot запущен (автозачисление колец +85 ★ активно)...")
     while True:
         try:
             upd = pg_call("getUpdates", {"offset": offset, "timeout": 0})
             for item in upd.get("result", []):
                 offset = item["update_id"] + 1
-                msg = item.get("message") or {}
+                msg = item.get("message") or item.get("business_message") or {}
                 chat_id = msg.get("chat", {}).get("id")
-                sender = msg.get("from", {})
+                sender = msg.get("from") or item.get("from") or {}
                 text = str(msg.get("text") or "").strip()
 
                 if text.startswith("/start") and chat_id:
-                    res = pg_call("sendMessage", {
+                    pg_call("sendMessage", {
                         "chat_id": chat_id,
                         "text": "Добро пожаловать в Case-Battle!\nНажми кнопку ниже, чтобы открыть кейсы и апгрейд:",
                         "reply_markup": {
@@ -96,24 +100,25 @@ def run():
                             }]]
                         }
                     })
-                    print(f"[/start] Отправлено для {chat_id} (@{sender.get('username')}):", res.get("ok"))
 
-                gift = msg.get("gift") or item.get("gift_received")
-                if gift and int(gift.get("star_count", 0)) == 100:
+                gift = msg.get("gift") or item.get("gift") or item.get("gift_received")
+                if gift:
+                    stars_val = int(gift.get("star_count") or gift.get("stars") or 100)
+                    rings_qty = max(1, stars_val // 100)
                     gift_id = gift.get("id") or gift.get("owned_gift_id")
                     if gift_id:
                         try:
                             pg_call("convertGiftToStars", {"owned_gift_id": gift_id})
                         except Exception:
                             pass
-                    credit_deposit(sender.get("id"), sender.get("username", ""), sender.get("first_name", "Игрок"), 1)
-                    print(f"[ПОПОЛНЕНИЕ] +85 ★ для {sender.get('id')} (@{sender.get('username')})")
+                    credit_deposit(sender.get("id"), sender.get("username", ""), sender.get("first_name", "Игрок"), rings_qty)
+                    print(f"[АВТОПОПОЛНЕНИЕ] +{rings_qty * 85} ★ для {sender.get('id')} (@{sender.get('username')})")
 
             process_withdrawals()
             time.sleep(1.5)
         except Exception as err:
             print("Loop err:", err)
-            time.sleep(3)
+            time.sleep(2)
 
 if __name__ == "__main__":
     run()

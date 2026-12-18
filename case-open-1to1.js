@@ -93,10 +93,8 @@
     const isFav = getFavs().includes(c.name);
     const safeName = String(c.name).replace(/'/g, "\\'");
     return `
-      <div class="cb-detail-top">
-        <button type="button" class="cb-back" onclick="backToCatalog()">${ICONS.back} Назад</button>
+      <div class="cb-detail-top" style="justify-content:center;">
         <div class="cb-detail-title"><div class="cb-detail-cat">${c.cat || 'КЕЙС'}</div><h1>${c.name}</h1></div>
-        <button type="button" class="cb-detail-fav ${isFav ? 'is-fav' : ''}" onclick="toggleFav('${safeName}')">${isFav ? '♥' : '♡'}</button>
       </div>
       <div class="cb-opening">
         <div class="cb-orbit" id="cbOrbitBox"><div class="cb-pointer"></div><div class="cb-case-stage-preview">${window.caseArtwork ? window.caseArtwork(c) : ''}</div><div class="cb-multi-roulette" id="cbRoulette"></div></div>
@@ -105,10 +103,25 @@
           <button type="button" id="cbOpenMain" onclick="window.cbRunOpen(false)">${ICONS.box}<span>ОТКРЫТЬ ЗА ${costStr} ★</span></button>
           <button type="button" id="cbOpenFast" onclick="window.cbRunOpen(true)">${ICONS.bolt}<span>БЫСТРО ЗА ${costStr} ★</span></button>
         </div>
+                <div style="margin-top:12px;">
+          <button type="button" onclick="window.cbToggleFavCase('${safeName}')" style="display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:6px;border:1px solid ${isFav ? '#ef444466' : '#2d3648'};background:${isFav ? 'rgba(239,68,68,0.12)' : '#1a202c'};color:${isFav ? '#fca5a5' : '#cbd5e1'};font-size:12px;font-weight:800;cursor:pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="${isFav ? '#ef4444' : 'none'}" stroke="${isFav ? '#ef4444' : '#cbd5e1'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span>${isFav ? 'В избранном' : 'Добавить в избранное'}</span>
+          </button>
+        </div>
         <div id="cbOpenResult" class="cb-open-result"></div>
       </div>
       <div class="contents-head"><h2>СОДЕРЖИМОЕ КЕЙСА</h2><select id="detailSort" onchange="window.cbRefreshDetail()"><option value="default" ${order==='default'?'selected':''}>По умолчанию</option><option value="cheap" ${order==='cheap'?'selected':''}>Сначала дешёвые</option><option value="expensive" ${order==='expensive'?'selected':''}>Сначала дорогие</option></select></div>
       <div class="detail-items">${items.map(x => `<div class="detail-item" style="--rarity:${x[3] || '#69758b'}"><span class="item-price">${(Number(x[2]) || 0).toLocaleString('ru-RU')} ★</span><div class="detail-art">${x[4] ? `<img src="${x[4]}" alt="" loading="lazy">` : ''}</div><b>${x[0]}</b></div>`).join('')}</div>`;
+  };
+
+  window.cbToggleFavCase = function (name) {
+    let list = getFavs();
+    if (list.includes(name)) list = list.filter(x => x !== name);
+    else list.push(name);
+    try { localStorage.setItem('skebob-favs', JSON.stringify(list)); } catch (e) {}
+    if (typeof window.renderCases === 'function') window.renderCases();
+    window.cbRefreshDetail();
   };
 
   window.cbRefreshDetail = function () {
@@ -166,8 +179,9 @@
     })).filter(x => x.name);
     if (!pool.length) return;
     const sorted = pool.slice().sort((a, b) => a.value - b.value);
-    const targetEV = Math.max(1, Number(c.price) || 1) * 0.88;
-    let lo = 0.2, hi = 6.0, alpha = 1.6;
+    const casePrice = Math.max(1, Number(c.price) || 1);
+    const targetEV = casePrice * 0.82;
+    let lo = 0.2, hi = 6.5, alpha = 1.75;
     for (let step = 0; step < 26; step++) {
       alpha = (lo + hi) / 2;
       let wTotal = 0, evTotal = 0;
@@ -180,7 +194,18 @@
     }
     const weights = sorted.map(it => 1 / Math.pow(Math.max(1, it.value), alpha));
     const wSum = weights.reduce((a, b) => a + b, 0);
-    const pick = () => { let r = Math.random() * wSum; for (let i = 0; i < weights.length; i++) { if (r < weights[i]) return sorted[i]; r -= weights[i]; } return sorted[0]; };
+    const bigDrops = sorted.filter(it => it.value >= casePrice * 2.2 && it.value <= casePrice * 14);
+    const pick = () => {
+      if (bigDrops.length && Math.random() < 0.045) {
+        return bigDrops[Math.floor(Math.random() * bigDrops.length)];
+      }
+      let r = Math.random() * wSum;
+      for (let i = 0; i < weights.length; i++) {
+        if (r < weights[i]) return sorted[i];
+        r -= weights[i];
+      }
+      return sorted[0];
+    };
     const won = Array.from({ length: qty }, pick).map((it, i) => ({ ...it, id: Date.now() + i + Math.random() }));
     spinLock = true; lastWinIds = won.map(x => x.id);
     if (window.state) {

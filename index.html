@@ -1041,7 +1041,7 @@ document.addEventListener('click', function(e) {
   </button>
 </div>
 <label class="fav-toggle"><input type="checkbox" id="onlyFav"> <span>Только избранные (<b id="favLabelCount">0</b>)</span></label><div class="tabs" id="filters"></div><div class="case-catalog-meta" id="caseCatalogMeta"></div></div><div id="caseGrid"></div></section>
-<section class="page case-detail" id="caseDetail"><button class="detail-back" onclick="backToCatalog()">← Назад к кейсам</button><div id="caseDetailBody"></div></section>
+<section class="page case-detail" id="caseDetail"><button type="button" class="detail-back" onclick="document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='cases'));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page==='cases'));window.scrollTo({top:0,behavior:'smooth'});">← Назад к кейсам</button><div id="caseDetailBody"></div></section>
 <section class="page" id="rulesPage">
   <div style="max-width:860px;margin:14px auto 34px;padding:0 4px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
@@ -1175,7 +1175,7 @@ function closePlayerMenu(){document.getElementById('playerMenu')?.classList.remo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerMenu()});
 document.querySelectorAll('[data-menu-page]').forEach(b=>b.addEventListener('click',()=>{closePlayerMenu();const target=document.querySelector('[data-page="'+b.dataset.menuPage+'"]');if(target)target.click()}));
 </script>
-<script src="case-open-1to1.js?v=13"></script><script src="real-covers.js?v=4"></script><script src="catalog.js?v=23c05b2"></script>
+<script src="case-open-1to1.js?v=14"></script><script src="real-covers.js?v=4"></script><script src="catalog.js?v=23c05b2"></script>
 <script src="real-drops.js?v=3"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=12"></script>
 <script>
 (async function bootCaseBattle(){
@@ -1414,7 +1414,7 @@ document.getElementById('caseGrid')?.addEventListener('click', e => {
 });
 Object.assign(window,{handleCaseClick,backToCatalog,openCasePage,toggleFav,setDetailQty,openCase,openCaseAgain,sellCaseWins,refreshCaseDetail,sellItem,toggleContract,renderInventory,updateUpgradePreview});
 })();
-</script><script src="upgrade-2.js?v=3"></script>
+</script><script src="upgrade-2.js?v=4"></script>
 
 <script>
 window.openPgWalletDirect = function(tab) {
