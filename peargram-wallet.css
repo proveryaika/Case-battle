@@ -1,5 +1,5 @@
 .pg-wallet-back {
-  display: none; position: fixed; inset: 0; z-index: 99990;
+  display: none; position: fixed; inset: 0; z-index: 9999999;
   background: rgba(8, 11, 18, 0.84); backdrop-filter: blur(6px);
   align-items: center; justify-content: center; padding: 14px;
 }

@@ -968,6 +968,22 @@ header.top::before {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='320' height='22' viewBox='0 0 320 22'%3E%3Cpath d='M0 3 Q80 14 160 4 T320 5' stroke='%230f3d20' stroke-width='11' fill='none' stroke-linecap='round'/%3E%3Cpath d='M0 2 Q80 13 160 3 T320 4' stroke='%2316a34a' stroke-width='5' stroke-dasharray='4 3' fill='none'/%3E%3Ccircle cx='34' cy='9' r='2.8' fill='%23ff4d4d'/%3E%3Ccircle cx='96' cy='11' r='2.8' fill='%23fde047'/%3E%3Ccircle cx='160' cy='6' r='2.8' fill='%2338bdf8'/%3E%3Ccircle cx='224' cy='11' r='2.8' fill='%23ff4d4d'/%3E%3Ccircle cx='286' cy='8' r='2.8' fill='%23fde047'/%3E%3C/svg%3E") repeat-x top center / 320px 22px;
 }
 </style>
+<script>
+document.addEventListener('click', function(e) {
+  const walletHit = e.target.closest('.player-wallet, #pgWalletBtn, .player-money, #playerMenuBalance');
+  if (walletHit) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (typeof window.openPgWallet === 'function') {
+      window.openPgWallet('deposit');
+    }
+    const m = document.getElementById('playerMenu');
+    const b = document.getElementById('playerMenuBackdrop');
+    if (m) m.classList.remove('open');
+    if (b) b.classList.remove('open');
+  }
+}, true);
+</script>
 </head><body class="auth-required"><div id="authGate" style="display:none!important" class="auth-gate">
   <div class="auth-card">
     <div class="auth-brand">CASE <span>BATTLE</span></div>
