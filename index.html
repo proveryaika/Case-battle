@@ -1584,4 +1584,13 @@ setInterval(async function() {
   setInterval(lockAdminStrictly, 500);
 })();
 </script>
+<script>
+window.addEventListener('load', function() {
+  if (!document.querySelector('.page.active')) {
+    const c = document.getElementById('cases');
+    if (c) c.classList.add('active');
+  }
+  if (typeof window.renderCases === 'function') window.renderCases();
+});
+</script>
 </body></html>
