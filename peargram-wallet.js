@@ -57,7 +57,10 @@
   window.pgSyncWallet = async function (pushLocal) {
     const u = window.PG_USER;
     if (!u || !window.state) return;
-    const rows = await sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(u.id) + '&select=*');
+    let rows = await sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(u.id) + '&select=*');
+    if ((!Array.isArray(rows) || !rows.length) && u.username) {
+      rows = await sbReq('pg_wallets?username=ilike.' + encodeURIComponent(u.username) + '&select=*');
+    }
     if (Array.isArray(rows) && rows.length) {
       const w = rows[0];
       if (!pushLocal) {
