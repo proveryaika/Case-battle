@@ -12,48 +12,101 @@
     back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
-  function getCtx() {
+    function getCtx() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     return audioCtx;
   }
 
+  function playOpenStart() {
+    try {
+      const ctx = getCtx(), t = ctx.currentTime;
+      // Низкий импульс открытия кейса
+      const sub = ctx.createOscillator(), subG = ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(165, t);
+      sub.frequency.exponentialRampToValueAtTime(46, t + 0.18);
+      subG.gain.setValueAtTime(0.28, t);
+      subG.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+      sub.connect(subG); subG.connect(ctx.destination);
+      sub.start(t); sub.stop(t + 0.2);
+
+      // Короткий воздушный свуш разгона ленты
+      const len = Math.floor(ctx.sampleRate * 0.22);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = Math.sin((i / len) * Math.PI);
+        d[i] = (Math.random() * 2 - 1) * env;
+      }
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const flt = ctx.createBiquadFilter(); flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(320, t);
+      flt.frequency.exponentialRampToValueAtTime(1600, t + 0.2);
+      flt.Q.setValueAtTime(1.8, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+      src.start(t);
+    } catch (e) {}
+  }
+
   function playTick() {
     try {
       const ctx = getCtx(), t = ctx.currentTime;
-      const len = Math.floor(ctx.sampleRate * 0.016);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const filt = ctx.createBiquadFilter();
-      filt.type = 'bandpass';
-      filt.frequency.setValueAtTime(1450, t);
-      filt.Q.setValueAtTime(2.8, t);
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.45, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.016);
-      src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
-      src.start(t);
+      // 1. Плотное тело щелчка (190 Гц -> 65 Гц)
+      const body = ctx.createOscillator(), bodyG = ctx.createGain();
+      body.type = 'triangle';
+      body.frequency.setValueAtTime(210, t);
+      body.frequency.exponentialRampToValueAtTime(62, t + 0.016);
+      bodyG.gain.setValueAtTime(0.26, t);
+      bodyG.gain.exponentialRampToValueAtTime(0.001, t + 0.017);
+      body.connect(bodyG); bodyG.connect(ctx.destination);
+      body.start(t); body.stop(t + 0.018);
+
+      // 2. Чёткий металлический клик (920 Гц + 2150 Гц) 1-в-1 как на видео
+      [920, 2150].forEach((freq, idx) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.65, t + 0.012);
+        g.gain.setValueAtTime(idx === 0 ? 0.15 : 0.09, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.013);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.014);
+      });
     } catch (e) {}
   }
 
   function playWin() {
     try {
       const ctx = getCtx(), t = ctx.currentTime;
-      const sub = ctx.createOscillator(), subG = ctx.createGain();
-      sub.type = 'sine'; sub.frequency.setValueAtTime(130, t); sub.frequency.exponentialRampToValueAtTime(45, t + 0.25);
-      subG.gain.setValueAtTime(0.28, t); subG.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
-      sub.connect(subG); subG.connect(ctx.destination); sub.start(t); sub.stop(t + 0.27);
-      [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'triangle'; o.frequency.setValueAtTime(freq, t + i * 0.06);
-        g.gain.setValueAtTime(0.001, t + i * 0.06);
-        g.gain.linearRampToValueAtTime(0.15, t + i * 0.06 + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.42);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.45);
+      // Глубокий удар при остановке
+      const boom = ctx.createOscillator(), boomG = ctx.createGain();
+      boom.type = 'sine';
+      boom.frequency.setValueAtTime(125, t);
+      boom.frequency.exponentialRampToValueAtTime(38, t + 0.34);
+      boomG.gain.setValueAtTime(0.35, t);
+      boomG.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      boom.connect(boomG); boomG.connect(ctx.destination);
+      boom.start(t); boom.stop(t + 0.38);
+
+      // Оригинальная 4-нотная фанфара победы (C5 - E5 - G5 - C6) с объёмом
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, i) => {
+        const start = t + i * 0.055;
+        const dur = i === 3 ? 0.65 : 0.28;
+        [1, 1.004].forEach(detune => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(freq * detune, start);
+          g.gain.setValueAtTime(0.001, start);
+          g.gain.linearRampToValueAtTime(i === 3 ? 0.14 : 0.10, start + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(start); o.stop(start + dur + 0.02);
+        });
       });
     } catch (e) {}
   }
@@ -210,7 +263,7 @@
       return midPool.length ? midPool[midPool.length - 1] : sorted[sorted.length - 1];
     };
     const won = Array.from({ length: qty }, pick).map((it, i) => ({ ...it, id: Date.now() + i + Math.random() }));
-    spinLock = true; lastWinIds = won.map(x => x.id);
+    spinLock = true; playOpenStart(); lastWinIds = won.map(x => x.id);
     if (window.state) {
       window.state.balance = Math.max(0, curBal - totalCost);
       window.state.opened = (Number(window.state.opened) || 0) + qty;
