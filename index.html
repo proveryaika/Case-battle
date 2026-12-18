@@ -1245,7 +1245,7 @@ function caseArtwork(c){
     function caseHasCover(c){ return !!(window.REAL_CASE_COVERS && window.REAL_CASE_COVERS[c.name]); }
     function handleCaseClick(name){ const c=cases.find(x=>x.name===name); if(!c)return; openCasePage(name); }
     window.__getLiveCases = () => cases; window.caseArtwork = caseArtwork;
-window.state = state; window.fmt = fmt; window.escHtml = escHtml; window.save = save; window.renderInventory = renderInventory; window.__getLiveCases = () => cases; window.caseArtwork = caseArtwork;
+window.state = state; window.fmt = fmt; window.escHtml = escHtml; window.save = save; window.renderInventory = renderInventory; window.renderCases = renderCases; window.__getLiveCases = () => cases; window.caseArtwork = caseArtwork;
 function renderCases(){let q=document.getElementById('search').value.toLowerCase(),only=document.getElementById('onlyFav')?.checked;let fav=JSON.parse(localStorage.getItem('skebob-favs')||'[]');document.getElementById('favLabelCount').textContent=fav.length;let list=cases.filter(c=>caseHasCover(c)&&(filter==='Все'||filter===c.cat)&&(c.name.toLowerCase().includes(q)||(c.items||[]).some(x=>String(x[0]).toLowerCase().includes(q)))&&(!only||fav.includes(c.name)));const sort=document.getElementById('caseSort')?.value||'default';if(sort==='priceUp')list.sort((a,b)=>a.price-b.price);if(sort==='priceDown')list.sort((a,b)=>b.price-a.price);if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'ru'));if(sort==='items')list.sort((a,b)=>b.count-a.count);const meta=document.getElementById('caseCatalogMeta');if(meta)meta.textContent='';let groups=filter==='Все'?[...new Set(list.map(c=>c.cat))]:[filter];document.getElementById('caseGrid').innerHTML=groups.map(cat=>{let group=list.filter(c=>c.cat===cat);return group.length?'<h2 class="section-title">'+({'Серийные кейсы':'Серийные кейсы','Имидж-кейсы':'Имидж-кейсы','Фирменные кейсы':'Фирменные кейсы','Ножевые кейсы':'Ножевые кейсы','Ограниченная серия':'Ограниченная серия','Бонусные кейсы':'Бонусные кейсы','Операции':'Операции','Valve CS2':'Valve CS2'}[cat]||cat)+'</h2><div class="grid">'+group.map(c=>'<article class="case '+(caseHasCover(c)?'':'case-unavailable')+'" data-case="'+escHtml(c.name)+'" onclick="handleCaseClick(this.dataset.case)"><h3>'+escHtml(c.name)+(caseHasCover(c)?'':' <span class="case-lock" aria-label="Недоступен" title="Этот кейс сейчас не доступен">🔒</span>')+'</h3><div class="case-meta">'+c.count+' предметов</div><div class="case-art" style="--glow:'+c.glow+'">'+caseArtwork(c)+'</div><div class="case-foot"><span class="price">'+fmt(c.price)+' ★</span></div></article>').join('')+'</div>':''}).join('')||'<div class="empty">Ничего не найдено</div>'}
 
 let currentDetailCase='';let detailQty=1;
@@ -1514,5 +1514,53 @@ setInterval(async function() {
     }
   }
 }, 2000);
+</script>
+
+<script>
+(function() {
+  function isOwnerAccount() {
+    const u = window.PG_USER || {};
+    const uname = String(u.username || '').replace(/^@/, '').toLowerCase();
+    const uid = String(u.id || '');
+    return uname === 'anonim' || uid === '1780243353';
+  }
+
+  function lockAdminStrictly() {
+    const allowed = isOwnerAccount();
+    document.querySelectorAll('button, a, div, span').forEach(el => {
+      if (el.children.length === 0 && el.textContent.trim().toUpperCase() === 'ADMIN') {
+        const target = el.closest('button, a, .admin-fab, .admin-btn') || el;
+        if (!allowed) {
+          target.style.setProperty('display', 'none', 'important');
+          target.setAttribute('hidden', 'true');
+        } else {
+          target.style.removeProperty('display');
+          target.removeAttribute('hidden');
+        }
+      }
+    });
+    const adminSec = document.getElementById('admin');
+    if (adminSec && !allowed) {
+      adminSec.style.setProperty('display', 'none', 'important');
+    }
+  }
+
+  document.addEventListener('change', function(e) {
+    if (e.target && e.target.id === 'caseSort') {
+      if (typeof window.renderCases === 'function') window.renderCases();
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const sortEl = document.getElementById('caseSort');
+    if (sortEl) {
+      sortEl.onchange = function() {
+        if (typeof window.renderCases === 'function') window.renderCases();
+      };
+    }
+    lockAdminStrictly();
+  });
+  setInterval(lockAdminStrictly, 500);
+})();
 </script>
 </body></html>
