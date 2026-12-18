@@ -953,7 +953,7 @@ button:active{transform:translateY(1px)}
 </style><style>.case-unavailable{cursor:not-allowed!important;filter:saturate(.72)}.case-unavailable:hover{transform:none!important}.case-lock{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;font-size:15px;vertical-align:2px;filter:grayscale(1);opacity:.8}.case-unavailable .case-meta:after{content:" • ВРЕМЕННО НЕДОСТУПЕН";color:#aab2bf;font-size:9px}.case-unavailable .case-foot{opacity:.68}</style><style>
 #appToast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,18px);z-index:9999;max-width:min(92vw,440px);width:max-content;padding:13px 18px;border:1px solid #485366;border-radius:12px;background:linear-gradient(145deg,#292f3d,#171c27);box-shadow:0 12px 40px #0009;color:#f2f4f8;font-size:14px;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #appToast.visible{opacity:1;transform:translate(-50%,0)}
-</style></head><body class="auth-required"><div id="authGate" class="auth-gate">
+</style><link rel="stylesheet" href="cb-authentic.css?v=2"></head><body class="auth-required"><div id="authGate" class="auth-gate">
   <div class="auth-card">
     <div class="auth-brand">CASE <span>BATTLE</span></div>
     <h1>Добро пожаловать!</h1>
@@ -1363,4 +1363,4 @@ function renderFilters(){let cats=['Все',...new Set(cases.map(c=>c.cat))];doc
 document.getElementById('battleCase').innerHTML=cases.map(c=>'<option>'+c.name+'</option>').join('');renderCases();renderStats();renderInventory();
 Object.assign(window,{backToCatalog,openCasePage,toggleFav,setDetailQty,openCase,openCaseAgain,sellCaseWins,refreshCaseDetail,sellItem,toggleContract,renderInventory,updateUpgradePreview});
 })();
-</script></body></html>
+</script><script src="cb-authentic.js?v=2"></script></body></html>
