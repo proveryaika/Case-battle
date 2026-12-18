@@ -1502,9 +1502,10 @@ window.openStarsModal = function(tab) {
           <b style="font-size:15px;color:#f59e0b;">@anonim</b>
           <button type="button" onclick="navigator.clipboard?.writeText('@anonim');window.showToast&&window.showToast('Скопировано: @anonim')" style="background:#263044;border:1px solid #3a4763;color:#fff;padding:6px 12px;border-radius:5px;font-size:12px;font-weight:800;cursor:pointer;">Копировать</button>
         </div>
-        <div style="font-size:12px;color:#94a3b8;line-height:1.45;">2. После автоматической продажи подарка ботом на ваш баланс поступит <b>85 ★</b> за каждое кольцо.</div>
+        <div style="font-size:12px;color:#94a3b8;line-height:1.45;margin-bottom:8px;">2. Укажите, сколько колец отправили (1 кольцо = <b>85 ★</b> на баланс) и нажмите кнопку ниже:</div>
+        <input type="number" id="pgDepRingsCount" min="1" max="100" value="1" style="width:100%;height:38px;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:0 10px;font-size:14px;font-weight:800;box-sizing:border-box;">
       </div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;background:#131722;border:1px solid #263044;border-radius:6px;font-size:12px;font-weight:700;color:#22c55e;"><span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;"></span><span>Автоматическое зачисление активно — звёзды придут сами</span></div>
+      <button type="button" onclick="window.pgNotifyDepositSent()" style="width:100%;height:42px;border-radius:6px;border:1px solid #ff7d59;background:linear-gradient(180deg,#eb643f 0%,#d44d28 100%);color:#fff;font-size:13px;font-weight:900;text-transform:uppercase;cursor:pointer;">Я отправил кольцо ★</button>
     ` : `
       <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:14px;margin-bottom:12px;">
         <div style="font-size:12px;color:#94a3b8;line-height:1.45;">Курс: <b>1 кольцо = 85 ★</b> • Комиссия: <b>20%</b> (удерживается в кольцах).<br>Доступно по балансу: <b>${maxRings} колец</b> • Лимит: <b>30.000 ★ / 24 ч</b>.</div>
