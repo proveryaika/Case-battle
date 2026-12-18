@@ -218,13 +218,26 @@
     if (b1) b1.textContent = fmtBal; if (b2) b2.textContent = fmtBal;
 
     const winDeg = (chance / 100) * 360;
-    const rollDeg = Math.random() * 360;
-    const isWin = rollDeg <= winDeg;
-    const finalAngle = 360 * 6 + rollDeg;
+    const isWin = (Math.random() * 100) < chance;
+
+    let stopDeg;
+    if (isWin) {
+      const pad = Math.min(3, winDeg * 0.15);
+      stopDeg = pad + Math.random() * Math.max(0.5, winDeg - pad * 2);
+    } else {
+      const loseSpan = Math.max(1, 360 - winDeg);
+      const pad = Math.min(4, loseSpan * 0.1);
+      stopDeg = winDeg + pad + Math.random() * Math.max(1, loseSpan - pad * 2);
+    }
+    stopDeg = ((stopDeg % 360) + 360) % 360;
+    const finalAngle = 360 * 6 + stopDeg;
 
     const needle = document.getElementById('cbUpgNeedle');
     const ring = document.getElementById('cbUpgRing');
     if (needle) {
+      needle.style.transition = 'none';
+      needle.style.transform = 'rotate(0deg)';
+      needle.getBoundingClientRect();
       needle.style.transition = 'transform 4.4s cubic-bezier(0.08, 0.82, 0.14, 1)';
       needle.style.transform = `rotate(${finalAngle}deg)`;
     }
