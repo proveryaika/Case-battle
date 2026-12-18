@@ -953,7 +953,7 @@ button:active{transform:translateY(1px)}
 </style><style>.case-unavailable{cursor:not-allowed!important;filter:saturate(.72)}.case-unavailable:hover{transform:none!important}.case-lock{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;font-size:15px;vertical-align:2px;filter:grayscale(1);opacity:.8}.case-unavailable .case-meta:after{content:" • ВРЕМЕННО НЕДОСТУПЕН";color:#aab2bf;font-size:9px}.case-unavailable .case-foot{opacity:.68}</style><style>
 #appToast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,18px);z-index:9999;max-width:min(92vw,440px);width:max-content;padding:13px 18px;border:1px solid #485366;border-radius:12px;background:linear-gradient(145deg,#292f3d,#171c27);box-shadow:0 12px 40px #0009;color:#f2f4f8;font-size:14px;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #appToast.visible{opacity:1;transform:translate(-50%,0)}
-</style><link rel="stylesheet" href="real-covers.css?v=2"></head><body class="auth-required"><div id="authGate" class="auth-gate">
+</style><link rel="stylesheet" href="real-covers.css?v=2"><link rel="stylesheet" href="case-open-1to1.css?v=1"></head><body class="auth-required"><div id="authGate" class="auth-gate">
   <div class="auth-card">
     <div class="auth-brand">CASE <span>BATTLE</span></div>
     <h1>Добро пожаловать!</h1>
@@ -1025,7 +1025,7 @@ function closePlayerMenu(){document.getElementById('playerMenu')?.classList.remo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerMenu()});
 document.querySelectorAll('[data-menu-page]').forEach(b=>b.addEventListener('click',()=>{closePlayerMenu();const target=document.querySelector('[data-page="'+b.dataset.menuPage+'"]');if(target)target.click()}));
 </script>
-<script src="real-covers.js?v=4"></script><script src="catalog.js?v=23c05b2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=12"></script>
+<script src="case-open-1to1.js?v=1"></script><script src="real-covers.js?v=4"></script><script src="catalog.js?v=23c05b2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="auth.js?v=12"></script>
 <script>
 (async function bootCaseBattle(){
 const cases=await window.caseBattleCatalogReady;
@@ -1098,162 +1098,112 @@ function caseArtwork(c){
 let currentDetailCase='';let detailQty=1;
 function openCasePage(name){const c=cases.find(x=>x.name===name);if(!c)return;currentDetailCase=name;window.currentDetailCase=name;detailQty=1;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='caseDetail'));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page==='cases'));document.getElementById('caseDetailBody').innerHTML=renderCaseDetail(c);window.scrollTo({top:0,behavior:'smooth'});}
 function backToCatalog(){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='cases'));window.scrollTo({top:0,behavior:'smooth'});}
-function renderCaseDetail(c){let sorted=[...c.items];const order=document.getElementById('detailSort')?.value||'default';if(order==='cheap')sorted.sort((a,b)=>a[2]-b[2]);if(order==='expensive')sorted.sort((a,b)=>b[2]-a[2]);return '<div class="detail-head cb-case-heading"><div><div class="detail-kicker">'+escHtml(c.cat)+'</div><h1>«'+escHtml(c.name)+'»</h1></div><button type="button" class="cb-detail-fav '+(JSON.parse(localStorage.getItem('skebob-favs')||'[]').includes(c.name)?'is-fav':'')+'" aria-label="'+(JSON.parse(localStorage.getItem('skebob-favs')||'[]').includes(c.name)?'Убрать из избранного':'Добавить в избранное')+'" aria-pressed="'+JSON.parse(localStorage.getItem('skebob-favs')||'[]').includes(c.name)+'" onclick="toggleFav(this.dataset.case)" data-case="'+escHtml(c.name)+'">'+(JSON.parse(localStorage.getItem('skebob-favs')||'[]').includes(c.name)?'♥':'♡')+'</button></div><div class="cb-opening"><div class="cb-case-title">«'+escHtml(c.name)+'»</div><div class="cb-orbit"><div class="cb-orbit-dash"></div><div class="cb-orbit-glow"></div><div class="cb-case-art" id="cbCaseArt">'+caseArtwork(c)+'</div><div class="cb-roulette-layer" id="cbRoulette"></div></div><div class="cb-qty" aria-label="Количество кейсов">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(detailQty===n?'active':'')+'" '+(n>1&&c.price*n>state.balance?'disabled title="Не хватает VC"':'')+' onclick="setDetailQty('+n+')">'+n+'</button>').join('')+'</div><div class="cb-qty-hint">Выбрано: '+detailQty+' · Итого: '+fmt(c.price*detailQty)+' VC</div><div class="cb-open-actions"><button type="button" id="cbOpenMain" onclick="openCase(currentDetailCase,false)">📦 ОТКРЫТЬ ×'+detailQty+' ЗА '+fmt(c.price*detailQty)+' VC</button><button type="button" id="cbOpenFast" onclick="openCase(currentDetailCase,true)">ϟ БЫСТРО ×'+detailQty+' ЗА '+fmt(c.price*detailQty)+' VC</button></div><div id="cbOpenResult" class="cb-open-result"></div></div><div class="contents-head"><h2>Содержимое кейса</h2><select id="detailSort" onchange="refreshCaseDetail()"><option value="default">По умолчанию</option><option value="cheap">Сначала дешёвые</option><option value="expensive">Сначала дорогие</option></select></div><div class="detail-note">'+(c.sourceCount?'Показаны предметы из сверенного списка.':'Состав этого кейса пока не полностью сверен.')+'</div><div class="detail-items">'+sorted.map(x=>'<div class="detail-item" style="--rarity:'+(x[3]||'#69758b')+'"><div class="weapon-img">'+(x[4]?'<img src="'+x[4]+'" alt="'+escHtml(x[0])+'" loading="lazy">':x[1])+'</div><h3>'+escHtml(x[0])+'</h3><small>CS2 • предмет</small><b>'+fmt(x[2])+' VC</b></div>').join('')+'</div>'}
-function setDetailQty(n){const c=cases.find(x=>x.name===currentDetailCase);if(!c)return;detailQty=Math.max(1,Math.min(10,Number(n)||1));if(detailQty>1&&c.price*detailQty>state.balance){showInsufficientFunds(c.name,c.price*detailQty,state.balance);detailQty=1;}document.getElementById('caseDetailBody').innerHTML=renderCaseDetail(c);}
-function refreshCaseDetail(){const c=cases.find(x=>x.name===currentDetailCase);document.getElementById('caseDetailBody').innerHTML=renderCaseDetail(c);}
-function toggleFav(name){let a=JSON.parse(localStorage.getItem('skebob-favs')||'[]');a=a.includes(name)?a.filter(x=>x!==name):[...a,name];localStorage.setItem('skebob-favs',JSON.stringify(a));renderCases();if(currentDetailCase===name&&document.getElementById('caseDetail')?.classList.contains('active'))refreshCaseDetail()}
-function showContents(name){let c=cases.find(x=>x.name===name);if(!c)return;document.getElementById('modalEmoji').textContent=c.emoji;document.getElementById('modalName').textContent='Содержимое: '+c.name;let list=c.sourceCount?c.items.map(x=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #343951;text-align:left"><span>'+x[1]+' '+x[0]+'</span><b class="price">'+(x[2]?fmt(x[2])+' VC':'цена не считана')+'</b></div>').join(''):'<p class="muted">Список предметов для этого кейса пока не удалось сверить. Здесь не показываем выдуманный дроп.</p>';document.getElementById('modalDesc').innerHTML='<div style="max-height:48vh;overflow:auto;text-align:left">'+list+'</div><p class="muted small">Сверено '+c.sourceCount+' из '+c.count+' предметов по открытым данным кейса.</p>';document.getElementById('modal').classList.add('show')}
-function showInsufficientFunds(caseName,need,balance){const short=Math.max(0,need-balance);document.querySelector('#modal .eyebrow').textContent='НЕДОСТАТОЧНО СРЕДСТВ';document.getElementById('modalEmoji').textContent='🪙';document.getElementById('modalName').textContent='Не хватает на кейс';document.getElementById('modalDesc').innerHTML='<p style="color:#c3c8d2;line-height:1.55">Чтобы открыть кейс «'+escHtml(caseName)+'», на балансе должно быть не менее <b style="color:#f2a06b">'+fmt(need)+' ₽</b>.</p><p style="color:#929aaa;font-size:12px">Не хватает '+fmt(short)+' ₽. Пополни баланс и возвращайся к открытию.</p><button type="button" id="insufficientTopup" style="width:100%;margin-top:8px">Пополнить</button>';document.getElementById('modalOk').textContent='Закрыть';document.getElementById('modal').classList.add('show');document.getElementById('insufficientTopup').onclick=()=>{document.getElementById('modal').classList.remove('show');const inv=document.querySelector('#nav [data-page="inventory"]');if(inv)inv.click();};}
-function showEmptyCaseNotice(name){document.querySelector('#modal .eyebrow').textContent='СОСТАВ КЕЙСА';document.getElementById('modalEmoji').textContent='📦';document.getElementById('modalName').textContent='Состав ещё загружается';document.getElementById('modalDesc').textContent='Для кейса «'+name+'» пока нет подтверждённого списка предметов. Мы не будем показывать выдуманный дроп.';document.getElementById('modalOk').textContent='Понятно';document.getElementById('modal').classList.add('show');}
-let caseOpeningLock=false;
-let lastCaseWinIds=[];
-function rouletteCard(item,position){
- const visual=item.image?'<img src="'+escHtml(item.image)+'" alt="">':escHtml(item.emoji||'📦');
- const parts=String(item.name||'').split(' | ');
- const title=parts.length>1?parts[0]:item.name;
- const subtitle=parts.length>1?parts.slice(1).join(' | '):'CS2 • предмет';
- return '<div class="cb-roulette-card '+(position||'')+'"><div class="cb-roulette-image">'+visual+'</div><b>'+escHtml(title)+'</b><small>'+escHtml(subtitle)+'</small></div>';
-}
-function setRouletteItems(layer,pool,center){
- if(!layer||!center)return;
- const count=56, stop=47, cards=[];
- for(let i=0;i<count;i++){
-  const item=i===stop?center:(pool[Math.floor(Math.random()*pool.length)]||center);
-  cards.push(rouletteCard(item,i===stop?'winner':''));
- }
- layer.innerHTML='<div class="cb-roulette-track">'+cards.join('')+'</div>';
- layer.classList.add('active');
- layer.dataset.stop=String(stop);
- const track=layer.firstElementChild;
- if(track){track.dataset.stop=String(stop);track.style.transition='none';track.style.transform='translate3d(0,0,0)';}
-}
-function rouletteTargetX(layer,track,stop){
- const winner=track.children[stop];
- if(!winner)return 0;
- return layer.clientWidth/2-(winner.offsetLeft+winner.offsetWidth/2);
-}
-function playCaseSpinSound(speed){
- try{
-  const AudioCtx=window.AudioContext||window.webkitAudioContext;
-  if(!AudioCtx)return;
-  const ctx=new AudioCtx(),gain=ctx.createGain(),osc=ctx.createOscillator();
-  gain.gain.setValueAtTime(.0001,ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.055,ctx.currentTime+.025);
-  gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.22/(speed||1));
-  osc.type='triangle';osc.frequency.setValueAtTime(740,ctx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(180,ctx.currentTime+.2/(speed||1));
-  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.23/(speed||1));
- }catch(e){console.warn('Spin sound unavailable',e)}
-}
-function spinRoulette(layer,pool,winner,duration){
- if(!layer)return;
- setRouletteItems(layer,pool,winner);
- const track=layer.firstElementChild;
- if(!track)return;
- const stop=Number(track.dataset.stop)||47;
- const target=rouletteTargetX(layer,track,stop);
- const startX=layer.clientWidth*.88;
- const total=Math.max(0,Number(duration)||0);
- track.style.transform='translate3d('+startX+'px,0,0)';
- const start=performance.now();
- const frame=(now)=>{
-  const progress=total?Math.min(1,(now-start)/total):1;
-  const eased=1-Math.pow(1-progress,5.2);
-  const x=startX+(target-startX)*eased;
-  track.style.transform='translate3d('+x+'px,0,0)';
-  if(progress<1)requestAnimationFrame(frame);
-  else{
-   track.style.transform='translate3d('+target+'px,0,0)';
-   const card=track.children[stop];
-   if(card)card.classList.add('center');
-  }
- };
- requestAnimationFrame(frame);
-}
+function renderCaseDetail(c){ return window.renderCaseDetail ? window.renderCaseDetail(c) : ''; }
+function setDetailQty(n){ window.detailQty = Math.max(1, Math.min(5, Number(n)||1)); detailQty = window.detailQty; refreshCaseDetail(); }
 function openCaseAgain(){
- const ring=document.querySelector('.cb-orbit');
- const layer=document.getElementById('cbRoulette');
- const result=document.getElementById('cbOpenResult');
- if(ring)ring.classList.remove('is-result');
- if(layer){layer.classList.remove('active');layer.innerHTML='';}
- if(result)result.innerHTML='';
- document.querySelectorAll('.cb-qty,.cb-qty-hint,.cb-open-actions').forEach(el=>el.style.display='');
- openCase(currentDetailCase,false);
+  const orbit = document.getElementById('cbOrbitBox');
+  const layer = document.getElementById('cbRoulette');
+  const result = document.getElementById('cbOpenResult');
+  if(orbit){ orbit.classList.remove('is-spinning','is-result'); }
+  if(layer){ layer.innerHTML=''; }
+  if(result){ result.innerHTML=''; }
+  document.querySelectorAll('.cb-qty,.cb-open-actions').forEach(el=>el.style.display='');
+  openCase(currentDetailCase, false);
 }
 function sellCaseWins(){
- if(!lastCaseWinIds.length)return;
- const ids=new Set(lastCaseWinIds);
- const sold=state.items.filter(x=>ids.has(x.id));
- if(!sold.length)return;
- const total=sold.reduce((sum,x)=>sum+(Number(x.value)||0),0);
- state.items=state.items.filter(x=>!ids.has(x.id));
- state.balance=(Number(state.balance)||0)+total;
- lastCaseWinIds=[];
- recordHistory('case_sell',{text:'Продал выигрыш из кейса «'+currentDetailCase+'» за '+fmt(total)+' VC'});
- try{save()}catch(e){console.error('Save after case sale failed',e)}
- try{renderInventory()}catch(e){console.error('Inventory refresh failed',e)}
- const result=document.getElementById('cbOpenResult');
- if(result)result.insertAdjacentHTML('afterbegin','<div class="cb-result-label">ПРЕДМЕТЫ ПРОДАНЫ ЗА '+fmt(total)+' VC</div>');
+  if(!lastCaseWinIds.length) return;
+  const ids = new Set(lastCaseWinIds);
+  const sold = state.items.filter(x=>ids.has(x.id));
+  if(!sold.length) return;
+  const total = sold.reduce((s,x)=>s+(Number(x.value)||0),0);
+  state.items = state.items.filter(x=>!ids.has(x.id));
+  state.balance = (Number(state.balance)||0) + total;
+  lastCaseWinIds = [];
+  recordHistory('case_sell',{text:'Продал выигрыш из «'+currentDetailCase+'» за '+fmt(total)+' ₽'});
+  try{save()}catch(e){}
+  try{renderInventory()}catch(e){}
+  const result = document.getElementById('cbOpenResult');
+  if(result) result.innerHTML = '<div class="cb-result-label">✅ ПРОДАНО ЗА '+fmt(total)+' ₽</div><div class="cb-result-actions"><button type="button" onclick="openCaseAgain()">↻ ОТКРЫТЬ ЕЩЁ РАЗ</button></div>';
 }
-function openCase(name,quick=false){
- const c=cases.find(x=>x.name===name);
- if(!c||caseOpeningLock)return;
- const qty=Math.max(1,Math.min(5,Number(detailQty)||1));
- const price=Number(c.price);
- const totalCost=price*qty;
- if(!Number.isFinite(totalCost)||price<=0){showEmptyCaseNotice(c.name);return}
- if(Number(state.balance)<totalCost){showInsufficientFunds(c.name,totalCost,Number(state.balance)||0);return}
- const source=Array.isArray(c.items)?c.items:[];
- const pool=source.map(x=>{
-  if(Array.isArray(x))return {name:x[0],emoji:x[1]||'📦',value:Number(x[2])||0,color:x[3]||'#69758b',image:x[4]||''};
-  if(x&&typeof x==='object')return {name:x.name||x.item_name,emoji:x.emoji||'📦',value:Number(x.value??x.price_vc)||0,color:x.color||x.rarity_color||'#69758b',image:x.image||x.image_url||''};
-  return null;
- }).filter(x=>x&&x.name);
- if(!pool.length){showEmptyCaseNotice(c.name);return}
- const weights=pool.map((item,index)=>1/Math.pow(index+1,1.5));
- const weightSum=weights.reduce((a,b)=>a+b,0);
- const pick=()=>{let roll=Math.random()*weightSum;for(let i=0;i<weights.length;i++){if(roll<weights[i])return pool[i];roll-=weights[i]}return pool[pool.length-1]};
- const won=Array.from({length:qty},pick).map((item,i)=>({...item,id:Date.now()+i+Math.random()}));
- const result=document.getElementById('cbOpenResult');
- const ring=document.querySelector('.cb-orbit');
- const layer=document.getElementById('cbRoulette');
- const art=document.getElementById('cbCaseArt');
- const main=document.getElementById('cbOpenMain'),fast=document.getElementById('cbOpenFast');
- const qtyControls=document.querySelector('.cb-qty');
- const qtyHint=document.querySelector('.cb-qty-hint');
- const actions=document.querySelector('.cb-open-actions');
- let rouletteTimer=null;
- caseOpeningLock=true;
- lastCaseWinIds=won.map(x=>x.id);
- if(main)main.disabled=true;if(fast)fast.disabled=true;
- state.balance=Math.max(0,Number(state.balance)-totalCost);
- state.opened=(Number(state.opened)||0)+qty;
- won.forEach(item=>state.items.unshift(item));
- recordHistory('case_open',{text:'Открыл кейс «'+c.name+'» ×'+qty+' · выпало: '+won.map(x=>x.name).join(', ')});
- const reveal=()=>{
-  if(rouletteTimer)window.clearInterval(rouletteTimer);
-  if(ring){ring.classList.remove('is-spinning');ring.classList.add('is-result');}
-  if(art)art.classList.remove('is-pulsing');
-  if(layer){if(!layer.firstElementChild)spinRoulette(layer,pool,won[0],0);const track=layer.firstElementChild;if(track){const stop=Number(track.dataset.stop)||34;const card=track.children[stop];if(card){card.classList.add('center');}}}
-  if(qtyControls)qtyControls.style.display='none';
-  if(qtyHint)qtyHint.style.display='none';
-  if(actions)actions.style.display='none';
-  const saleTotal=won.reduce((sum,item)=>sum+(Number(item.value)||0),0);
-  if(result)result.innerHTML='<div class="cb-result-label">ВЫПАЛО '+qty+' ПРЕДМЕТ(ОВ)</div>'+won.map(x=>'<div class="cb-won-item" style="--rarity:'+x.color+'"><div class="cb-won-image">'+(x.image?'<img src="'+escHtml(x.image)+'" alt="">':escHtml(x.emoji))+'</div><div><b>'+escHtml(x.name)+'</b><small>'+fmt(x.value)+' VC</small></div></div>').join('')+'<div class="cb-result-actions"><button type="button" class="sell-win" onclick="sellCaseWins()">▤ ПРОДАТЬ ЗА '+fmt(saleTotal)+' VC</button><button type="button" onclick="openCaseAgain()">↻ ЕЩЁ РАЗ</button></div>';
-  try{save()}catch(e){console.error('Case save error',e)}
-  try{renderInventory()}catch(e){console.error('Inventory render error',e)}
-  if(main)main.disabled=false;if(fast)fast.disabled=false;caseOpeningLock=false;
- };
- if(result)result.innerHTML='<div class="cb-result-label">'+(quick?'БЫСТРОЕ ОТКРЫТИЕ':'ОТКРЫВАЕМ '+qty+' КЕЙС(ОВ)…')+'</div>';
- const spinDuration=quick?1200:3600;
- if(ring)ring.classList.add('is-spinning');
- if(art)art.classList.add('is-pulsing');
- if(layer)spinRoulette(layer,pool,won[0],spinDuration);
- playCaseSpinSound(quick?3:1);
- window.setTimeout(reveal,spinDuration+120);
- try{renderStats()}catch(e){console.error('Stats render error',e)}
-}
+function openCase(name, quick=false){
+  const c = cases.find(x=>x.name===name);
+  if(!c || caseOpeningLock) return;
+  const qty = Math.max(1, Math.min(5, Number(window.detailQty || detailQty) || 1));
+  const totalCost = (Number(c.price)||0) * qty;
+  if(Number(state.balance) < totalCost){ showToast('Недостаточно средств на балансе!'); return; }
+  const pool = (c.items||[]).map(x=>({
+    name: Array.isArray(x)?x[0]:x.name,
+    emoji: Array.isArray(x)?(x[1]||'🔫'):(x.emoji||'🔫'),
+    value: Number(Array.isArray(x)?x[2]:x.value)||0,
+    color: Array.isArray(x)?(x[3]||'#4b89dc'):(x.color||'#4b89dc'),
+    image: Array.isArray(x)?(x[4]||''):(x.image||'')
+  })).filter(x=>x.name);
+  if(!pool.length) return;
 
+  const weights = pool.map((_,idx)=>1/Math.pow(idx+1, 1.45));
+  const wSum = weights.reduce((a,b)=>a+b, 0);
+  const pick = ()=>{ let r=Math.random()*wSum; for(let i=0;i<weights.length;i++){ if(r<weights[i]) return pool[i]; r-=weights[i]; } return pool[pool.length-1]; };
+  const won = Array.from({length:qty}, pick).map((it,i)=>({...it, id:Date.now()+i+Math.random()}));
+
+  caseOpeningLock = true;
+  lastCaseWinIds = won.map(x=>x.id);
+  state.balance = Math.max(0, Number(state.balance) - totalCost);
+  state.opened = (Number(state.opened)||0) + qty;
+  won.forEach(it=>state.items.unshift(it));
+  recordHistory('case_open',{text:'Открыл «'+c.name+'» ×'+qty+': '+won.map(x=>x.name).join(', ')});
+
+  const orbit = document.getElementById('cbOrbitBox');
+  const layer = document.getElementById('cbRoulette');
+  const result = document.getElementById('cbOpenResult');
+  document.querySelectorAll('.cb-qty,.cb-open-actions').forEach(el=>el.style.display='none');
+  if(result) result.innerHTML = '';
+
+  const stopIdx = 38;
+  const totalTiles = 46;
+  if(layer){
+    layer.innerHTML = won.map((winItem, laneIdx) => {
+      const tiles = [];
+      for(let t=0; t<totalTiles; t++){
+        const it = (t === stopIdx) ? winItem : pool[Math.floor(Math.random()*pool.length)];
+        tiles.push('<div class="cb-tile" data-idx="'+t+'" style="--rarity:'+it.color+'">'+(it.image?'<img src="'+it.image+'" alt="">':'<span>'+it.emoji+'</span>')+'<b>'+escHtml(it.name)+'</b></div>');
+      }
+      return '<div class="cb-lane"><div class="cb-lane-track" id="cbTrack_'+laneIdx+'">'+tiles.join('')+'</div></div>';
+    }).join('');
+  }
+
+  if(orbit){ orbit.classList.remove('is-result'); orbit.classList.add('is-spinning'); }
+  try{ playCaseSpinSound(quick?3:1); }catch(e){}
+
+  const dur = quick ? 1100 : 4200;
+  requestAnimationFrame(()=>{
+    won.forEach((_, laneIdx)=>{
+      const track = document.getElementById('cbTrack_'+laneIdx);
+      const lane = track?.parentElement;
+      const tile = track?.children[stopIdx];
+      if(!track || !lane || !tile) return;
+      const jitter = (Math.random() - 0.5) * (tile.offsetWidth * 0.45);
+      const offset = (lane.offsetWidth / 2) - (tile.offsetLeft + tile.offsetWidth / 2) + jitter;
+      track.style.transition = 'transform '+dur+'ms cubic-bezier(.08,.74,.12,1)';
+      track.style.transform = 'translateX('+offset+'px)';
+    });
+  });
+
+  setTimeout(()=>{
+    if(orbit){ orbit.classList.remove('is-spinning'); orbit.classList.add('is-result'); }
+    won.forEach((_, laneIdx)=>{
+      const track = document.getElementById('cbTrack_'+laneIdx);
+      if(track && track.children[stopIdx]) track.children[stopIdx].classList.add('is-winner');
+    });
+    const saleSum = won.reduce((s,x)=>s+(Number(x.value)||0),0);
+    if(result){
+      result.innerHTML = '<div class="cb-won-grid">'+won.map(x=>'<div class="cb-won-card" style="--rarity:'+x.color+'">'+(x.image?'<img src="'+x.image+'" alt="">':'')+'<b>'+escHtml(x.name)+'</b><div style="color:#f3b16a;font-weight:900;margin-top:4px">'+fmt(x.value)+' ₽</div></div>').join('')+'</div><div class="cb-result-actions"><button type="button" class="sell-win" onclick="sellCaseWins()">ПРОДАТЬ ЗА '+fmt(saleSum)+' ₽</button><button type="button" onclick="openCaseAgain()">↻ ЕЩЁ РАЗ</button></div>';
+    }
+    try{save()}catch(e){}
+    try{renderInventory()}catch(e){}
+    try{renderStats()}catch(e){}
+    caseOpeningLock = false;
+  }, dur + 120);
+}
 function renderHistory(){const el=document.getElementById('gameHistory');if(!el)return;el.innerHTML=(state.history||[]).map(x=>'<div class="result"><span>'+escHtml(x.text||x.type||'Действие')+'</span><small>'+escHtml(new Date(x.at).toLocaleString('ru-RU'))+'</small></div>').join('')||'<div class="empty">История пока пуста.</div>'}
 let inventoryFilter='all';
 function setInventoryFilter(value){inventoryFilter=value;document.querySelectorAll('[data-inv-filter]').forEach(b=>b.classList.toggle('active',b.dataset.invFilter===value));renderInventory()}

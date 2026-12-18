@@ -1,0 +1,225 @@
+/* === СТРАНИЦА КЕЙСА И РУЛЕТКА 1:1 CASE-BATTLE === */
+.cb-opening {
+  background: radial-gradient(ellipse at 50% 35%, #1b2838 0%, #111622 65%, #0d1018 100%) !important;
+  border-top: 1px solid #283548 !important;
+  border-bottom: 1px solid #283548 !important;
+  padding: 24px 16px 32px !important;
+  margin: 10px -28px 30px !important;
+  text-align: center;
+}
+.cb-orbit {
+  width: 100% !important;
+  max-width: 960px !important;
+  min-height: 260px !important;
+  height: auto !important;
+  margin: 0 auto 20px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+/* 3D-кейс в центре круга до начала прокрутки */
+.cb-case-stage-preview {
+  width: 260px;
+  height: 220px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px auto;
+}
+.cb-case-stage-preview::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 3px dashed #1c96c566;
+  animation: cbSlowSpin 18s linear infinite;
+}
+@keyframes cbSlowSpin { to { transform: rotate(360deg); } }
+.cb-orbit.is-spinning .cb-case-stage-preview,
+.cb-orbit.is-result .cb-case-stage-preview {
+  display: none !important;
+}
+
+/* Контейнер для 1–5 дорожек рулетки */
+.cb-multi-roulette {
+  width: 100%;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.cb-orbit.is-spinning .cb-multi-roulette,
+.cb-orbit.is-result .cb-multi-roulette {
+  display: flex !important;
+}
+.cb-lane {
+  position: relative;
+  width: 100%;
+  height: 152px;
+  background: linear-gradient(180deg, #0b0e15 0%, #151b27 50%, #0b0e15 100%);
+  border: 1px solid #2c3749;
+  border-radius: 4px;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+/* Центральный указатель (желто-оранжевая линия + стрелки сверху и снизу) */
+.cb-lane::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ff9c38;
+  box-shadow: 0 0 12px #ff881a;
+  z-index: 6;
+  transform: translateX(-50%);
+}
+.cb-lane::after {
+  content: "▼";
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  transform: translateX(-50%);
+  color: #ff9c38;
+  font-size: 12px;
+  z-index: 7;
+  text-shadow: 0 0 8px #000;
+}
+.cb-lane-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  width: max-content;
+  will-change: transform;
+}
+.cb-tile {
+  flex: 0 0 136px;
+  width: 136px;
+  height: 134px;
+  background: linear-gradient(180deg, #1d2433 0%, #121620 100%);
+  border: 1px solid #2b3446;
+  border-bottom: 3px solid var(--rarity, #4b89dc);
+  border-radius: 4px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+.cb-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rarity, #4b89dc) 26%, transparent), transparent 72%);
+  pointer-events: none;
+}
+.cb-tile img {
+  width: 106px;
+  height: 74px;
+  object-fit: contain;
+  z-index: 1;
+  filter: drop-shadow(0 4px 7px #000b);
+}
+.cb-tile b {
+  font-size: 10px;
+  color: #edf1f8;
+  line-height: 1.15;
+  text-align: center;
+  z-index: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cb-tile.is-winner {
+  border-color: #ffb14a;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--rarity, #ffb14a) 55%, transparent);
+  transform: scale(1.04);
+  z-index: 4;
+}
+
+/* Кнопки выбора количества 1-5 как на оригинале */
+.cb-qty {
+  display: flex !important;
+  justify-content: center;
+  gap: 6px !important;
+  margin: 0 auto 14px !important;
+}
+.cb-qty button {
+  width: 48px;
+  height: 44px;
+  background: #1a202d !important;
+  border: 1px solid #323c4e !important;
+  color: #cfd6e3 !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  border-radius: 4px !important;
+}
+.cb-qty button.active {
+  background: linear-gradient(135deg, #e85335, #c43b22) !important;
+  border-color: #ff8063 !important;
+  color: #fff !important;
+  box-shadow: 0 0 14px #e8533566;
+}
+.cb-open-actions {
+  display: flex !important;
+  justify-content: center;
+  gap: 12px !important;
+  max-width: 560px !important;
+  margin: 0 auto !important;
+}
+.cb-open-actions button {
+  flex: 1;
+  min-height: 56px !important;
+  border-radius: 4px !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+#cbOpenMain {
+  background: linear-gradient(110deg, #d84329, #f46638) !important;
+  border: 1px solid #ff875e !important;
+}
+#cbOpenFast {
+  background: #1d2432 !important;
+  border: 1px solid #455269 !important;
+  color: #e4e9f2 !important;
+}
+.cb-won-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.cb-won-card {
+  background: linear-gradient(180deg, #1f2636, #141924);
+  border: 1px solid #354156;
+  border-bottom: 3px solid var(--rarity, #eb4b4b);
+  border-radius: 5px;
+  padding: 12px 8px;
+  text-align: center;
+}
+.cb-won-card img {
+  width: 110px;
+  height: 76px;
+  object-fit: contain;
+  margin: 0 auto 6px;
+  display: block;
+}
+@media (max-width: 600px) {
+  .cb-opening { margin: 8px -14px 22px !important; }
+  .cb-lane { height: 132px; }
+  .cb-tile { flex-basis: 112px; width: 112px; height: 116px; }
+  .cb-tile img { width: 88px; height: 62px; }
+  .cb-open-actions { flex-direction: column; }
+}
