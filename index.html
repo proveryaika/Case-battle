@@ -1017,7 +1017,14 @@ header.top::before {
 <a href="https://vk.com/" aria-label="VK"><svg viewBox="0 0 48 48"><path d="M5 14h8c1 10 5 15 8 15V14h8v9c4 0 7-5 9-9h8c-2 7-6 12-10 15 5 2 9 6 11 11h-9c-2-4-5-7-9-8v8h-4C13 40 6 29 5 14Z" fill="currentColor"/></svg></a>
 <a href="https://twitch.tv/" aria-label="Twitch"><svg viewBox="0 0 48 48"><path d="M8 4h37v27L34 42H23l-7 5v-5H8z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M21 13v12M32 13v12" stroke="currentColor" stroke-width="5"/></svg></a></div></aside>
 <main>
-<section class="page active" id="cases"><span id="collectionCount" hidden>0 предметов</span><div class="toolbar"><div class="quick-search"><label for="search">Быстрый фильтр:</label><div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="Название кейса или предмета" aria-label="Поиск по кейсам и предметам"></div><select id="caseSort" class="search case-sort" aria-label="Сортировка кейсов"><option value="default">Сортировка: по умолчанию</option><option value="priceUp">Сначала дешевле</option><option value="priceDown">Сначала дороже</option><option value="name">По названию</option><option value="items">По количеству предметов</option></select></div><label class="fav-toggle"><input type="checkbox" id="onlyFav"> <span>Только избранные (<b id="favLabelCount">0</b>)</span></label><div class="tabs" id="filters"></div><div class="case-catalog-meta" id="caseCatalogMeta"></div></div><div id="caseGrid"></div></section>
+<section class="page active" id="cases"><span id="collectionCount" hidden>0 предметов</span><div class="toolbar"><div class="quick-search"><label for="search">Быстрый фильтр:</label><div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="Название кейса или предмета" aria-label="Поиск по кейсам и предметам"></div><select id="caseSort" class="search case-sort" aria-label="Сортировка кейсов"><option value="default">Сортировка: по умолчанию</option><option value="priceUp">Сначала дешевле</option><option value="priceDown">Сначала дороже</option><option value="name">По названию</option><option value="items">По количеству предметов</option></select></div>
+<div style="margin: 10px 0;">
+  <button type="button" id="openRulesBtn" onclick="window.openCbRules()" style="width:100%;height:40px;background:#1b202c;border:1px solid #2e374a;border-radius:6px;color:#e2e8f0;font-size:13px;font-weight:800;letter-spacing:0.4px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:border-color .15s ease;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="#f15a35" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M8 13h8M8 17h6" stroke="#f15a35" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>Правила Case-Battle</span>
+  </button>
+</div>
+<label class="fav-toggle"><input type="checkbox" id="onlyFav"> <span>Только избранные (<b id="favLabelCount">0</b>)</span></label><div class="tabs" id="filters"></div><div class="case-catalog-meta" id="caseCatalogMeta"></div></div><div id="caseGrid"></div></section>
 <section class="page case-detail" id="caseDetail"><button class="detail-back" onclick="backToCatalog()">← Назад к кейсам</button><div id="caseDetailBody"></div></section>
 <section class="page" id="battle"><div class="hero"><div><div class="eyebrow">ЛОКАЛЬНАЯ СИМУЛЯЦИЯ</div><h1>Case Battle</h1><div class="muted">Сразись с виртуальным соперником. Победитель забирает виртуальный банк.</div></div></div><div class="battlebox"><h3>Создать битву</h3><div class="formrow"><select id="battleCase" class="search"></select><select id="rounds" class="search"><option value="1">1 раунд</option><option value="3" selected>3 раунда</option><option value="5">5 раундов</option></select><button id="startBattle">Начать битву</button></div><div class="muted small">Стоимость участия списывается только в виртуальных монетах.</div><div id="battleResult"></div></div></section>
 <section class="page" id="upgrade">
@@ -1044,6 +1051,52 @@ header.top::before {
 </div></section>
 <section class="page" id="contracts"><div class="hero"><div><div class="eyebrow">ОБМЕН КОЛЛЕКЦИИ</div><h1>Контракты</h1><div class="muted">Объедини 3–5 предметов в один случайный предмет.</div></div></div><div class="battlebox"><div id="contractItems" class="itemgrid"></div><div class="formrow"><button id="makeContract">Создать контракт (3–5)</button><span id="contractCount" class="muted">Выбрано: 0</span></div><div id="contractResult"></div></div></section>
 <section class="page" id="inventory"><div class="cb-inventory-head"><h1>ВАШИ ПРЕДМЕТЫ</h1><div class="cb-inventory-filters"><button type="button" class="active" data-inv-filter="all"><span>Весь дроп</span></button><button type="button" data-inv-filter="new"><span>Новые (<b id="invNewCount">0</b>)</span></button><button type="button" data-inv-filter="error"><span>Ошибка (<b id="invErrorCount">0</b>)</span></button><button type="button" data-inv-filter="processing"><span>В процессе (<b id="invProcessingCount">0</b>)</span></button></div><div class="cb-inventory-sell" id="inventorySellState"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="16" cy="12" rx="10" ry="4"/><path d="M6 12v5c0 2 4 4 10 4s10-2 10-4v-5M6 20v5c0 2 4 4 10 4 2 0 4-.3 5.5-1M6 28v5c0 2 4 4 10 4 2 0 4-.3 5.5-1"/><ellipse cx="33" cy="25" rx="9" ry="4"/><path d="M24 25v13c0 2 4 4 9 4s9-2 9-4V25M24 31c0 2 4 4 9 4s9-2 9-4"/></svg><span>НЕТ ПРЕДМЕТОВ ДЛЯ ПРОДАЖИ</span></div></div><div id="inventoryItems" class="cb-inventory-grid"></div><div class="cb-inventory-extra"><div class="statrow"><div class="stat"><span class="muted small">БАЛАНС</span><strong id="invBalance">1 000 ★</strong></div><div class="stat"><span class="muted small">ПРЕДМЕТОВ</span><strong id="invCount">0</strong></div><div class="stat"><span class="muted small">ЦЕННОСТЬ</span><strong id="invValue">0 ★</strong></div></div><h3 class="section-title">История действий</h3><div id="gameHistory" class="battlebox"></div><button class="secondary" id="daily">🎁 Забрать +250 ★</button></div></section>
+
+<section class="page" id="rulesPage">
+  <div style="max-width:860px;margin:14px auto 34px;padding:0 4px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+      <button type="button" onclick="backToCatalog()" style="background:#1b202b;border:1px solid #2b3242;color:#d6deeb;border-radius:6px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer;">← К кейсам</button>
+      <span style="font-size:11px;font-weight:800;letter-spacing:1.4px;color:#8592ad;text-transform:uppercase;">Официальный регламент</span>
+    </div>
+    <div style="background:#161a24;border:1px solid #262d3d;border-radius:10px;padding:20px 18px;">
+      <h1 style="margin:0 0 6px;font-size:21px;font-weight:900;text-transform:uppercase;color:#fff;">Правила проекта Case-Battle</h1>
+      <p style="margin:0 0 18px;font-size:13px;color:#8f9bb3;">Используя сервис Case-Battle в PearGram, вы соглашаетесь со следующими правилами платформы:</p>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:#1b202c;border:1px solid #2a3244;border-left:3px solid #f15a35;border-radius:6px;padding:13px 14px;">
+          <div style="font-size:14px;font-weight:900;color:#fff;margin-bottom:4px;">1. Лимит на вывод средств</div>
+          <div style="font-size:13px;color:#cbd5e1;line-height:1.45;">Вывод средств производится только до <b>30.000 звёзд (300 колец) раз в 24 часа</b> на один аккаунт, для того чтобы не сломалась экономика PearGram.</div>
+        </div>
+
+        <div style="background:#1b202c;border:1px solid #2a3244;border-left:3px solid #ef4444;border-radius:6px;padding:13px 14px;">
+          <div style="font-size:14px;font-weight:900;color:#fff;margin-bottom:4px;">2. Запрет багов и махинаций</div>
+          <div style="font-size:13px;color:#cbd5e1;line-height:1.45;">За махинации, использование багов или уязвимостей для получения преимуществ последует наказание — <b>обнуление всех средств / бессрочный бан в Case-Battle</b>.</div>
+        </div>
+
+        <div style="background:#1b202c;border:1px solid #2a3244;border-left:3px solid #f59e0b;border-radius:6px;padding:13px 14px;">
+          <div style="font-size:14px;font-weight:900;color:#fff;margin-bottom:4px;">3. Порядок пополнения баланса</div>
+          <div style="font-size:13px;color:#cbd5e1;line-height:1.45;">Пополнение происходит путём отправки подарка <b>Кольцо (100 ★)</b> на официальный аккаунт владельца <b>@anonim</b>. После автоматической продажи подарка на игровой счёт зачисляется <b>85 ★</b> за каждое кольцо.</div>
+        </div>
+
+        <div style="background:#1b202c;border:1px solid #2a3244;border-left:3px solid #38bdf8;border-radius:6px;padding:13px 14px;">
+          <div style="font-size:14px;font-weight:900;color:#fff;margin-bottom:4px;">4. Мультиаккаунты и передача доступа</div>
+          <div style="font-size:13px;color:#cbd5e1;line-height:1.45;">Запрещено создавать и использовать несколько аккаунтов PearGram для обхода суточного лимита вывода 30.000 ★ или накрутки бонусов. При обнаружении сетки аккаунтов все связанные балансы аннулируются.</div>
+        </div>
+
+        <div style="background:#1b202c;border:1px solid #2a3244;border-left:3px solid #22c55e;border-radius:6px;padding:13px 14px;">
+          <div style="font-size:14px;font-weight:900;color:#fff;margin-bottom:4px;">5. Честная система шансов и возврат</div>
+          <div style="font-size:13px;color:#cbd5e1;line-height:1.45;">Все открытия кейсов и апгрейды работают по фиксированным алгоритмам вероятности. После запуска прокрутки кейса или апгрейда ставка считается сыгранной и возврату не подлежит.</div>
+        </div>
+
+        <div style="background:#1b202c;border:1px solid #2a3244;border-left:3px solid #a855f7;border-radius:6px;padding:13px 14px;">
+          <div style="font-size:14px;font-weight:900;color:#fff;margin-bottom:4px;">6. Требования к аккаунту при выводе</div>
+          <div style="font-size:13px;color:#cbd5e1;line-height:1.45;">Для автоматической отправки подарков при выводе в настройках вашего профиля PearGram должен быть установлен публичный <b>@username</b> и открыт приём подарков.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main><footer class="footer"><div>CASE-BATTLE © 2018-2026</div><p>• ООО «Логистикс Экспресс», Кыргызская Республика, г. Бишкек, Ленинский район, ул. К.Акиева, 95, Company number: 213965-3301-000</p><h3>На нашем сайте вы можете открыть CS2 кейсы по выгодным ценам.</h3><p>Техподдержка　　Пользовательское соглашение　　Политика безопасности　　AML политика　　Вопрос - Ответ</p></footer></div>
 <div class="modalback" id="modal"><div class="modal"><button class="close" id="closeModal">✕</button><div class="eyebrow">КЕЙС ОТКРЫТ</div><div class="emoji" id="modalEmoji">🎁</div><h2 id="modalName">Предмет</h2><p class="muted" id="modalDesc"></p><button id="modalOk">Круто!</button></div></div>
 <script>
