@@ -192,4 +192,18 @@
     if (typeof window.showToast === 'function') window.showToast('Заявка создана! Владелец @' + OWNER_USERNAME + ' отправит ' + rings + ' колец (' + starsOut + ' ★) на @' + u.username);
     document.getElementById('pgWalletModal')?.classList.remove('open');
   };
+
+  function enforceAdminAccess() {
+    const isOwner = Boolean(window.PG_IS_OWNER);
+    document.querySelectorAll('[data-page="admin"], #navAdmin, #dockAdmin, .admin-btn, [href="#admin"]').forEach(el => {
+      el.style.display = isOwner ? '' : 'none';
+    });
+    const adminSec = document.getElementById('admin');
+    if (adminSec && !isOwner) {
+      adminSec.style.display = 'none';
+      if (window.location.hash === '#admin') window.location.hash = '';
+    }
+  }
+  document.addEventListener('DOMContentLoaded', enforceAdminAccess);
+  setInterval(enforceAdminAccess, 1000);
 })();
