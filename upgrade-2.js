@@ -110,7 +110,7 @@
             ${invItem ? `<button type="button" class="cb-upg-clear" onclick="window.cbUpgClearInv()">×</button>` : ''}
             <div class="cb-upg-slot-img">${invItem && invItem.image ? `<img src="${invItem.image}" alt="">` : `<span style="color:#535f78;font-size:12px;">Выберите скин слева внизу</span>`}</div>
             <div class="cb-upg-slot-name">${invItem ? invItem.name : (addBalance > 0 ? 'Ставка с баланса' : 'Предмет не выбран')}</div>
-            <div class="cb-upg-slot-price">${stake.toLocaleString('ru-RU')} VC</div>
+            <div class="cb-upg-slot-price">${stake.toLocaleString('ru-RU')} ★</div>
           </div>
 
           <div class="cb-upg-center">
@@ -134,12 +134,12 @@
             ${selTarget ? `<button type="button" class="cb-upg-clear" onclick="window.cbUpgClearTgt()">×</button>` : ''}
             <div class="cb-upg-slot-img">${selTarget ? `<img src="${selTarget.image}" alt="">` : `<span style="color:#535f78;font-size:12px;">Выберите скин справа внизу</span>`}</div>
             <div class="cb-upg-slot-name">${selTarget ? selTarget.name : 'Цель не выбрана'}</div>
-            <div class="cb-upg-slot-price">${targetVal.toLocaleString('ru-RU')} VC</div>
+            <div class="cb-upg-slot-price">${targetVal.toLocaleString('ru-RU')} ★</div>
           </div>
         </div>
 
         <div class="cb-upg-bal-bar">
-          <span style="font-size:12px;font-weight:800;color:#cbd5e1;">ДОБАВИТЬ С БАЛАНСА: <b style="color:#f59e0b;">${addBalance.toLocaleString('ru-RU')} VC</b> / ${maxBal.toLocaleString('ru-RU')} VC</span>
+          <span style="font-size:12px;font-weight:800;color:#cbd5e1;">ДОБАВИТЬ С БАЛАНСА: <b style="color:#f59e0b;">${addBalance.toLocaleString('ru-RU')} ★</b> / ${maxBal.toLocaleString('ru-RU')} ★</span>
           <input type="range" min="0" max="${maxBal}" value="${addBalance}" oninput="window.cbUpgSetAddBal(this.value)">
         </div>
 
@@ -154,7 +154,7 @@
                 <div class="cb-upg-card ${it.id === selInvId ? 'is-selected' : ''}" style="--rarity:${it.color || '#4b69ff'}" onclick="window.cbUpgPickInv(${it.id})">
                   ${it.image ? `<img src="${it.image}" alt="" loading="lazy">` : ''}
                   <b>${it.name}</b>
-                  <span>${(Number(it.value) || 0).toLocaleString('ru-RU')} VC</span>
+                  <span>${(Number(it.value) || 0).toLocaleString('ru-RU')} ★</span>
                 </div>
               `).join('') : '<div style="grid-column:1/-1;text-align:center;color:#6c7891;padding:24px;font-size:12px;">В инвентаре пока нет скинов. Откройте кейс или используйте баланс!</div>'}
             </div>
@@ -170,7 +170,7 @@
                 <div class="cb-upg-card ${selTarget && selTarget.name === it.name ? 'is-selected' : ''}" style="--rarity:${it.color}" onclick="window.cbUpgPickTgt('${it.name.replace(/'/g, "\\'")}')">
                   <img src="${it.image}" alt="" loading="lazy">
                   <b>${it.name}</b>
-                  <span>${it.value.toLocaleString('ru-RU')} VC</span>
+                  <span>${it.value.toLocaleString('ru-RU')} ★</span>
                 </div>
               `).join('')}
             </div>
@@ -213,7 +213,7 @@
     // Списываем ставку
     if (invItem) window.state.items = window.state.items.filter(x => x.id !== invItem.id);
     if (addBalance > 0) window.state.balance = Math.max(0, (Number(window.state.balance) || 0) - addBalance);
-    const fmtBal = Math.floor(Number(window.state.balance) || 0).toLocaleString('ru-RU') + ' VC';
+    const fmtBal = Math.floor(Number(window.state.balance) || 0).toLocaleString('ru-RU') + ' ★';
     const b1 = document.getElementById('balance'), b2 = document.getElementById('invBalance');
     if (b1) b1.textContent = fmtBal; if (b2) b2.textContent = fmtBal;
 

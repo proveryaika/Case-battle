@@ -1,0 +1,37 @@
+.pg-wallet-back {
+  display: none; position: fixed; inset: 0; z-index: 99990;
+  background: rgba(8, 11, 18, 0.84); backdrop-filter: blur(6px);
+  align-items: center; justify-content: center; padding: 14px;
+}
+.pg-wallet-back.open { display: flex; }
+.pg-wallet-box {
+  width: 100%; max-width: 440px; background: #161b26; border: 1px solid #2b3447;
+  border-radius: 10px; padding: 18px; color: #fff; box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+}
+.pg-wallet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.pg-wallet-head h2 { margin: 0; font-size: 18px; font-weight: 900; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.pg-wallet-close { background: #222938; border: 1px solid #343f56; color: #cbd5e1; width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-weight: 800; }
+.pg-wallet-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.pg-wallet-tabs button {
+  height: 38px; border-radius: 6px; border: 1px solid #2c3548; background: #1b212e;
+  color: #8f9bb3; font-size: 13px; font-weight: 800; cursor: pointer; text-transform: uppercase;
+}
+.pg-wallet-tabs button.active { background: #e85d38; border-color: #ff7d59; color: #fff; }
+.pg-wallet-card { background: #1c2230; border: 1px solid #2c364b; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+.pg-owner-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: #131722; border: 1px solid #2e384d; border-radius: 6px; padding: 10px 12px; margin: 10px 0;
+}
+.pg-owner-row b { font-size: 15px; color: #f59e0b; }
+.pg-copy-btn { background: #263044; border: 1px solid #3a4763; color: #fff; padding: 6px 12px; border-radius: 5px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.pg-wallet-input {
+  width: 100%; height: 42px; background: #131722; border: 1px solid #2e384d; border-radius: 6px;
+  color: #fff; padding: 0 12px; font-size: 15px; font-weight: 800; margin: 8px 0 10px; box-sizing: border-box;
+}
+.pg-wallet-submit {
+  width: 100%; height: 44px; border-radius: 6px; border: 1px solid #ff7d59;
+  background: linear-gradient(180deg, #eb643f 0%, #d44d28 100%); color: #fff;
+  font-size: 13px; font-weight: 900; text-transform: uppercase; cursor: pointer;
+}
+.pg-wallet-note { font-size: 12px; color: #94a3b8; line-height: 1.45; }
+.pg-user-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #f59e0b; font-weight: 700; margin-bottom: 8px; }

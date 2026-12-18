@@ -76,7 +76,7 @@
 
   function updateBalanceUI() {
     if (!window.state) return;
-    const fmtVal = Math.floor(Number(window.state.balance) || 0).toLocaleString('ru-RU') + ' VC';
+    const fmtVal = Math.floor(Number(window.state.balance) || 0).toLocaleString('ru-RU') + ' ★';
     const b1 = document.getElementById('balance'), b2 = document.getElementById('invBalance');
     if (b1) b1.textContent = fmtVal;
     if (b2) b2.textContent = fmtVal;
@@ -102,13 +102,13 @@
         <div class="cb-orbit" id="cbOrbitBox"><div class="cb-pointer"></div><div class="cb-case-stage-preview">${window.caseArtwork ? window.caseArtwork(c) : ''}</div><div class="cb-multi-roulette" id="cbRoulette"></div></div>
         <div class="cb-qty" id="cbQtyBar">${[1,2,3,4,5].map(n => `<button type="button" class="${qty === n ? 'active' : ''}" onclick="window.cbSetQty(${n})">${n}</button>`).join('')}</div>
         <div class="cb-open-actions" id="cbActionBar">
-          <button type="button" id="cbOpenMain" onclick="window.cbRunOpen(false)">${ICONS.box}<span>ОТКРЫТЬ ЗА ${costStr} VC</span></button>
-          <button type="button" id="cbOpenFast" onclick="window.cbRunOpen(true)">${ICONS.bolt}<span>БЫСТРО ЗА ${costStr} VC</span></button>
+          <button type="button" id="cbOpenMain" onclick="window.cbRunOpen(false)">${ICONS.box}<span>ОТКРЫТЬ ЗА ${costStr} ★</span></button>
+          <button type="button" id="cbOpenFast" onclick="window.cbRunOpen(true)">${ICONS.bolt}<span>БЫСТРО ЗА ${costStr} ★</span></button>
         </div>
         <div id="cbOpenResult" class="cb-open-result"></div>
       </div>
       <div class="contents-head"><h2>СОДЕРЖИМОЕ КЕЙСА</h2><select id="detailSort" onchange="window.cbRefreshDetail()"><option value="default" ${order==='default'?'selected':''}>По умолчанию</option><option value="cheap" ${order==='cheap'?'selected':''}>Сначала дешёвые</option><option value="expensive" ${order==='expensive'?'selected':''}>Сначала дорогие</option></select></div>
-      <div class="detail-items">${items.map(x => `<div class="detail-item" style="--rarity:${x[3] || '#69758b'}"><span class="item-price">${(Number(x[2]) || 0).toLocaleString('ru-RU')} VC</span><div class="detail-art">${x[4] ? `<img src="${x[4]}" alt="" loading="lazy">` : ''}</div><b>${x[0]}</b></div>`).join('')}</div>`;
+      <div class="detail-items">${items.map(x => `<div class="detail-item" style="--rarity:${x[3] || '#69758b'}"><span class="item-price">${(Number(x[2]) || 0).toLocaleString('ru-RU')} ★</span><div class="detail-art">${x[4] ? `<img src="${x[4]}" alt="" loading="lazy">` : ''}</div><b>${x[0]}</b></div>`).join('')}</div>`;
   };
 
   window.cbRefreshDetail = function () {
@@ -145,7 +145,7 @@
     updateBalanceUI();
     try { if (typeof window.save === 'function') window.save(); } catch (e) {}
     try { if (typeof window.renderInventory === 'function') window.renderInventory(); } catch (e) {}
-    if (typeof window.showToast === 'function') window.showToast('Продано за ' + total.toLocaleString('ru-RU') + ' VC');
+    if (typeof window.showToast === 'function') window.showToast('Продано за ' + total.toLocaleString('ru-RU') + ' ★');
     window.cbResetStage();
   };
   window.cbRunOpen = function (quick) {
@@ -156,7 +156,7 @@
     const totalCost = Math.round((Number(c.price) || 0) * qty);
     const curBal = window.state ? Number(window.state.balance) || 0 : 0;
     if (curBal < totalCost) {
-      if (typeof window.showToast === 'function') window.showToast('Недостаточно средств! Нужно ' + totalCost.toLocaleString('ru-RU') + ' VC');
+      if (typeof window.showToast === 'function') window.showToast('Недостаточно средств! Нужно ' + totalCost.toLocaleString('ru-RU') + ' ★');
       return;
     }
     const pool = (c.items || []).map(x => ({
@@ -238,7 +238,7 @@
       const saleSum = won.reduce((s, x) => s + (Number(x.value) || 0), 0);
       if (actionBar) actionBar.style.display = 'none';
       const qtyBar = document.getElementById('cbQtyBar'); if (qtyBar) qtyBar.style.display = 'none';
-      if (result) result.innerHTML = `<div class="cb-result-actions"><button type="button" class="retry-win" onclick="window.cbResetStage(); window.cbRunOpen(false);">${ICONS.retry}<span>ПОПРОБОВАТЬ ЕЩЁ РАЗ</span></button><button type="button" class="sell-win" onclick="window.cbSellLastWins()">${ICONS.coin}<span>ПРОДАТЬ ЗА ${saleSum.toLocaleString('ru-RU')} VC</span></button><button type="button" class="back-win" onclick="window.cbResetStage()">${ICONS.back}<span>К КЕЙСУ</span></button></div>`;
+      if (result) result.innerHTML = `<div class="cb-result-actions"><button type="button" class="retry-win" onclick="window.cbResetStage(); window.cbRunOpen(false);">${ICONS.retry}<span>ПОПРОБОВАТЬ ЕЩЁ РАЗ</span></button><button type="button" class="sell-win" onclick="window.cbSellLastWins()">${ICONS.coin}<span>ПРОДАТЬ ЗА ${saleSum.toLocaleString('ru-RU')} ★</span></button><button type="button" class="back-win" onclick="window.cbResetStage()">${ICONS.back}<span>К КЕЙСУ</span></button></div>`;
     }, dur + 80);
   };
 })();
