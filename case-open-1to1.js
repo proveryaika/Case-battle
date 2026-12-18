@@ -28,7 +28,7 @@ window.__cbRenderCaseDetail = window.renderCaseDetail = function(c) {
         ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="${qty === n ? 'active' : ''}" onclick="setDetailQty(${n})">×${n}</button>`).join('')}
       </div>
       <div class="cb-open-actions">
-        <button type="button" id="cbOpenMain" onclick="openCase('${c.name.replace(/'/g, "\\'")}', false)">ОТКРЫТЬ ЗА ${totalCost.toLocaleString('ru-RU')} ₽</button>
+        <button type="button" id="cbOpenMain" onclick="openCase('${c.name.replace(/'/g, "\\'")}', false)">ОТКРЫТЬ ЗА ${totalCost.toLocaleString('ru-RU')} VC</button>
         <button type="button" id="cbOpenFast" onclick="openCase('${c.name.replace(/'/g, "\\'")}', true)">⚡ БЫСТРО</button>
       </div>
       <div id="cbOpenResult" class="cb-open-result"></div>
@@ -46,7 +46,7 @@ window.__cbRenderCaseDetail = window.renderCaseDetail = function(c) {
         <div class="detail-item" style="--rarity:${x[3] || '#69758b'}">
           <div class="weapon-img">${x[4] ? `<img src="${x[4]}" alt="" loading="lazy">` : (x[1] || '🔫')}</div>
           <h3>${x[0]}</h3>
-          <b>${(Number(x[2]) || 0).toLocaleString('ru-RU')} ₽</b>
+          <b>${(Number(x[2]) || 0).toLocaleString('ru-RU')} VC</b>
         </div>
       `).join('')}
     </div>
