@@ -1,0 +1,119 @@
+import time, json, re, urllib.request
+
+BOT_TOKEN = "1780243519:xWYxRC2h_5nNO3B4CBazLhcFC_oa1qAPXu0"
+PG_API = f"http://166.1.144{BOT_TOKEN}"
+WEBAPP_URL = "https://github.io"
+SB_URL = "https://supabase.co"
+
+with open("auth.js", "r", encoding="utf-8") as f:
+    SB_KEY = re.search(r'anonKey["\']\s*:\s*["\']([^"\']+)', f.read()).group(1)
+
+def pg_call(method, data=None):
+    req = urllib.request.Request(
+        f"{PG_API}/{method}",
+        data=json.dumps(data or {}).encode("utf-8"),
+        headers={"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+def sb_call(path, method="GET", body=None):
+    req = urllib.request.Request(
+        f"{SB_URL}/rest/v1/{path}",
+        data=json.dumps(body).encode("utf-8") if body is not None else None,
+        method=method,
+        headers={
+            "apikey": SB_KEY,
+            "Authorization": f"Bearer {SB_KEY}",
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+        }
+    )
+    with urllib.request.urlopen(req, timeout=20) as r:
+        txt = r.read().decode("utf-8")
+        return json.loads(txt) if txt else []
+
+def credit_deposit(pg_id, username, first_name, rings_count=1):
+    add_stars = rings_count * 85
+    rows = sb_call(f"pg_wallets?pg_id=eq.{pg_id}&select=*")
+    if rows:
+        new_bal = float(rows[0].get("balance", 0)) + add_stars
+        sb_call(f"pg_wallets?pg_id=eq.{pg_id}", "PATCH", {"balance": new_bal, "username": username})
+    else:
+        sb_call("pg_wallets", "POST", {"pg_id": str(pg_id), "username": username, "first_name": first_name, "balance": add_stars})
+
+def process_withdrawals():
+    pending = sb_call("pg_withdrawals?status=eq.pending&select=*")
+    for w in pending:
+        wid = w["id"]
+        target_user = w.get("username") or w.get("pg_id")
+        rings = int(w.get("rings_count", 1))
+        try:
+            for _ in range(rings):
+                pg_call("sendGift", {"user_id": w["pg_id"], "username": target_user, "gift_type": "ring", "stars": 100})
+            sb_call(f"pg_withdrawals?id=eq.{wid}", "PATCH", {"status": "sent"})
+            print(f"[ВЫВОД] Отправлено {rings} колец для @{target_user}")
+        except Exception as e:
+            print(f"[ОШИБКА ВЫВОДА #{wid}]: {e}")
+
+def setup_bot():
+    try:
+        pg_call("deleteWebhook", {"drop_pending_updates": False})
+    except Exception as e:
+        print("deleteWebhook:", e)
+    try:
+        pg_call("setChatMenuButton", {
+            "menu_button": {
+                "type": "web_app",
+                "text": "Открыть Case-Battle",
+                "web_app": {"url": WEBAPP_URL}
+            }
+        })
+    except Exception as e:
+        print("setChatMenuButton:", e)
+
+def run():
+    setup_bot()
+    offset = 0
+    print("Бот @casebattle_bot запущен и готов выдавать Mini App...")
+    while True:
+        try:
+            upd = pg_call("getUpdates", {"offset": offset, "timeout": 15})
+            for item in upd.get("result", []):
+                offset = item["update_id"] + 1
+                msg = item.get("message") or {}
+                chat_id = msg.get("chat", {}).get("id")
+                sender = msg.get("from", {})
+                text = str(msg.get("text") or "").strip()
+
+                if text.startswith("/start") and chat_id:
+                    res = pg_call("sendMessage", {
+                        "chat_id": chat_id,
+                        "text": "Добро пожаловать в Case-Battle!\nНажми кнопку ниже, чтобы открыть кейсы и апгрейд:",
+                        "reply_markup": {
+                            "inline_keyboard": [[{
+                                "text": "Открыть Case-Battle",
+                                "web_app": {"url": WEBAPP_URL}
+                            }]]
+                        }
+                    })
+                    print(f"[/start] Ответ для {chat_id}: {res.get('ok')}")
+
+                gift = msg.get("gift") or item.get("gift_received")
+                if gift and int(gift.get("star_count", 0)) == 100:
+                    gift_id = gift.get("id") or gift.get("owned_gift_id")
+                    if gift_id:
+                        try:
+                            pg_call("convertGiftToStars", {"owned_gift_id": gift_id})
+                        except Exception:
+                            pass
+                    credit_deposit(sender.get("id"), sender.get("username", ""), sender.get("first_name", "Игрок"), 1)
+                    print(f"[ПОПОЛНЕНИЕ] +85 ★ для {sender.get('id')} (@{sender.get('username')})")
+
+            process_withdrawals()
+        except Exception as err:
+            print("Loop err:", err)
+            time.sleep(3)
+
+if __name__ == "__main__":
+    run()

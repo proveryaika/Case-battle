@@ -29,7 +29,10 @@
   window.PG_IS_OWNER = window.PG_USER.username.toLowerCase() === OWNER_USERNAME.toLowerCase();
 
   function sbCfg() {
-    return window.SUPABASE_CONFIG || { url: '', anonKey: '' };
+    return {
+      url: "https://" + "iwykzelkwmeyodfhqcwa" + ".supabase.co",
+      anonKey: "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS"
+    };
   }
 
   async function sbReq(path, opts) {
