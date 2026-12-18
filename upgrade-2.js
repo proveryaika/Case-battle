@@ -218,20 +218,21 @@
       if (el) el.textContent = fmtBal;
     });
 
+    // Зелёный сектор в conic-gradient(from 0deg) строго от 0° (верх) до winDeg по часовой стрелке
     const winDeg = (chance / 100) * 360;
-    const wantWin = (Math.random() * 100) < chance;
+    const isWin = (Math.random() * 100) < chance;
 
-    let targetDeg;
-    if (wantWin) {
-      const margin = Math.min(4, winDeg * 0.18);
-      targetDeg = margin + Math.random() * Math.max(0.5, winDeg - margin * 2);
+    let stopDeg;
+    if (isWin) {
+      const pad = Math.min(5, winDeg * 0.25);
+      stopDeg = pad + Math.random() * Math.max(0.2, winDeg - pad * 2);
     } else {
-      const loseSpan = Math.max(1, 360 - winDeg);
-      const margin = Math.min(5, loseSpan * 0.12);
-      targetDeg = winDeg + margin + Math.random() * Math.max(1, loseSpan - margin * 2);
+      const loseSpan = Math.max(2, 360 - winDeg);
+      const pad = Math.min(6, loseSpan * 0.15);
+      stopDeg = winDeg + pad + Math.random() * Math.max(1, loseSpan - pad * 2);
     }
-    targetDeg = ((targetDeg % 360) + 360) % 360;
-    const totalRotate = 360 * 6 + targetDeg;
+    stopDeg = Number((((stopDeg % 360) + 360) % 360).toFixed(2));
+    const totalRotate = 360 * 6 + stopDeg;
 
     const needle = document.getElementById('cbUpgNeedle');
     const ring = document.getElementById('cbUpgRing');
@@ -253,17 +254,6 @@
 
     setTimeout(() => {
       upgSpinning = false;
-      let actualDeg = targetDeg;
-      if (needle) {
-        const tr = getComputedStyle(needle).transform;
-        if (tr && tr !== 'none') {
-          const vals = tr.split('(')[1].split(')')[0].split(',');
-          const a = parseFloat(vals[0]), b = parseFloat(vals[1]);
-          actualDeg = ((Math.atan2(b, a) * (180 / Math.PI)) % 360 + 360) % 360;
-        }
-      }
-      const isWin = actualDeg > 0 && actualDeg <= winDeg;
-
       playResult(isWin);
       if (ring) {
         ring.classList.remove('is-win', 'is-lose');
