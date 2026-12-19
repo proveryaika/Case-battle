@@ -76,7 +76,16 @@
 
   function calcChance(stake, targetVal) {
     if (!stake || !targetVal || stake <= 0 || targetVal <= stake) return 0;
-    return Math.max(1, Math.min(75, Number(((stake / targetVal) * 75).toFixed(2))));
+    let rtp = 75;
+    let maxCap = 75;
+    if (targetVal >= 10000) {
+      rtp = 27;
+      maxCap = 18;
+    } else if (targetVal >= 5000) {
+      rtp = 42;
+      maxCap = 35;
+    }
+    return Math.max(0.5, Math.min(maxCap, Number(((stake / targetVal) * rtp).toFixed(2))));
   }
 
   window.cbUpgPickInv = function (id) { if (!spinning) { selInvId = (String(selInvId) === String(id)) ? null : id; window.renderUpgrade(); } };

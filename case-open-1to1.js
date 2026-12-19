@@ -240,7 +240,12 @@
 
     function weightedPick(arr, power) {
       if (!arr.length) return sorted[0];
-      const w = arr.map(it => 1 / Math.pow(Math.max(1, it.value), power));
+      const w = arr.map(it => {
+        let base = 1 / Math.pow(Math.max(1, it.value), power);
+        if (it.value >= 10000) base /= 45;
+        else if (it.value >= 5000) base /= 12;
+        return base;
+      });
       const sum = w.reduce((a, b) => a + b, 0);
       let r = Math.random() * sum;
       for (let i = 0; i < arr.length; i++) {
@@ -259,7 +264,7 @@
         if (midPool.length) return weightedPick(midPool, 1.4);
         return losePool.length ? losePool[losePool.length - 1] : sorted[0];
       }
-      if (highPool.length) return weightedPick(highPool, 2.3);
+      if (highPool.length) return weightedPick(highPool, 2.8);
       return midPool.length ? midPool[midPool.length - 1] : sorted[sorted.length - 1];
     };
     const won = Array.from({ length: qty }, pick).map((it, i) => ({ ...it, id: Date.now() + i + Math.random() }));
