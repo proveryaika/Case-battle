@@ -154,7 +154,7 @@
     back.innerHTML = '<div style="width:100%;max-width:480px;background:#161b26;border:1px solid #2b3447;border-radius:10px;padding:18px;color:#fff;">Загрузка данных...</div>';
 
     const deposits = await sbAdminReq('pg_deposits?status=eq.pending&select=*&order=created_at.desc&limit=30');
-    cachedWallets = await sbAdminReq('pg_wallets?select=*&order=updated_at.desc&limit=200');
+    cachedWallets = await sbAdminReq('pg_wallets?select=*&order=updated_at.desc&limit=10000');
     if (!Array.isArray(cachedWallets)) cachedWallets = [];
     const withdrawals = await sbAdminReq('pg_withdrawals?select=*&order=created_at.desc&limit=25');
 
@@ -189,10 +189,10 @@
 
         <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;margin-bottom:14px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <span style="font-size:12px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Все аккаунты (${cachedWallets.length})</span>
+            <div style="display:flex;align-items:center;gap:6px;"><span style="font-size:12px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Все аккаунты (${cachedWallets.length})</span><button type="button" onclick="window.openOwnerAdminPanel()" style="background:#263044;border:1px solid #3a4763;color:#fff;padding:3px 7px;border-radius:4px;font-size:11px;cursor:pointer;">↻</button></div>
             <input type="text" id="admSearchUser" placeholder="Поиск ника / @user..." oninput="window.admFilterWallets()" style="height:30px;width:155px;background:#131722;border:1px solid #2e384d;border-radius:5px;color:#fff;padding:0 8px;font-size:12px;">
           </div>
-          <div id="admWalletsList" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+          <div id="admWalletsList" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
         </div>
 
         <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;">
