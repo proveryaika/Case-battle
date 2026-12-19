@@ -359,7 +359,8 @@
 
     // Цветной сектор (зелёный -> жёлтый -> красный) строго от 0° (верх) до winDeg; серый = от winDeg до 360°
     const winDeg = (chance / 100) * 360;
-    const isWin = (Math.random() * 100) < chance;
+    const houseEdgeChance = chance <= 15 ? chance * 0.30 : (chance <= 50 ? chance * 0.42 : chance * 0.55);
+    const isWin = (Math.random() * 100) < houseEdgeChance;
 
     let stopDeg;
     if (isWin) {

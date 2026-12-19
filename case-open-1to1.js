@@ -235,17 +235,13 @@
     const casePrice = Math.max(1, Number(c.price) || 1);
 
     const losePool = sorted.filter(it => it.value < casePrice);
-    const midPool = sorted.filter(it => it.value >= casePrice && it.value < casePrice * 2.1);
-    const highPool = sorted.filter(it => it.value >= casePrice * 2.1);
+    const winUpTo5k = sorted.filter(it => it.value >= casePrice && it.value <= 5000);
+    const win5kTo30k = sorted.filter(it => it.value > 5000 && it.value <= 30000);
+    const winOver30k = sorted.filter(it => it.value > 30000);
 
     function weightedPick(arr, power) {
       if (!arr.length) return sorted[0];
-      const w = arr.map(it => {
-        let base = 1 / Math.pow(Math.max(1, it.value), power);
-        if (it.value >= 10000) base /= 45;
-        else if (it.value >= 5000) base /= 12;
-        return base;
-      });
+      const w = arr.map(it => 1 / Math.pow(Math.max(1, it.value), power));
       const sum = w.reduce((a, b) => a + b, 0);
       let r = Math.random() * sum;
       for (let i = 0; i < arr.length; i++) {
@@ -257,15 +253,20 @@
 
     const pick = () => {
       const roll = Math.random();
-      if (roll < 0.75) {
-        return losePool.length ? weightedPick(losePool, 0.8) : sorted[0];
+      // 5% шанс на скин от 30 000 ★ и выше
+      if (roll < 0.05 && winOver30k.length) {
+        return weightedPick(winOver30k, 1.5);
       }
-      if (roll < 0.96) {
-        if (midPool.length) return weightedPick(midPool, 1.4);
-        return losePool.length ? losePool[losePool.length - 1] : sorted[0];
+      // 10% шанс на скин от 5 000 до 30 000 ★
+      if (roll < 0.15 && win5kTo30k.length) {
+        return weightedPick(win5kTo30k, 1.3);
       }
-      if (highPool.length) return weightedPick(highPool, 2.8);
-      return midPool.length ? midPool[midPool.length - 1] : sorted[sorted.length - 1];
+      // 15% шанс на окуп до 5 000 ★
+      if (roll < 0.30 && winUpTo5k.length) {
+        return weightedPick(winUpTo5k, 1.1);
+      }
+      // Остальное (70% - 85%) — всегда неокуп в пользу сайта
+      return losePool.length ? weightedPick(losePool, 0.9) : sorted[0];
     };
     const won = Array.from({ length: qty }, pick).map((it, i) => ({ ...it, id: Date.now() + i + Math.random() }));
     spinLock = true; playOpenStart(); lastWinIds = won.map(x => x.id);
