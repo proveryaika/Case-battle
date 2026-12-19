@@ -1560,4 +1560,22 @@ window.pgCreateBotWithdraw = async function() {
   document.getElementById('starsModalBack').style.display = 'none';
 };
 </script>
+
+<script>
+document.addEventListener('click', function(e) {
+  const target = e.target.closest('#pgDepWithBtn, .balance, [data-open-stars], button, a');
+  if (!target) return;
+  const txt = (target.textContent || '').trim().toLowerCase();
+  if (target.id === 'pgDepWithBtn' || target.classList.contains('balance') || txt === 'пополнение / вывод' || txt === 'пополнить / вывести') {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof window.openStarsModal === 'function') {
+      window.openStarsModal('deposit');
+    } else {
+      const m = document.getElementById('starsModalBack');
+      if (m) m.style.display = 'flex';
+    }
+  }
+}, true);
+</script>
 </body></html>
