@@ -1,6 +1,8 @@
 (function () {
   const OWNER_USER = 'anonim';
   const OWNER_ID = '1780243353';
+  const SB_URL = "https://" + "iwykzelkwmeyodfhqcwa" + ".supabase.co";
+  const SB_KEY = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS";
 
   function extractPgUser() {
     try {
@@ -11,9 +13,12 @@
       const params = new URLSearchParams(rawHash || rawSearch);
       const tgData = params.get('tgWebAppData') || (wa && wa.initData);
       if (tgData) {
-        const inner = new URLSearchParams(tgData);
-        const uStr = inner.get('user');
+        const uStr = new URLSearchParams(tgData).get('user');
         if (uStr) return JSON.parse(uStr);
+      }
+      const directId = params.get('user_id') || params.get('pg_id') || params.get('id');
+      if (directId && /^\d+$/.test(directId)) {
+        return { id: String(directId), username: params.get('username') || '', first_name: params.get('first_name') || 'Игрок' };
       }
     } catch (e) {}
     return window.PG_USER || null;
@@ -40,13 +45,11 @@
   }
 
   async function sbAdminReq(path, opts) {
-    const url = "https://" + "iwykzelkwmeyodfhqcwa" + ".supabase.co";
-    const key = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS";
-    const res = await fetch(url + '/rest/v1/' + path, {
+    const res = await fetch(SB_URL + '/rest/v1/' + path, {
       ...opts,
       headers: {
-        'apikey': key,
-        'Authorization': 'Bearer ' + key,
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY,
         'Content-Type': 'application/json',
         'Prefer': 'return=representation',
         ...(opts && opts.headers ? opts.headers : {})
@@ -55,7 +58,27 @@
     if (!res.ok) return [];
     return res.json();
   }
+
+  async function callServerAdmin(payload) {
+    const client = window.caseBattleSupabase;
+    let token = SB_KEY;
+    if (client && client.auth && typeof client.auth.getSession === 'function') {
+      const { data } = await client.auth.getSession();
+      if (data && data.session && data.session.access_token) token = data.session.access_token;
+    }
+    const res = await fetch(SB_URL + '/functions/v1/admin-users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify(payload)
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || 'Ошибка сервера (' + res.status + ').');
+    return out;
+  }
+
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let cachedWallets = [];
+  let activeAdminTab = 'stars';
 
   window.admPickUser = function (val) {
     const inp = document.getElementById('admTargetUser');
@@ -69,6 +92,7 @@
       rows = await sbAdminReq('pg_wallets?username=ilike.' + encodeURIComponent(uname) + '&select=*');
     }
     if (Array.isArray(rows) && rows.length) {
+      rows.sort((a, b) => (/^\d+$/.test(String(b.pg_id)) ? 1 : 0) - (/^\d+$/.test(String(a.pg_id)) ? 1 : 0));
       const targetId = rows[0].pg_id;
       const newBal = (Number(rows[0].balance) || 0) + Number(starsAdd);
       await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(targetId), {
@@ -83,29 +107,30 @@
     }
     await sbAdminReq('pg_deposits?id=eq.' + depId, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
     if (typeof window.showToast === 'function') window.showToast('Зачислено +' + starsAdd + ' ★!');
-    window.openOwnerAdminPanel();
+    window.renderProfileAdminContent();
   };
 
   window.admRejectDeposit = async function (depId) {
     if (!checkIsOwner()) return;
     await sbAdminReq('pg_deposits?id=eq.' + depId, { method: 'PATCH', body: JSON.stringify({ status: 'rejected' }) });
-    window.openOwnerAdminPanel();
+    window.renderProfileAdminContent();
   };
 
   window.admMarkWithdrawSent = async function (wId) {
     if (!checkIsOwner()) return;
     await sbAdminReq('pg_withdrawals?id=eq.' + wId, { method: 'PATCH', body: JSON.stringify({ status: 'sent' }) });
     if (typeof window.showToast === 'function') window.showToast('Вывод #' + wId + ' отмечен отправленным!');
-    window.openOwnerAdminPanel();
+    window.renderProfileAdminContent();
   };
-
   window.admFilterWallets = function () {
     const q = String(document.getElementById('admSearchUser')?.value || '').trim().toLowerCase().replace(/^@/, '');
     const listBox = document.getElementById('admWalletsList');
     if (!listBox) return;
     const filtered = cachedWallets.filter(w => {
       if (!q) return true;
-      return String(w.username || '').toLowerCase().includes(q) || String(w.first_name || '').toLowerCase().includes(q) || String(w.pg_id || '').toLowerCase().includes(q);
+      return String(w.username || '').toLowerCase().includes(q) ||
+             String(w.first_name || '').toLowerCase().includes(q) ||
+             String(w.pg_id || '').toLowerCase().includes(q);
     });
     if (!filtered.length) {
       listBox.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px;">Пользователи не найдены</div>';
@@ -119,99 +144,18 @@
       const lastSeen = w.updated_at ? new Date(w.updated_at).getTime() : 0;
       const isOnline = (Date.now() - lastSeen) < 45000;
       const statusHtml = isOnline
-        ? '<span style="display:inline-flex;align-items:center;gap:5px;color:#22c55e;font-weight:800;font-size:11px;"><span style="width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;"></span>Онлайн</span>'
-        : '<span style="display:inline-flex;align-items:center;gap:5px;color:#64748b;font-weight:700;font-size:11px;"><span style="width:7px;height:7px;border-radius:50%;background:#64748b;"></span>Оффлайн</span>';
-
-      return `
-        <div onclick="window.admPickUser('${String(pickVal).replace(/'/g, "\'")}')" style="display:flex;justify-content:space-between;align-items:center;background:#131722;border:1px solid ${isOnline ? '#22c55e44' : '#252d3f'};padding:9px 11px;border-radius:6px;font-size:12px;cursor:pointer;">
-          <div style="min-width:0;padding-right:8px;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${nick}</span>
-              ${statusHtml}
-            </div>
-            <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-top:2px;">${uname} <span style="color:#64748b;font-weight:400;">• ID: ${w.pg_id}</span></div>
-          </div>
-          <div style="text-align:right;flex-shrink:0;">
-            <div style="font-size:10px;color:#8f9bb3;">Баланс в боте</div>
-            <b style="color:#f59e0b;font-size:13px;">${bal} ★</b>
-          </div>
+        ? '<span style="color:#22c55e;font-weight:800;font-size:10px;">● Онлайн</span>'
+        : '<span style="color:#64748b;font-weight:700;font-size:10px;">● Оффлайн</span>';
+      return `<div onclick="window.admPickUser('${esc(pickVal)}')" style="display:flex;justify-content:space-between;align-items:center;background:#131722;border:1px solid ${isOnline ? '#22c55e44' : '#252d3f'};padding:8px 10px;border-radius:6px;font-size:12px;cursor:pointer;">
+        <div style="min-width:0;padding-right:8px;">
+          <div style="display:flex;align-items:center;gap:6px;"><span style="font-weight:800;color:#fff;">${esc(nick)}</span> ${statusHtml}</div>
+          <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-top:2px;">${esc(uname)} <span style="color:#64748b;font-weight:400;">• ID: ${esc(w.pg_id)}</span></div>
         </div>
-      `;
+        <div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#8f9bb3;">Баланс</div><b style="color:#f59e0b;font-size:13px;">${bal} ★</b></div>
+      </div>`;
     }).join('');
   };
-  window.openOwnerAdminPanel = async function () {
-    if (!checkIsOwner()) return;
-    if (typeof window.closePlayerMenu === 'function') window.closePlayerMenu();
-    let back = document.getElementById('ownerAdminModal');
-    if (!back) {
-      back = document.createElement('div');
-      back.id = 'ownerAdminModal';
-      back.style.cssText = 'position:fixed;inset:0;z-index:9999999;background:rgba(8,11,18,0.9);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;';
-      back.onclick = function (e) { if (e.target === back) back.style.display = 'none'; };
-      document.body.appendChild(back);
-    }
-    back.style.display = 'flex';
-    back.innerHTML = '<div style="width:100%;max-width:480px;background:#161b26;border:1px solid #2b3447;border-radius:10px;padding:18px;color:#fff;">Загрузка данных...</div>';
 
-    const deposits = await sbAdminReq('pg_deposits?status=eq.pending&select=*&order=created_at.desc&limit=30');
-    cachedWallets = await sbAdminReq('pg_wallets?select=*&order=updated_at.desc&limit=10000');
-    if (!Array.isArray(cachedWallets)) cachedWallets = [];
-    const withdrawals = await sbAdminReq('pg_withdrawals?select=*&order=created_at.desc&limit=25');
-
-    back.innerHTML = `
-      <div style="width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:#161b26;border:1px solid #2b3447;border-radius:10px;padding:18px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <h2 style="margin:0;font-size:17px;font-weight:900;text-transform:uppercase;color:#f59e0b;">Админ-панель (@anonim)</h2>
-          <button type="button" onclick="document.getElementById('ownerAdminModal').style.display='none'" style="background:#222938;border:1px solid #343f56;color:#cbd5e1;width:30px;height:30px;border-radius:6px;cursor:pointer;font-weight:800;">✕</button>
-        </div>
-
-        <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;margin-bottom:14px;">
-          <div style="font-size:12px;font-weight:800;color:#22c55e;margin-bottom:8px;text-transform:uppercase;">Ожидающие пополнения кольцами (${Array.isArray(deposits) ? deposits.length : 0})</div>
-          <div style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
-            ${(Array.isArray(deposits) && deposits.length) ? deposits.map(d => `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#131722;padding:8px 10px;border-radius:5px;font-size:12px;">
-                <div><b>${d.username ? '@' + d.username : d.first_name}</b> • ${d.rings_count} кол. (+${d.stars_to_credit} ★)</div>
-                <div style="display:flex;gap:4px;">
-                  <button type="button" onclick="window.admApproveDeposit(${d.id}, '${d.pg_id}', '${d.username || ''}', '${(d.first_name || '').replace(/'/g, '')}', ${d.stars_to_credit})" style="background:#16a34a;border:0;color:#fff;padding:5px 8px;border-radius:4px;font-size:11px;font-weight:800;cursor:pointer;">+★</button>
-                  <button type="button" onclick="window.admRejectDeposit(${d.id})" style="background:#dc2626;border:0;color:#fff;padding:5px 8px;border-radius:4px;font-size:11px;font-weight:800;cursor:pointer;">✕</button>
-                </div>
-              </div>
-            `).join('') : '<div style="font-size:12px;color:#64748b;">Новых пополнений нет</div>'}
-          </div>
-        </div>
-
-        <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;margin-bottom:14px;">
-          <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:8px;text-transform:uppercase;">Выдача / списание звёзд по @username ★</div>
-          <input type="text" id="admTargetUser" placeholder="Введите @username (или ID)" style="width:100%;height:38px;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:0 10px;font-size:13px;margin-bottom:8px;box-sizing:border-box;">
-          <input type="number" id="admStarsVal" placeholder="Сумма звёзд ★ (например: 500 или -500)" style="width:100%;height:38px;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:0 10px;font-size:13px;margin-bottom:8px;box-sizing:border-box;">
-          <button type="button" onclick="window.admApplyBalance()" style="width:100%;height:40px;border-radius:6px;border:1px solid #ff7d59;background:linear-gradient(180deg,#eb643f 0%,#d44d28 100%);color:#fff;font-size:12px;font-weight:900;text-transform:uppercase;cursor:pointer;">Выдать / Изменить баланс</button>
-        </div>
-
-        <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;margin-bottom:14px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <div style="display:flex;align-items:center;gap:6px;"><span style="font-size:12px;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Все аккаунты (${cachedWallets.length})</span><button type="button" onclick="window.openOwnerAdminPanel()" style="background:#263044;border:1px solid #3a4763;color:#fff;padding:3px 7px;border-radius:4px;font-size:11px;cursor:pointer;">↻</button></div>
-            <input type="text" id="admSearchUser" placeholder="Поиск ника / @user..." oninput="window.admFilterWallets()" style="height:30px;width:155px;background:#131722;border:1px solid #2e384d;border-radius:5px;color:#fff;padding:0 8px;font-size:12px;">
-          </div>
-          <div id="admWalletsList" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
-        </div>
-
-        <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:12px;">
-          <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:8px;text-transform:uppercase;">Заявки на вывод колец (${Array.isArray(withdrawals) ? withdrawals.length : 0})</div>
-          <div style="max-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
-            ${(Array.isArray(withdrawals) && withdrawals.length) ? withdrawals.map(w => `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#131722;padding:7px 10px;border-radius:5px;font-size:12px;">
-                <span>@${w.username || w.pg_id} • <b>${w.rings_count} кол.</b> (${w.stars_amount} ★)</span>
-                ${w.status === 'sent'
-                  ? '<span style="color:#22c55e;font-weight:800;">ОТПРАВЛЕНО</span>'
-                  : `<button type="button" onclick="window.admMarkWithdrawSent(${w.id})" style="background:#2563eb;border:0;color:#fff;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:800;cursor:pointer;">Отправлено</button>`}
-              </div>
-            `).join('') : '<div style="font-size:12px;color:#64748b;">Заявок на вывод пока нет</div>'}
-          </div>
-        </div>
-      </div>
-    `;
-    window.admFilterWallets();
-  };
   window.admApplyBalance = async function () {
     if (!checkIsOwner()) return;
     const rawTarget = String(document.getElementById('admTargetUser')?.value || '').trim().replace(/^@/, '');
@@ -225,6 +169,7 @@
       rows = await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(rawTarget) + '&select=*');
     }
     if (Array.isArray(rows) && rows.length) {
+      rows.sort((a, b) => (/^\d+$/.test(String(b.pg_id)) ? 1 : 0) - (/^\d+$/.test(String(a.pg_id)) ? 1 : 0));
       const targetId = rows[0].pg_id;
       const dispName = rows[0].username ? '@' + rows[0].username : (rows[0].first_name || targetId);
       const newBal = Math.max(0, (Number(rows[0].balance) || 0) + delta);
@@ -242,32 +187,241 @@
       });
       if (typeof window.showToast === 'function') window.showToast('Создан аккаунт @' + rawTarget + ' с балансом ' + startBal.toLocaleString('ru-RU') + ' ★');
     }
-    window.openOwnerAdminPanel();
+    window.renderProfileAdminContent();
+  };
+
+  const sysActions = [
+    ['give', 'Выдать деньги (VC)'], ['give_admin', 'Выдать деньги гл. админу'],
+    ['take', 'Забрать деньги (VC)'], ['set_balance', 'Установить баланс вручную'],
+    ['delete', 'Удалить аккаунт'], ['ban', 'Забанить пользователя'],
+    ['unban', 'Разбанить пользователя'], ['list', 'Список аккаунтов (БД)'],
+    ['inspect', 'Проверка аккаунта'], ['history', 'История действий игрока'],
+    ['economy_total', 'Общее количество VC'], ['richest', '10 самых богатых'],
+    ['create_promo', 'Создать промокод'], ['ban_history', 'История банов'],
+    ['suspicious', 'Подозрительные действия'], ['online', 'Кто сейчас онлайн'],
+    ['maintenance', 'Технические работы'], ['popup', 'Всплывающее уведомление']
+  ];
+
+  const sysFields = {
+    give: ['Выдача денег (VC)', '<label>Ник<input name="username" required></label><label>Сумма VC<input name="amount" type="number" min="1" step="1" required></label>'],
+    give_admin: ['Выдать деньги главному администратору', '<label>Получатель: главный администратор (casebattle)</label><label>Сумма VC<input name="amount" type="number" min="1" step="1" required></label>'],
+    take: ['Забрать деньги (VC)', '<label>Ник<input name="username" required></label><label>Сумма VC<input name="amount" type="number" min="1" step="1" required></label>'],
+    set_balance: ['Установить баланс вручную', '<label>Ник<input name="username" required></label><label>Новый баланс VC<input name="balance" type="number" min="0" step="1" required></label>'],
+    history: ['История действий пользователя', '<label>Ник<input name="username" required></label>'],
+    ban_history: ['История банов', '<label>Ник<input name="username" required></label>'],
+    create_promo: ['Создать промокод', '<label>Название промокода<input name="code" maxlength="32" required></label>'],
+    popup: ['Создать всплывающее уведомление', '<label>Заголовок<input name="title" maxlength="100" required></label><label>Текст<textarea name="message" maxlength="1000" required></textarea></label><label style="flex-direction:row;align-items:center;gap:6px;"><input name="enabled" type="checkbox" checked style="width:auto;"> Показывать уведомление</label>'],
+    delete: ['Удалить аккаунт', '<label>Ник<input name="username" required></label><label>Причина<textarea name="reason" required maxlength="500"></textarea></label>'],
+    ban: ['Забанить пользователя', '<label>Ник<input name="username" required></label><label>Срок в днях<input name="days" type="number" min="1" max="36500" step="1" required></label><label>Причина<textarea name="reason" required maxlength="500"></textarea></label>'],
+    unban: ['Разбанить пользователя', '<label>Ник<input name="username" required></label>'],
+    inspect: ['Проверка аккаунта', '<label>Ник<input name="username" required></label>']
+  };
+  window.renderSystemAdminMenu = function () {
+    const box = document.getElementById('admSystemBox');
+    if (!box) return;
+    box.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      ${sysActions.map(([k, v]) => `<button type="button" onclick="window.openSysAction('${k}')" style="background:#1c2230;border:1px solid #2e384d;color:#e2e8f0;padding:8px;border-radius:6px;font-size:11px;font-weight:700;text-align:left;cursor:pointer;">${esc(v)}</button>`).join('')}
+    </div>`;
+  };
+
+  window.openSysAction = async function (action) {
+    const box = document.getElementById('admSystemBox');
+    if (!box) return;
+    const backBtn = '<button type="button" onclick="window.renderSystemAdminMenu()" style="background:#263044;border:1px solid #3a4763;color:#fff;padding:5px 10px;border-radius:5px;font-size:11px;font-weight:800;margin-bottom:8px;cursor:pointer;">← Назад</button>';
+
+    if (action === 'maintenance') {
+      box.innerHTML = backBtn + '<div style="font-size:12px;">Загружаю...</div>';
+      let s = { maintenance_mode: false, maintenance_message: 'Сайт временно закрыт.' };
+      try {
+        const r = await callServerAdmin({ action: 'site_control_get' });
+        if (r && r.settings) s = r.settings;
+      } catch (e) {
+        const rows = await sbAdminReq('site_control?id=eq.1&select=*');
+        if (Array.isArray(rows) && rows.length) s = rows[0];
+      }
+      box.innerHTML = backBtn + `<div style="font-size:12px;margin-bottom:6px;">Тех. работы: <b>${s.maintenance_mode ? 'ВКЛ' : 'ВЫКЛ'}</b></div>
+        <form id="admSysForm" data-form="maintenance_set" style="display:grid;gap:6px;">
+          <textarea name="message" style="width:100%;min-height:60px;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:8px;font-size:12px;">${esc(s.maintenance_message || '')}</textarea>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="submit" name="enabled" value="true" style="background:#dc2626;border:0;color:#fff;padding:8px;border-radius:5px;font-size:11px;font-weight:800;">Включить</button>
+            <button type="submit" name="enabled" value="false" style="background:#16a34a;border:0;color:#fff;padding:8px;border-radius:5px;font-size:11px;font-weight:800;">Выключить</button>
+          </div>
+          <div id="admSysFormMsg" style="font-size:12px;color:#93c5fd;"></div>
+        </form>`;
+      bindSysForm();
+      return;
+    }
+
+    if (['list', 'economy_total', 'richest', 'online', 'suspicious'].includes(action)) {
+      box.innerHTML = backBtn + '<div style="font-size:12px;">Загружаю...</div>';
+      try {
+        const r = await callServerAdmin({ action });
+        if (action === 'economy_total') {
+          box.innerHTML = backBtn + `<div style="padding:8px;background:#131722;border-radius:6px;font-size:12px;">Вся экономика: <b>${Number(r.total || 0).toLocaleString('ru-RU')} VC</b> • Аккаунтов: <b>${r.players || 0}</b></div>`;
+        } else {
+          const rows = r.accounts || r.events || [];
+          box.innerHTML = backBtn + `<div style="max-height:220px;overflow:auto;background:#131722;padding:6px;border-radius:6px;font-size:11px;">${rows.length ? rows.map(x => `<div style="padding:4px 0;border-bottom:1px solid #1e2533;"><b>${esc(x.username)}</b> ${x.balance !== undefined ? '• ' + Number(x.balance).toLocaleString('ru-RU') + ' VC' : ''} ${x.reason ? '• ' + esc(x.reason) : ''}</div>`).join('') : 'Пусто'}</div>`;
+        }
+      } catch (e) {
+        box.innerHTML = backBtn + `<div style="padding:8px;background:#2a171c;border-radius:6px;color:#fca5a5;font-size:12px;">${esc(e.message)}</div>`;
+      }
+      return;
+    }
+
+    const f = sysFields[action];
+    if (f) {
+      box.innerHTML = backBtn + `<style>#admSysForm label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#94a3b8;}#admSysForm input,#admSysForm textarea{width:100%;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:8px;font-size:12px;box-sizing:border-box;}</style>
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">${esc(f[0])}</div>
+        <form id="admSysForm" data-form="${action}" style="display:grid;gap:6px;">${f[1]}
+          <button type="submit" style="height:36px;border-radius:6px;border:1px solid #ff7d59;background:#d44d28;color:#fff;font-size:12px;font-weight:900;">Выполнить</button>
+          <div id="admSysFormMsg" style="font-size:12px;color:#93c5fd;"></div>
+        </form>`;
+      bindSysForm();
+    }
+  };
+
+  function bindSysForm() {
+    const form = document.getElementById('admSysForm');
+    if (!form) return;
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const action = form.dataset.form;
+      const payload = Object.fromEntries(new FormData(form).entries());
+      payload.action = action;
+      if (action === 'maintenance_set') payload.enabled = e.submitter?.value === 'true';
+      if (action === 'popup') { payload.action = 'popup_set'; payload.enabled = payload.enabled === 'on'; }
+      const msg = document.getElementById('admSysFormMsg');
+      msg.textContent = 'Выполняю...';
+      try {
+        const r = await callServerAdmin(payload);
+        msg.textContent = 'Готово! ' + JSON.stringify(r);
+      } catch (err) {
+        msg.textContent = err.message || 'Ошибка.';
+      }
+    });
+  }
+  window.switchProfileAdminTab = function (tab) {
+    activeAdminTab = tab;
+    window.renderProfileAdminContent();
+  };
+
+  window.renderProfileAdminContent = async function () {
+    const container = document.getElementById('profileAdminContainer');
+    if (!container) return;
+
+    const tabHeader = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:900;color:#f59e0b;text-transform:uppercase;">⚡ Админ-панель (@anonim)</span>
+        <div style="display:flex;gap:5px;">
+          <button type="button" onclick="window.renderProfileAdminContent()" style="background:#263044;border:1px solid #3a4763;color:#fff;padding:3px 8px;border-radius:5px;font-size:11px;cursor:pointer;">↻</button>
+          <button type="button" onclick="window.toggleProfileAdmin()" style="background:#263044;border:1px solid #3a4763;color:#cbd5e1;padding:3px 8px;border-radius:5px;font-size:11px;cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+        <button type="button" onclick="window.switchProfileAdminTab('stars')" style="height:32px;border-radius:6px;border:1px solid ${activeAdminTab === 'stars' ? '#f59e0b' : '#2c3548'};background:${activeAdminTab === 'stars' ? 'rgba(245,158,11,0.22)' : '#131722'};color:${activeAdminTab === 'stars' ? '#fbbf24' : '#94a3b8'};font-size:11px;font-weight:900;cursor:pointer;">★ Звёзды и Игроки</button>
+        <button type="button" onclick="window.switchProfileAdminTab('system')" style="height:32px;border-radius:6px;border:1px solid ${activeAdminTab === 'system' ? '#f59e0b' : '#2c3548'};background:${activeAdminTab === 'system' ? 'rgba(245,158,11,0.22)' : '#131722'};color:${activeAdminTab === 'system' ? '#fbbf24' : '#94a3b8'};font-size:11px;font-weight:900;cursor:pointer;">⚙ Управление и Бан</button>
+      </div>`;
+
+    if (activeAdminTab === 'system') {
+      container.innerHTML = tabHeader + '<div id="admSystemBox"></div>';
+      window.renderSystemAdminMenu();
+      return;
+    }
+
+    container.innerHTML = tabHeader + '<div style="font-size:12px;color:#94a3b8;">Загружаю игроков...</div>';
+    const deposits = await sbAdminReq('pg_deposits?status=eq.pending&select=*&order=created_at.desc&limit=30');
+    cachedWallets = await sbAdminReq('pg_wallets?select=*&order=updated_at.desc&limit=10000');
+    if (!Array.isArray(cachedWallets)) cachedWallets = [];
+    const withdrawals = await sbAdminReq('pg_withdrawals?select=*&order=created_at.desc&limit=25');
+
+    container.innerHTML = tabHeader + `
+      <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:9px;margin-bottom:8px;">
+        <div style="font-size:11px;font-weight:800;color:#22c55e;margin-bottom:5px;">ПОПОЛНЕНИЯ КОЛЬЦАМИ (${Array.isArray(deposits) ? deposits.length : 0})</div>
+        <div style="max-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
+          ${(Array.isArray(deposits) && deposits.length) ? deposits.map(d => `
+            <div style="display:flex;justify-content:space-between;align-items:center;background:#131722;padding:6px 8px;border-radius:5px;font-size:11px;">
+              <span><b>${esc(d.username ? '@' + d.username : d.first_name)}</b> • ${d.rings_count} кол. (+${d.stars_to_credit} ★)</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" onclick="window.admApproveDeposit(${d.id}, '${d.pg_id}', '${d.username || ''}', '${(d.first_name || '').replace(/'/g, '')}', ${d.stars_to_credit})" style="background:#16a34a;border:0;color:#fff;padding:4px 7px;border-radius:4px;font-weight:800;">+★</button>
+                <button type="button" onclick="window.admRejectDeposit(${d.id})" style="background:#dc2626;border:0;color:#fff;padding:4px 7px;border-radius:4px;font-weight:800;">✕</button>
+              </div>
+            </div>`).join('') : '<div style="font-size:11px;color:#64748b;">Новых пополнений нет</div>'}
+        </div>
+      </div>
+
+      <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:9px;margin-bottom:8px;">
+        <div style="font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:6px;">ВЫДАЧА / СПИСАНИЕ ЗВЁЗД ★</div>
+        <input type="text" id="admTargetUser" placeholder="@username или ID" style="width:100%;height:34px;background:#131722;border:1px solid #2e384d;border-radius:5px;color:#fff;padding:0 8px;font-size:12px;margin-bottom:6px;box-sizing:border-box;">
+        <input type="number" id="admStarsVal" placeholder="Сумма звёзд ★ (например: 500 или -500)" style="width:100%;height:34px;background:#131722;border:1px solid #2e384d;border-radius:5px;color:#fff;padding:0 8px;font-size:12px;margin-bottom:6px;box-sizing:border-box;">
+        <button type="button" onclick="window.admApplyBalance()" style="width:100%;height:36px;border-radius:6px;border:1px solid #ff7d59;background:linear-gradient(180deg,#eb643f 0%,#d44d28 100%);color:#fff;font-size:11px;font-weight:900;text-transform:uppercase;cursor:pointer;">Выдать / Изменить баланс</button>
+      </div>
+
+      <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:9px;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+          <span style="font-size:11px;font-weight:800;color:#cbd5e1;">ВСЕ АККАУНТЫ (${cachedWallets.length})</span>
+          <input type="text" id="admSearchUser" placeholder="Поиск..." oninput="window.admFilterWallets()" style="height:26px;width:120px;background:#131722;border:1px solid #2e384d;border-radius:4px;color:#fff;padding:0 6px;font-size:11px;">
+        </div>
+        <div id="admWalletsList" style="max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;"></div>
+      </div>
+
+      <div style="background:#1c2230;border:1px solid #2c364b;border-radius:8px;padding:9px;">
+        <div style="font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:5px;">ЗАЯВКИ НА ВЫВОД (${Array.isArray(withdrawals) ? withdrawals.length : 0})</div>
+        <div style="max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
+          ${(Array.isArray(withdrawals) && withdrawals.length) ? withdrawals.map(w => `<div style="display:flex;justify-content:space-between;align-items:center;background:#131722;padding:5px 8px;border-radius:5px;font-size:11px;">
+            <span>@${esc(w.username || w.pg_id)} • <b>${w.rings_count} кол.</b> (${w.stars_amount} ★)</span>
+            ${w.status === 'sent' ? '<span style="color:#22c55e;font-weight:800;">ОТПРАВЛЕНО</span>' : `<button type="button" onclick="window.admMarkWithdrawSent(${w.id})" style="background:#2563eb;border:0;color:#fff;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:800;">Отправлено</button>`}
+          </div>`).join('') : '<div style="font-size:11px;color:#64748b;">Заявок пока нет</div>'}
+        </div>
+      </div>`;
+    window.admFilterWallets();
+  };
+  window.toggleProfileAdmin = function () {
+    if (!checkIsOwner()) return;
+    const box = document.getElementById('profileAdminContainer');
+    if (!box) return;
+    const isHidden = box.style.display === 'none' || !box.style.display;
+    box.style.display = isHidden ? 'block' : 'none';
+    if (isHidden) window.renderProfileAdminContent();
+  };
+
+  window.openOwnerAdminPanel = function () {
+    const menu = document.getElementById('playerMenu');
+    const backdrop = document.getElementById('playerMenuBackdrop');
+    if (menu && !menu.classList.contains('open')) {
+      menu.classList.add('open');
+      if (backdrop) backdrop.classList.add('show');
+    }
+    const box = document.getElementById('profileAdminContainer');
+    if (box) { box.style.display = 'block'; window.renderProfileAdminContent(); }
   };
 
   function syncOwnerButton() {
     const isOwner = checkIsOwner();
     const depBtn = document.getElementById('pgDepWithBtn');
     let admBtn = document.getElementById('ownerAdminMenuBtn');
+    let admContainer = document.getElementById('profileAdminContainer');
+
     if (isOwner) {
       if (depBtn && !admBtn) {
         admBtn = document.createElement('button');
         admBtn.id = 'ownerAdminMenuBtn';
         admBtn.type = 'button';
-        admBtn.textContent = 'Админ-панель';
-        admBtn.style.cssText = 'width:100%;margin-top:8px;height:38px;border-radius:6px;border:1px solid #f59e0b;background:rgba(245,158,11,0.16);color:#fbbf24;font-size:12px;font-weight:900;letter-spacing:0.5px;text-transform:uppercase;cursor:pointer;';
-        admBtn.onclick = function () { window.openOwnerAdminPanel(); };
+        admBtn.textContent = '⚡ Админ-панель';
+        admBtn.style.cssText = 'width:100%;margin-top:8px;height:38px;border-radius:6px;border:1px solid #f59e0b;background:rgba(245,158,11,0.18);color:#fbbf24;font-size:12px;font-weight:900;letter-spacing:0.5px;text-transform:uppercase;cursor:pointer;';
+        admBtn.onclick = function () { window.toggleProfileAdmin(); };
         depBtn.insertAdjacentElement('afterend', admBtn);
+
+        admContainer = document.createElement('div');
+        admContainer.id = 'profileAdminContainer';
+        admContainer.style.cssText = 'display:none;margin-top:10px;padding:10px;background:#141822;border:1px solid #333d52;border-radius:8px;color:#fff;';
+        admBtn.insertAdjacentElement('afterend', admContainer);
       }
     } else {
       if (admBtn) admBtn.remove();
-      document.querySelectorAll('button, a, div, span').forEach(el => {
-        if (el.children.length === 0 && el.textContent.trim().toUpperCase() === 'ADMIN') {
-          const box = el.closest('button, a, .admin-fab, .admin-btn') || el;
-          box.style.setProperty('display', 'none', 'important');
-        }
-      });
+      if (admContainer) admContainer.remove();
     }
+    document.getElementById('caseBattleAdminLauncher')?.remove();
+    document.getElementById('caseBattleAdminPanel')?.remove();
   }
 
   document.addEventListener('DOMContentLoaded', syncOwnerButton);

@@ -16,7 +16,7 @@
 
   // Admin UI is exposed only for the dedicated "casebattle" account.
   // Any future admin actions must also be authorized server-side.
-  function setupAdminPanel(isAdmin) {
+  function setupAdminPanel(isAdmin) { document.getElementById("caseBattleAdminLauncher")?.remove(); document.getElementById("caseBattleAdminPanel")?.remove(); return;
     let launcher = document.getElementById("caseBattleAdminLauncher");
     let panel = document.getElementById("caseBattleAdminPanel");
     if (!isAdmin) { launcher?.remove(); panel?.remove(); return; }
