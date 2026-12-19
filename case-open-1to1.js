@@ -235,9 +235,9 @@
     const casePrice = Math.max(1, Number(c.price) || 1);
 
     const losePool = sorted.filter(it => it.value < casePrice);
-    const winUpTo5k = sorted.filter(it => it.value >= casePrice && it.value <= 5000);
-    const win5kTo30k = sorted.filter(it => it.value > 5000 && it.value <= 30000);
-    const winOver30k = sorted.filter(it => it.value > 30000);
+    const winUpTo5k = sorted.filter(it => it.value >= casePrice && it.value <= Math.min(5000, casePrice * 1.6));
+    const win5kTo30k = casePrice >= 2000 ? sorted.filter(it => it.value > 5000 && it.value <= 30000) : [];
+    const winOver30k = casePrice >= 5000 ? sorted.filter(it => it.value > 30000) : [];
 
     function weightedPick(arr, power) {
       if (!arr.length) return sorted[0];
@@ -253,20 +253,10 @@
 
     const pick = () => {
       const roll = Math.random();
-      // 5% шанс на скин от 30 000 ★ и выше
-      if (roll < 0.05 && winOver30k.length) {
-        return weightedPick(winOver30k, 1.5);
-      }
-      // 10% шанс на скин от 5 000 до 30 000 ★
-      if (roll < 0.15 && win5kTo30k.length) {
-        return weightedPick(win5kTo30k, 1.3);
-      }
-      // 15% шанс на окуп до 5 000 ★
-      if (roll < 0.30 && winUpTo5k.length) {
-        return weightedPick(winUpTo5k, 1.1);
-      }
-      // Остальное (70% - 85%) — всегда неокуп в пользу сайта
-      return losePool.length ? weightedPick(losePool, 0.9) : sorted[0];
+      if (roll < 0.002 && winOver30k.length) return weightedPick(winOver30k, 2.5);
+      if (roll < 0.012 && win5kTo30k.length) return weightedPick(win5kTo30k, 2.0);
+      if (roll < 0.060 && winUpTo5k.length) return weightedPick(winUpTo5k, 1.7);
+      return losePool.length ? weightedPick(losePool, 1.5) : sorted[0];
     };
     const won = Array.from({ length: qty }, pick).map((it, i) => ({ ...it, id: Date.now() + i + Math.random() }));
     spinLock = true; playOpenStart(); lastWinIds = won.map(x => x.id);
