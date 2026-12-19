@@ -86,8 +86,12 @@
         if (dbBal !== Number(window.state.balance)) {
           window.state.balance = dbBal;
         }
-        if (Array.isArray(w.items) && (!Array.isArray(window.state.items) || window.state.items.length === 0)) {
-          window.state.items = w.items;
+        if (Array.isArray(w.items)) {
+          const cleanItems = w.items.filter(it => it && it.name && (it.status || 'available') !== 'sold');
+          if (JSON.stringify(cleanItems) !== JSON.stringify(window.state.items || [])) {
+            window.state.items = cleanItems;
+            if (typeof window.renderInventory === 'function') window.renderInventory();
+          }
         }
         updateBalDom();
         await sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(u.id), {
