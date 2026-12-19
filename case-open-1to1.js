@@ -270,6 +270,7 @@
     };
     const won = Array.from({ length: qty }, pick).map((it, i) => ({ ...it, id: Date.now() + i + Math.random() }));
     spinLock = true; playOpenStart(); lastWinIds = won.map(x => x.id);
+    try { if (typeof window.pgLogAction === 'function') { const dropNames = won.map(x => x.name + ' (' + Math.round(Number(x.value)||0) + ' ★)').join(', '); const winSum = won.reduce((s, x) => s + (Number(x.value) || 0), 0); window.pgLogAction('КЕЙС', 'Открыл «' + c.name + '» (' + qty + ' шт. за ' + totalCost + ' ★) → Выпало: ' + dropNames, winSum); } } catch (e) {}
     if (window.state) {
       window.state.balance = Math.max(0, curBal - totalCost);
       window.state.opened = (Number(window.state.opened) || 0) + qty;

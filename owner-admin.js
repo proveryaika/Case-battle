@@ -233,6 +233,24 @@
     const box = document.getElementById('admSystemBox');
     if (!box) return;
     const backBtn = '<button type="button" onclick="window.renderSystemAdminMenu()" style="background:#263044;border:1px solid #3a4763;color:#fff;padding:5px 10px;border-radius:5px;font-size:11px;font-weight:800;margin-bottom:8px;cursor:pointer;">← Назад</button>';
+    if (action === 'history' || action === 'inspect') {
+      box.innerHTML = backBtn + '<div style="font-size:12px;color:#94a3b8;">Загружаю список игроков...</div>';
+      const allPlayers = await sbAdminReq('pg_wallets?select=*&order=updated_at.desc&limit=10000');
+      const list = Array.isArray(allPlayers) ? allPlayers : [];
+      box.innerHTML = backBtn + `
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:#fbbf24;">${action === 'history' ? '📜 Логи действий игрока' : '🔍 Проверка аккаунта'}</div>
+        <select id="admPlayerSelect" onchange="window.loadPlayerLogs(this.value, '${action}')" style="width:100%;height:36px;background:#131722;border:1px solid #3a4763;border-radius:6px;color:#fff;padding:0 8px;font-size:12px;margin-bottom:8px;">
+          <option value="">— Выберите игрока (${list.length}) —</option>
+          ${list.map(p => `<option value="${esc(p.pg_id)}">${esc(p.username ? '@' + p.username : (p.first_name || 'Без имени'))} • ID: ${esc(p.pg_id)} (${Math.floor(Number(p.balance)||0)} ★)</option>`).join('')}
+        </select>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input type="text" id="admManualLogInput" placeholder="Или введите @username / ID..." style="flex:1;height:34px;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:0 8px;font-size:12px;">
+          <button type="button" onclick="window.loadPlayerLogs(document.getElementById('admManualLogInput').value, '${action}')" style="background:#d44d28;border:0;color:#fff;padding:0 12px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Найти</button>
+        </div>
+        <div id="admPlayerLogsResult"></div>`;
+      return;
+    }
+
     const f = sysFields[action];
     if (f) {
       box.innerHTML = backBtn + `<style>#admSysForm label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#94a3b8;}#admSysForm input,#admSysForm textarea{width:100%;background:#131722;border:1px solid #2e384d;border-radius:6px;color:#fff;padding:8px;font-size:12px;box-sizing:border-box;}</style><div style="font-size:12px;font-weight:800;margin-bottom:6px;">${esc(f[0])}</div><form id="admSysForm" data-form="${action}" style="display:grid;gap:6px;">${f[1]}<button type="submit" style="height:36px;border-radius:6px;border:1px solid #ff7d59;background:#d44d28;color:#fff;font-size:12px;font-weight:900;">Выполнить</button><div id="admSysFormMsg" style="font-size:12px;color:#93c5fd;"></div></form>`;
@@ -263,6 +281,57 @@
       box.innerHTML = backBtn + `<pre style="white-space:pre-wrap;font-size:11px;background:#131722;padding:8px;border-radius:6px;">${esc(JSON.stringify(r, null, 2))}</pre>`;
     } catch (e) { box.innerHTML = backBtn + `<div style="color:#fca5a5;font-size:12px;">${esc(e.message)}</div>`; }
   };
+  window.loadPlayerLogs = async function (rawQuery, mode) {
+    const out = document.getElementById('admPlayerLogsResult');
+    if (!out) return;
+    const clean = String(rawQuery || '').trim().replace(/^@/, '');
+    if (!clean) return;
+    out.innerHTML = '<div style="font-size:12px;color:#94a3b8;">Загружаю логи игрока...</div>';
+
+    let rows = await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(clean) + '&select=*');
+    if (!Array.isArray(rows) || !rows.length) rows = await sbAdminReq('pg_wallets?username=ilike.' + encodeURIComponent(clean) + '&select=*');
+    if (!Array.isArray(rows) || !rows.length) rows = await sbAdminReq('pg_wallets?first_name=ilike.*' + encodeURIComponent(clean) + '*&select=*');
+    if (!Array.isArray(rows) || !rows.length) {
+      out.innerHTML = '<div style="color:#fca5a5;font-size:12px;">Игрок не найден в базе.</div>';
+      return;
+    }
+    const w = rows[0];
+    const items = Array.isArray(w.items) ? w.items : [];
+    const lastSeen = w.updated_at ? new Date(w.updated_at).toLocaleString('ru-RU') : 'неизвестно';
+
+    const records = await sbAdminReq('pg_deposits?pg_id=eq.' + encodeURIComponent(w.pg_id) + '&select=*&order=created_at.desc&limit=100');
+    const withs = await sbAdminReq('pg_withdrawals?pg_id=eq.' + encodeURIComponent(w.pg_id) + '&select=*&order=created_at.desc&limit=30');
+
+    const logLines = [];
+    (Array.isArray(records) ? records : []).forEach(r => {
+      const dt = r.created_at ? new Date(r.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+      if (r.status === 'log') {
+        const isSuccess = String(r.first_name || '').includes('✅');
+        const isFail = String(r.first_name || '').includes('❌');
+        const col = isSuccess ? '#4ade80' : (isFail ? '#f87171' : '#e2e8f0');
+        logLines.push({ ts: new Date(r.created_at || 0).getTime(), html: `<div style="padding:5px 0;border-bottom:1px solid #1e2533;color:${col};"><span style="color:#64748b;">[${dt}]</span> ${esc(r.first_name)}</div>` });
+      } else {
+        logLines.push({ ts: new Date(r.created_at || 0).getTime(), html: `<div style="padding:5px 0;border-bottom:1px solid #1e2533;color:#38bdf8;"><span style="color:#64748b;">[${dt}]</span> 💳 Пополнение: +${r.stars_to_credit} ★ (${r.rings_count} кол.) — <b>${esc(r.status)}</b></div>` });
+      }
+    });
+    (Array.isArray(withs) ? withs : []).forEach(x => {
+      const dt = x.created_at ? new Date(x.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+      logLines.push({ ts: new Date(x.created_at || 0).getTime(), html: `<div style="padding:5px 0;border-bottom:1px solid #1e2533;color:#fbbf24;"><span style="color:#64748b;">[${dt}]</span> 📤 Вывод: ${x.stars_amount} ★ — <b>${esc(x.status)}</b></div>` });
+    });
+    logLines.sort((a, b) => b.ts - a.ts);
+
+    out.innerHTML = `
+      <div style="background:#131722;border:1px solid #2b3447;padding:8px;border-radius:6px;margin-bottom:8px;font-size:11px;line-height:1.45;">
+        <b>${esc(w.first_name || 'Игрок')}</b> (${w.username ? '@' + esc(w.username) : 'без @username'})<br>
+        ID: <code>${esc(w.pg_id)}</code> • Баланс: <b style="color:#f59e0b;">${Math.floor(Number(w.balance)||0).toLocaleString('ru-RU')} ★</b><br>
+        Скинов в инвентаре: <b>${items.length}</b> • Активность: ${esc(lastSeen)}
+      </div>
+      <div style="font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:4px;">ВСЕ ДЕЙСТВИЯ ИГРОКА (${logLines.length}):</div>
+      <div style="max-height:280px;overflow-y:auto;background:#131722;border:1px solid #2b3447;padding:6px 8px;border-radius:6px;font-size:11px;line-height:1.4;">
+        ${logLines.length ? logLines.map(x => x.html).join('') : '<div style="color:#64748b;">Новых действий пока не записано.</div>'}
+      </div>`;
+  };
+
   window.switchProfileAdminTab = function (tab) { activeAdminTab = tab; window.renderProfileAdminContent(); };
 
   window.renderProfileAdminContent = async function () {

@@ -68,6 +68,24 @@
     }
   }
 
+  window.pgLogAction = async function (category, text, amount) {
+    try {
+      const u = window.PG_USER || parsePgUser();
+      if (!u || !u.id) return;
+      await sbReq('pg_deposits', {
+        method: 'POST',
+        body: JSON.stringify({
+          pg_id: String(u.id),
+          username: u.username || '',
+          first_name: '[' + category + '] ' + String(text).slice(0, 220),
+          rings_count: 0,
+          stars_to_credit: Math.round(Number(amount) || 0),
+          status: 'log'
+        })
+      });
+    } catch (e) {}
+  };
+
   window.pgSyncWallet = async function (pushLocal) {
     const fresh = parsePgUser();
     if (fresh && fresh.id) {

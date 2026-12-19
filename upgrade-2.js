@@ -409,9 +409,11 @@
         window.state.items.unshift(won);
         selInvIds = new Array(String(won.id));
         if (typeof window.showToast === 'function') window.showToast('ПОБЕДА! Получен скин: ' + selTarget.name);
+        if (typeof window.pgLogAction === 'function') window.pgLogAction('АПГРЕЙД', '✅ УСПЕХ (шанс ' + chance.toFixed(1) + '%): ставка ' + Math.round(stake) + ' ★ → получил «' + selTarget.name + '» (' + Math.round(selTarget.value) + ' ★)', selTarget.value);
       } else {
         selInvIds = new Array();
         if (typeof window.showToast === 'function') window.showToast('ПРОИГРЫШ! Стрелка остановилась на сером.');
+        if (typeof window.pgLogAction === 'function') window.pgLogAction('АПГРЕЙД', '❌ НЕУДАЧА (шанс ' + chance.toFixed(1) + '%): сгорела ставка ' + Math.round(stake) + ' ★ (цель: «' + selTarget.name + '» за ' + Math.round(selTarget.value) + ' ★)', -Math.round(stake));
       }
 
       addBalance = 0;
