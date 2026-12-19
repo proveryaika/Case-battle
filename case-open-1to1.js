@@ -252,7 +252,7 @@
 
     const pick = () => {
       const roll = Math.random();
-      if (roll < 0.72) {
+      if (roll < 0.75) {
         return losePool.length ? weightedPick(losePool, 0.8) : sorted[0];
       }
       if (roll < 0.96) {
