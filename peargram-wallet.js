@@ -31,7 +31,7 @@
   window.PG_IS_OWNER = (window.PG_USER.username.toLowerCase() === OWNER_USERNAME) || (window.PG_USER.id === OWNER_ID);
 
   async function sbReq(path, opts) {
-    const url = "https://supabase.co" + path;
+    const url = "https://iwykzelkwmeyodfhqcwa.supabase.co/rest/v1/" + path;
     const key = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS";
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 3500);
