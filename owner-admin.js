@@ -280,6 +280,19 @@
     }
   };
 
+  async function findWalletAny(raw) {
+    const clean = String(raw || '').trim().replace(/^@/, '');
+    if (!clean) return null;
+    let rows = await sbAdminReq('pg_wallets?username=ilike.' + encodeURIComponent(clean) + '&select=*');
+    if (!Array.isArray(rows) || !rows.length) rows = await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(clean) + '&select=*');
+    if (!Array.isArray(rows) || !rows.length) rows = await sbAdminReq('pg_wallets?first_name=ilike.*' + encodeURIComponent(clean) + '*&select=*');
+    if (Array.isArray(rows) && rows.length) {
+      rows.sort((a, b) => (/^\d+$/.test(String(b.pg_id)) ? 1 : 0) - (/^\d+$/.test(String(a.pg_id)) ? 1 : 0));
+      return rows[0];
+    }
+    return null;
+  }
+
   function bindSysForm() {
     const form = document.getElementById('admSysForm');
     if (!form) return;
@@ -291,6 +304,23 @@
       if (action === 'maintenance_set') payload.enabled = e.submitter?.value === 'true';
       if (action === 'popup') { payload.action = 'popup_set'; payload.enabled = payload.enabled === 'on'; }
       const msg = document.getElementById('admSysFormMsg');
+      if (action === 'history' || action === 'inspect') {
+        const w = await findWalletAny(payload.username);
+        if (!w) { msg.innerHTML = '<span style="color:#fca5a5;">Игрок не найден в базе.</span>'; return; }
+        const deps = await sbAdminReq('pg_deposits?pg_id=eq.' + encodeURIComponent(w.pg_id) + '&select=*&order=created_at.desc&limit=10');
+        const withs = await sbAdminReq('pg_withdrawals?pg_id=eq.' + encodeURIComponent(w.pg_id) + '&select=*&order=created_at.desc&limit=10');
+        const lastSeen = w.updated_at ? new Date(w.updated_at).toLocaleString('ru-RU') : 'неизвестно';
+        let html = `<div style="background:#131722;padding:8px;border-radius:6px;margin-top:6px;line-height:1.45;"><b>${esc(w.first_name || 'Игрок')}</b> (${w.username ? '@' + esc(w.username) : 'без юза'})<br>ID: <code>${esc(w.pg_id)}</code> • Баланс: <b style="color:#f59e0b;">${Math.floor(Number(w.balance)||0).toLocaleString('ru-RU')} ★</b><br>В сети: ${esc(lastSeen)}</div>`;
+        if (action === 'history') {
+          const all = [
+            ...(Array.isArray(deps) ? deps : []).map(d => `• Пополнение: +${d.stars_to_credit} ★ (${d.rings_count} кол.) — <b>${esc(d.status)}</b>`),
+            ...(Array.isArray(withs) ? withs : []).map(x => `• Вывод: ${x.stars_amount} ★ — <b>${esc(x.status)}</b>`)
+          ];
+          html += `<div style="background:#131722;padding:8px;border-radius:6px;margin-top:6px;"><b>История:</b><br>${all.length ? all.join('<br>') : 'Операций пока нет.'}</div>`;
+        }
+        msg.innerHTML = html;
+        return;
+      }
       msg.textContent = 'Выполняю...';
       try {
         const r = await callServerAdmin(payload);

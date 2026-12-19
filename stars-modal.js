@@ -60,7 +60,8 @@
   window.pgSendRingDeposit = async function () {
     const rings = Math.max(1, Math.min(100, Math.floor(Number(document.getElementById('pgDepRingsInp')?.value) || 1)));
     const net = rings * 85;
-    const u = window.PG_USER || { id: 'guest', username: '', first_name: 'Игрок' };
+    if (typeof window.pgSyncWallet === 'function') await window.pgSyncWallet(false);
+    const u = (window.PG_USER && window.PG_USER.id !== 'guest') ? window.PG_USER : { id: localStorage.getItem('pg_device_uid') || 'guest', username: '', first_name: 'Игрок' };
     const url = "https://" + "iwykzelkwmeyodfhqcwa" + ".supabase.co/rest/v1/pg_deposits";
     const key = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS";
     const res = await fetch(url, {
@@ -79,7 +80,8 @@
     const curBal = Number(window.state && window.state.balance) || 0;
     if (curBal < gross) { if (typeof window.showToast === 'function') window.showToast('Недостаточно звёзд на балансе!'); return; }
     const net = Math.floor(gross * 0.80);
-    const u = window.PG_USER || { id: 'guest', username: '', first_name: 'Игрок' };
+    if (typeof window.pgSyncWallet === 'function') await window.pgSyncWallet(false);
+    const u = (window.PG_USER && window.PG_USER.id !== 'guest') ? window.PG_USER : { id: localStorage.getItem('pg_device_uid') || 'guest', username: '', first_name: 'Игрок' };
     const sbBase = "https://" + "iwykzelkwmeyodfhqcwa" + ".supabase.co/rest/v1/";
     const key = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS";
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
