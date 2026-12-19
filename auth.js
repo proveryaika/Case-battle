@@ -213,7 +213,7 @@
     // Older storefront builds may not include the optional auth gate markup.
     // Never hide the whole game when that markup is absent.
     if (gate) {
-      document.body.classList.toggle("auth-required", !loggedIn);
+      // disabled
       gate.hidden = loggedIn;
     }
     if (accountButton) {
