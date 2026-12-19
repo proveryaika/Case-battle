@@ -31,49 +31,105 @@
   window.PG_IS_OWNER = (window.PG_USER.username.toLowerCase() === OWNER_USERNAME) || (window.PG_USER.id === OWNER_ID);
 
   async function sbReq(path, opts) {
-    const url = "https://" + "iwykzelkwmeyodfhqcwa" + ".supabase.co/rest/v1/" + path;
+    const url = "https://supabase.co" + path;
     const key = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS";
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 3500);
     try {
-      const res = await fetch(url, { ...opts, signal: ctrl.signal, headers: { 'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts && opts.headers ? opts.headers : {}) } });
+      const res = await fetch(url, {
+        ...opts,
+        signal: ctrl.signal,
+        headers: {
+          'apikey': key,
+          'Authorization': 'Bearer ' + key,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation',
+          ...(opts && opts.headers ? opts.headers : {})
+        }
+      });
       return res.ok ? await res.json() : null;
-    } catch (e) { return null; } finally { clearTimeout(timer); }
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   function updateBalDom() {
     if (!window.state) return;
     const txt = Math.floor(Number(window.state.balance) || 0).toLocaleString('ru-RU') + ' ★';
-    ['balance', 'invBalance', 'playerMenuBalance'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = txt; });
+    ['balance', 'invBalance', 'playerMenuBalance'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    });
+    const nameEl = document.getElementById('playerMenuName');
+    if (nameEl && window.PG_USER) {
+      nameEl.textContent = window.PG_USER.username ? '@' + window.PG_USER.username : (window.PG_USER.first_name || 'Игрок');
+    }
   }
 
   window.pgSyncWallet = async function (pushLocal) {
     const fresh = parsePgUser();
-    if (fresh && fresh.id) { window.PG_USER = fresh; window.PG_IS_OWNER = (fresh.username.toLowerCase() === OWNER_USERNAME) || (fresh.id === OWNER_ID); }
+    if (fresh && fresh.id) {
+      window.PG_USER = fresh;
+      window.PG_IS_OWNER = (fresh.username.toLowerCase() === OWNER_USERNAME) || (fresh.id === OWNER_ID);
+    }
     const u = window.PG_USER;
     if (!u || !u.id) return;
-    if (!window.state) window.state = { balance: 0, items: new Array(), history: new Array() };
+    if (!window.state) window.state = { balance: 0, items: [], history: [] };
 
     let rows = await sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(u.id) + '&select=*');
     if (Array.isArray(rows) && rows.length) {
       const w = rows[0];
       if (!pushLocal) {
         const dbBal = Number(w.balance) || 0;
-        if (dbBal !== Number(window.state.balance)) { window.state.balance = dbBal; updateBalDom(); }
-        await sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(u.id), { method: 'PATCH', body: JSON.stringify({ username: u.username || w.username || '', first_name: u.first_name || w.first_name || 'Игрок', updated_at: new Date().toISOString() }) });
+        if (dbBal !== Number(window.state.balance)) {
+          window.state.balance = dbBal;
+        }
+        if (Array.isArray(w.items) && (!Array.isArray(window.state.items) || window.state.items.length === 0)) {
+          window.state.items = w.items;
+        }
+        updateBalDom();
+        await sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(u.id), {
+          method: 'PATCH',
+          body: JSON.stringify({
+            username: u.username || w.username || '',
+            first_name: u.first_name || w.first_name || 'Игрок',
+            updated_at: new Date().toISOString()
+          })
+        });
       } else {
-        await sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(u.id), { method: 'PATCH', body: JSON.stringify({ username: u.username || w.username || '', first_name: u.first_name || w.first_name || 'Игрок', balance: Number(window.state.balance) || 0, items: window.state.items || new Array(), updated_at: new Date().toISOString() }) });
+        await sbReq('pg_wallets?pg_id=eq.' + encodeURIComponent(u.id), {
+          method: 'PATCH',
+          body: JSON.stringify({
+            username: u.username || w.username || '',
+            first_name: u.first_name || w.first_name || 'Игрок',
+            balance: Number(window.state.balance) || 0,
+            items: window.state.items || [],
+            updated_at: new Date().toISOString()
+          })
+        });
       }
     } else if (Array.isArray(rows)) {
-      await sbReq('pg_wallets', { method: 'POST', body: JSON.stringify({ pg_id: u.id, username: u.username || '', first_name: u.first_name || 'Игрок', balance: Number(window.state.balance) || 0, items: window.state.items || new Array(), updated_at: new Date().toISOString() }) });
+      await sbReq('pg_wallets', {
+        method: 'POST',
+        body: JSON.stringify({
+          pg_id: u.id,
+          username: u.username || '',
+          first_name: u.first_name || 'Игрок',
+          balance: Number(window.state.balance) || 0,
+          items: window.state.items || [],
+          updated_at: new Date().toISOString()
+        })
+      });
     }
     updateBalDom();
   };
 
   document.addEventListener('DOMContentLoaded', () => {
-    const nameEl = document.getElementById('playerMenuName');
-    if (nameEl && window.PG_USER) nameEl.textContent = window.PG_USER.username || window.PG_USER.first_name || 'Игрок';
+    updateBalDom();
     window.pgSyncWallet(false);
   });
+
   setInterval(() => window.pgSyncWallet(false), 5000);
 })();

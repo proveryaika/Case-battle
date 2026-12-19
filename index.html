@@ -1216,7 +1216,7 @@ let state={
 let coinSaveQueue=Promise.resolve();
 let filter='Все',selectedContract=[];
 const fmt=n=>Math.round(n).toLocaleString('ru-RU');
-const save=()=>{localStorage.setItem('arena-save',JSON.stringify(state));renderStats();if(!session)return;const balance=Math.max(0,Math.floor(Number(state.balance)||0));const game_data={items:state.items,lastDaily:state.lastDaily||'',opened:Number(state.opened)||0,battleCoins:Number(state.battleCoins)||0,history:(state.history||[]).slice(0,100)};coinSaveQueue=coinSaveQueue.catch(()=>{}).then(async()=>{const {error}=await supabase.from('profiles').update({coins:balance,game_data}).eq('id',session.user.id);if(error)console.error('Не удалось сохранить прогресс аккаунта',error)});};
+window.state=state;const save=()=>{window.state=state;localStorage.setItem('arena-save',JSON.stringify(state));renderStats();if(typeof window.pgSyncWallet==='function')window.pgSyncWallet(true);if(!session)return;const balance=Math.max(0,Math.floor(Number(state.balance)||0));const game_data={items:state.items,lastDaily:state.lastDaily||'',opened:Number(state.opened)||0,battleCoins:Number(state.battleCoins)||0,history:(state.history||[]).slice(0,100)};coinSaveQueue=coinSaveQueue.catch(()=>{}).then(async()=>{const {error}=await supabase.from('profiles').update({coins:balance,game_data}).eq('id',session.user.id);if(error)console.error('Не удалось сохранить прогресс аккаунта',error)});};
 const recordHistory=(type,details={})=>{state.history=Array.isArray(state.history)?state.history:[];state.history.unshift({id:Date.now()+Math.random(),at:new Date().toISOString(),type,...details});state.history=state.history.slice(0,100)};
 const allItems=()=>cases.flatMap(c=>c.items.map(x=>({name:x[0],emoji:x[1],value:x[2],color:x[3],image:x[4]})));
 function renderStats(){document.querySelectorAll('#balance,#invBalance').forEach(e=>e.textContent=fmt(state.balance)+(e.id==='invBalance'?' ★':''));document.getElementById('collectionCount').textContent=state.items.length+' предметов';document.getElementById('invCount').textContent=state.items.length;document.getElementById('invValue').textContent=fmt(state.items.reduce((s,x)=>s+x.value,0))+' ★'}
@@ -1522,17 +1522,6 @@ window.pgSendRingDeposit = async function() {
   if (typeof window.showToast === 'function') window.showToast('Заявка на ' + net + ' ★ отправлена @anonim!');
   document.getElementById('starsModalBack').style.display = 'none';
 };
-  const url = "https://" + "iwykzelkwmeyodfhqcwa" + ".supabase.co/rest/v1/pg_deposits";
-  const key = "sb_publishable_WrH9sXgCfIjoeod6btT0uQ_az1uKyVS";
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
-    body: JSON.stringify({ pg_id: String(u.id), username: u.username || '', first_name: u.first_name || 'Игрок', rings_count: gross, stars_to_credit: net, status: 'invoice_sent' })
-  });
-  if (!res.ok) { if (typeof window.showToast === 'function') window.showToast('Ошибка БД (' + res.status + ')'); return; }
-  if (typeof window.showToast === 'function') window.showToast('Счёт на ' + gross + ' ★ отправлен вам в бот @casebattle_bot!');
-  document.getElementById('starsModalBack').style.display = 'none';
-};
 
 window.pgCreateBotWithdraw = async function() {
   const gross = Math.floor(Number(document.getElementById('pgWithStarsInput')?.value) || 0);
@@ -1578,5 +1567,6 @@ document.addEventListener('click', function(e) {
   }
 }, true);
 </script>
+<script src="peargram-wallet.js?v=2"></script>
 <script src="stars-modal.js?v=3"></script>
 </body></html>
