@@ -157,37 +157,96 @@
   };
 
   window.admApplyBalance = async function () {
-    if (!checkIsOwner()) return;
+    let statusBox = document.getElementById('admApplyStatus');
+    if (!statusBox) {
+      const btn = document.querySelector('button[onclick="window.admApplyBalance()"]');
+      if (btn) {
+        statusBox = document.createElement('div');
+        statusBox.id = 'admApplyStatus';
+        statusBox.style.cssText = 'margin-top:6px;font-size:11px;font-weight:700;color:#93c5fd;';
+        btn.insertAdjacentElement('afterend', statusBox);
+      }
+    }
+    const setMsg = (txt, color) => {
+      if (statusBox) { statusBox.textContent = txt; statusBox.style.color = color || '#93c5fd'; }
+      if (typeof window.showToast === 'function') window.showToast(txt);
+    };
+
+    if (!checkIsOwner()) {
+      setMsg('Ошибка: нет прав владельца (@anonim)', '#fca5a5');
+      return;
+    }
     const rawTarget = String(document.getElementById('admTargetUser')?.value || '').trim().replace(/^@/, '');
     const delta = Math.floor(Number(document.getElementById('admStarsVal')?.value) || 0);
     if (!rawTarget || !delta) {
-      if (typeof window.showToast === 'function') window.showToast('Введите @username и количество звёзд ★');
+      setMsg('Введите @username (или ID) и сумму звёзд ★', '#fca5a5');
       return;
     }
-    let rows = await sbAdminReq('pg_wallets?username=ilike.' + encodeURIComponent(rawTarget) + '&select=*');
-    if (!Array.isArray(rows) || !rows.length) {
-      rows = await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(rawTarget) + '&select=*');
+
+    setMsg('Ищу аккаунт ' + rawTarget + '...', '#93c5fd');
+    try {
+      let rows = await sbAdminReq('pg_wallets?username=ilike.' + encodeURIComponent(rawTarget) + '&select=*');
+      if (!Array.isArray(rows) || !rows.length) {
+        rows = await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(rawTarget) + '&select=*');
+      }
+      if (!Array.isArray(rows) || !rows.length) {
+        rows = await sbAdminReq('pg_wallets?first_name=ilike.*' + encodeURIComponent(rawTarget) + '*&select=*');
+      }
+
+      if (Array.isArray(rows) && rows.length) {
+        rows.sort((a, b) => (/^[0-9]+$/.test(String(b.pg_id)) ? 1 : 0) - (/^[0-9]+$/.test(String(a.pg_id)) ? 1 : 0));
+        const targetId = rows[0].pg_id;
+        const dispName = rows[0].username ? '@' + rows[0].username : (rows[0].first_name || targetId);
+        const newBal = Math.max(0, (Number(rows[0].balance) || 0) + delta);
+
+        const res = await fetch(SB_URL + '/rest/v1/pg_wallets?pg_id=eq.' + encodeURIComponent(targetId), {
+          method: 'PATCH',
+          headers: {
+            'apikey': SB_KEY,
+            'Authorization': 'Bearer ' + SB_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify({ balance: newBal, updated_at: new Date().toISOString() })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text();
+          setMsg('Ошибка БД (' + res.status + '): ' + errTxt, '#fca5a5');
+          return;
+        }
+        const updated = await res.json();
+        if (!Array.isArray(updated) || !updated.length) {
+          setMsg('База не обновила строку (проверь RLS в Supabase)', '#fca5a5');
+          return;
+        }
+        if (window.PG_USER && String(window.PG_USER.id) === String(targetId) && window.state) {
+          window.state.balance = newBal;
+          if (typeof window.pgSyncWallet === 'function') window.pgSyncWallet(false);
+        }
+        setMsg('✅ Готово! Баланс ' + dispName + ': ' + newBal.toLocaleString('ru-RU') + ' ★', '#4ade80');
+      } else {
+        const startBal = Math.max(0, delta);
+        const res = await fetch(SB_URL + '/rest/v1/pg_wallets', {
+          method: 'POST',
+          headers: {
+            'apikey': SB_KEY,
+            'Authorization': 'Bearer ' + SB_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify({ pg_id: rawTarget.toLowerCase(), username: rawTarget, first_name: rawTarget, balance: startBal })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text();
+          setMsg('Ошибка создания (' + res.status + '): ' + errTxt, '#fca5a5');
+          return;
+        }
+        setMsg('✅ Создан аккаунт @' + rawTarget + ': ' + startBal.toLocaleString('ru-RU') + ' ★', '#4ade80');
+      }
+      setTimeout(() => window.renderProfileAdminContent(), 900);
+    } catch (e) {
+      setMsg('Сбой сети: ' + (e.message || e), '#fca5a5');
     }
-    if (Array.isArray(rows) && rows.length) {
-      rows.sort((a, b) => (/^\d+$/.test(String(b.pg_id)) ? 1 : 0) - (/^\d+$/.test(String(a.pg_id)) ? 1 : 0));
-      const targetId = rows[0].pg_id;
-      const dispName = rows[0].username ? '@' + rows[0].username : (rows[0].first_name || targetId);
-      const newBal = Math.max(0, (Number(rows[0].balance) || 0) + delta);
-      await sbAdminReq('pg_wallets?pg_id=eq.' + encodeURIComponent(targetId), {
-        method: 'PATCH',
-        body: JSON.stringify({ balance: newBal, updated_at: new Date().toISOString() })
-      });
-      if (window.PG_USER && String(window.PG_USER.id) === String(targetId) && window.state) window.state.balance = newBal;
-      if (typeof window.showToast === 'function') window.showToast('Баланс ' + dispName + ': ' + newBal.toLocaleString('ru-RU') + ' ★');
-    } else {
-      const startBal = Math.max(0, delta);
-      await sbAdminReq('pg_wallets', {
-        method: 'POST',
-        body: JSON.stringify({ pg_id: rawTarget.toLowerCase(), username: rawTarget, first_name: rawTarget, balance: startBal })
-      });
-      if (typeof window.showToast === 'function') window.showToast('Создан аккаунт @' + rawTarget + ' с балансом ' + startBal.toLocaleString('ru-RU') + ' ★');
-    }
-    window.renderProfileAdminContent();
   };
 
   const sysActions = [
